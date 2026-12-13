@@ -1049,3 +1049,16 @@ main.pagina-entrando{animation:paginaEntrando .32s ease-out both}
   .btn-favoritos:active,.mobile-menu__link:active,.nav__link:active{
     transform:none}
 }
+
+/* ===== Preco "a partir de" antes do valor =====
+   Nos achadinhos o texto vem primeiro ("a partir de R$ 29,90"), com
+   respiro entre rotulo, preco antigo e preco atual, sem colar nem
+   quebrar feio. Vale cards da home, pagina da categoria e lista de
+   desejos (todos usam precoHTML), celular e PC. */
+.produto-precos{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:6px;row-gap:2px}
+.produto-preco-rotulo{font-size:13.5px;color:#7a5563;font-weight:600;white-space:nowrap}
+.produto-preco-antigo{font-size:13.5px;color:#a07a8a;text-decoration:line-through;white-space:nowrap}
+.produto-precos .produto-preco{white-space:nowrap}
+/* Tela do produto: preco, antigo e desconto com respiro, sem colar */
+.product-modal__prices{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;row-gap:2px}
+.product-modal__old-price{white-space:nowrap}

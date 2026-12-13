@@ -618,9 +618,8 @@
       : "";
     var rotulo = produto.tipo === "achadinho"
       ? '<span class="produto-preco-rotulo">a partir de</span>' : "";
-    return '<div class="produto-precos">' + antigo +
-      '<span class="produto-preco preco">' + formatarPreco(produto.preco) + "</span>" +
-      rotulo + "</div>";
+    return '<div class="produto-precos">' + antigo + rotulo +
+      '<span class="produto-preco preco">' + formatarPreco(produto.preco) + "</span></div>";
   }
 
   function botaoFavoritoHTML(produto) {
@@ -1622,7 +1621,8 @@
     el.resultadosBusca.innerHTML = encontrados.map(function (item) {
       var produto = item.produto;
       var rotulo = escaparHTML(produto.emoji) + " " + escaparHTML(produto.nome) +
-        " — " + formatarPreco(produto.preco) +
+        " — " + (produto.tipo === "achadinho" ? "a partir de " : "") +
+        formatarPreco(produto.preco) +
         (produto.tipo === "achadinho" ? " (Shopee ↗)" : "");
       return '<button type="button" class="resultado-busca" ' +
         'data-acao="abrir-modal" data-tipo="' + produto.tipo + '" data-id="' +
