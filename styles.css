@@ -1082,3 +1082,58 @@ main.pagina-entrando-voltar{animation:paginaEntrandoVoltar .3s cubic-bezier(.22,
 /* Tela do produto: preco, antigo e desconto com respiro, sem colar */
 .product-modal__prices{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;row-gap:2px}
 .product-modal__old-price{white-space:nowrap}
+
+/* ===== Animacao leve em TODOS os botoes =====
+   Sensacao de clique consistente em qualquer elemento clicavel:
+   menu, busca, favoritos, conta, carrinho, setinhas e pontinhos do
+   hero, CTA dos banners, cartoes de categoria, Adicionar ao pedido,
+   Ver na Shopee, coracao de favoritar, pagina da categoria e
+   Filtrar e ordenar (ordenar, cores, tamanhos, aplicar/limpar),
+   voltar, explorar, contato e redes, newsletter, WhatsApp,
+   quantidade/tamanho/cor do produto, finalizar/continuar comprando,
+   fechar gavetas/modais e links do rodape. Encolhe um pouquinho ao
+   tocar e volta suave, sem atrasar. Quem troca de pagina mantem a
+   transicao de pagina acima. Celular e PC. */
+button:not(:disabled):not(.is-disabled),
+a[href]:not(.skip-link):not(.is-disabled),
+[role="button"]:not(.is-disabled),
+input[type="submit"]:not(:disabled),
+input[type="button"]:not(:disabled),
+input[type="reset"]:not(:disabled),
+summary{
+  -webkit-tap-highlight-color:transparent;
+  transition:transform .15s ease,filter .15s ease,opacity .15s ease,
+    background-color .15s ease,color .15s ease,border-color .15s ease,
+    box-shadow .15s ease,width .25s ease}
+button:not(:disabled):not(.is-disabled):active,
+a[href]:not(.skip-link):not(.is-disabled):active,
+[role="button"]:not(.is-disabled):active,
+input[type="submit"]:not(:disabled):active,
+input[type="button"]:not(:disabled):active,
+input[type="reset"]:not(:disabled):active,
+summary:active{
+  transform:scale(.97);filter:brightness(.98)}
+/* Links de texto (rodape, topo, navegacao) precisam ser bloco em
+   linha para o encolhimento aparecer, sem mudar o layout */
+.footer__list a,.footer__social a,.topbar__whatsapp,.nav__link,
+.categoria-filtros__limpar{display:inline-block}
+/* Excecoes que preservam posicao/escala ja aprovadas */
+.hero__seta:active{transform:translateY(-50%) scale(.94)}
+.category-card:active{transform:scale(calc(var(--cat-sc,1)*.97))}
+.hero__dot:active,.product-gallery__dot:active{transform:scale(.8)}
+.produto-visual-button:active,.product-card__image-button:active{
+  transform:scale(.99)}
+button:disabled:active,.is-disabled:active,[aria-disabled="true"]:active{
+  transform:none;filter:none}
+@media(prefers-reduced-motion:reduce){
+  button,a[href],[role="button"],input[type="submit"],
+  input[type="button"],input[type="reset"],summary{
+    transition:none!important}
+  button:active,a[href]:active,[role="button"]:active,
+  input[type="submit"]:active,input[type="button"]:active,
+  input[type="reset"]:active,summary:active,
+  .category-card:active,.hero__dot:active,
+  .product-gallery__dot:active,.produto-visual-button:active,
+  .product-card__image-button:active{transform:none;filter:none}
+  .hero__seta:active{transform:translateY(-50%)}
+}
