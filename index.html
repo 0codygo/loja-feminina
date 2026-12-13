@@ -610,66 +610,116 @@
   </li>
 </template>
 
-<!-- ═══════════ MODAL DE PRODUTO ═══════════ -->
+<!-- ═══════════ TELA DO PRODUTO (estilo Shopee, tela cheia) ═══════════ -->
 <div class="modal product-modal" id="product-modal" role="dialog" aria-modal="true"
      aria-labelledby="product-modal-title" aria-hidden="true" hidden>
-  <button class="icon-button modal__close" type="button" data-action="close-product-modal" aria-label="Fechar detalhes do produto">
-    <svg class="icon" aria-hidden="true"><use href="#icon-fechar"/></svg>
-  </button>
   <div class="product-modal__layout">
-    <div class="product-modal__media">
-      <img class="product-modal__image" id="product-modal-image" src="" alt="">
-      <span class="product-card__badge" id="product-modal-badge" hidden></span>
-      <button class="icon-button product-modal__favorite" type="button" data-action="toggle-favorite"
-              aria-label="Adicionar aos favoritos" aria-pressed="false">
-        <svg class="icon" aria-hidden="true"><use href="#icon-coracao"/></svg>
-      </button>
-    </div>
-    <div class="product-modal__details">
-      <p class="product-modal__category" id="product-modal-category"></p>
-      <h2 class="product-modal__title" id="product-modal-title"></h2>
-      <p class="product-modal__rating" id="product-modal-rating" aria-label="Avaliação do produto"></p>
-      <p class="product-modal__prices">
-        <span class="product-modal__old-price" id="product-modal-old-price" hidden></span>
-        <span class="product-modal__price" id="product-modal-price"></span>
-      </p>
-      <p class="product-modal__description" id="product-modal-description"></p>
-
-      <fieldset class="product-modal__sizes" id="product-modal-sizes">
-        <legend>Tamanho</legend>
-        <div class="size-options" data-size-options role="radiogroup" aria-label="Escolha o tamanho"></div>
-      </fieldset>
-
-      <div class="product-modal__actions">
-        <div class="quantity-selector" aria-label="Quantidade">
-          <button class="quantity-selector__button" type="button" data-action="decrease-modal-quantity" aria-label="Diminuir quantidade">−</button>
-          <output class="quantity-selector__value" id="product-modal-quantity" aria-live="polite">1</output>
-          <button class="quantity-selector__button" type="button" data-action="increase-modal-quantity" aria-label="Aumentar quantidade">+</button>
+    <div class="product-modal__scroll" id="product-modal-scroll">
+      <section class="product-gallery" aria-label="Fotos do produto">
+        <div class="product-gallery__viewport" id="product-gallery-viewport">
+          <div class="product-gallery__track" id="product-gallery-track"></div>
         </div>
-        <button class="button button--primary" type="button" data-action="add-to-cart-from-modal">
-          <svg class="icon" aria-hidden="true"><use href="#icon-whatsapp"/></svg>
+        <button class="product-modal__back" type="button" data-action="close-product-modal"
+                aria-label="Voltar">
+          <svg class="icon" aria-hidden="true"><use href="#icon-seta"/></svg>
+        </button>
+        <button class="icon-button modal__close product-modal__close" type="button"
+                data-action="close-product-modal" aria-label="Fechar detalhes do produto">
+          <svg class="icon" aria-hidden="true"><use href="#icon-fechar"/></svg>
+        </button>
+        <span class="product-card__badge product-gallery__badge" id="product-modal-badge" hidden></span>
+        <span class="product-gallery__counter" id="product-gallery-counter" aria-live="polite" hidden></span>
+        <div class="product-gallery__dots" id="product-gallery-dots" aria-hidden="true"></div>
+      </section>
+
+      <div class="product-modal__details">
+        <section class="product-modal__card product-modal__summary">
+          <div class="product-modal__price-row">
+            <p class="product-modal__prices">
+              <span class="product-modal__price" id="product-modal-price"></span>
+              <span class="product-modal__old-price" id="product-modal-old-price" hidden></span>
+              <span class="product-modal__discount" id="product-modal-discount" hidden></span>
+            </p>
+            <button class="product-modal__favorite" type="button" data-action="toggle-favorite"
+                    aria-label="Adicionar aos favoritos" aria-pressed="false">
+              <span class="favorite-heart" aria-hidden="true">
+                <svg class="icon" aria-hidden="true"><use href="#icon-coracao"/></svg>
+                <span class="favorite-burst" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+              </span>
+              <span class="product-modal__favorite-label">Gostei</span>
+            </button>
+          </div>
+          <p class="product-modal__category" id="product-modal-category"></p>
+          <h2 class="product-modal__title" id="product-modal-title"></h2>
+          <button class="product-modal__rating" id="product-modal-rating" type="button"
+                  data-action="scroll-to-reviews" aria-label="Ver avaliações do produto"></button>
+          <ul class="product-modal__assurances">
+            <li>
+              <svg class="icon" aria-hidden="true"><use href="#icon-caminhao"/></svg>
+              <span id="product-modal-shipping">Frete Grátis em compras acima de R$ 199</span>
+            </li>
+            <li>
+              <svg class="icon" aria-hidden="true"><use href="#icon-escudo"/></svg>
+              Compra Segura
+            </li>
+          </ul>
+        </section>
+
+        <section class="product-modal__card" id="product-modal-variations">
+          <fieldset class="product-modal__colors" id="product-modal-colors">
+            <legend>Cor</legend>
+            <div class="color-options" data-color-options role="radiogroup" aria-label="Escolha a cor"></div>
+          </fieldset>
+          <fieldset class="product-modal__sizes" id="product-modal-sizes">
+            <legend>Tamanho</legend>
+            <div class="size-options" data-size-options role="radiogroup" aria-label="Escolha o tamanho"></div>
+          </fieldset>
+          <div class="product-modal__quantity-row" id="product-modal-quantity-row">
+            <span class="product-modal__quantity-label">Quantidade</span>
+            <div class="quantity-selector" aria-label="Quantidade">
+              <button class="quantity-selector__button" type="button" data-action="decrease-modal-quantity" aria-label="Diminuir quantidade">−</button>
+              <output class="quantity-selector__value" id="product-modal-quantity" aria-live="polite">1</output>
+              <button class="quantity-selector__button" type="button" data-action="increase-modal-quantity" aria-label="Aumentar quantidade">+</button>
+            </div>
+          </div>
+          <p class="product-modal__variation-note" id="product-modal-variation-note" hidden></p>
+          <p class="modal-erro" data-modal-erro role="alert" hidden></p>
+        </section>
+
+        <section class="product-modal__card">
+          <h3 class="product-modal__section-title">Descrição do produto</h3>
+          <p class="product-modal__description" id="product-modal-description"></p>
+        </section>
+
+        <section class="product-modal__card product-reviews" id="product-modal-reviews"
+                 aria-labelledby="product-reviews-title">
+          <div class="product-reviews__header">
+            <h3 class="product-modal__section-title" id="product-reviews-title">Avaliações do produto</h3>
+            <span class="product-reviews__count" id="product-reviews-count"></span>
+          </div>
+          <div class="product-reviews__summary" id="product-reviews-summary"></div>
+          <div class="product-reviews__list" id="product-reviews-list"></div>
+        </section>
+      </div>
+    </div>
+
+    <div class="product-modal__bottom-bar">
+      <div class="product-modal__actions">
+        <div class="product-modal__total">
+          <span>Total</span>
+          <strong id="product-modal-total"></strong>
+        </div>
+        <button class="button button--primary product-modal__add" type="button" data-action="add-to-cart-from-modal">
+          <svg class="icon" aria-hidden="true"><use href="#icon-sacola"/></svg>
           Adicionar ao pedido
         </button>
       </div>
-
-      <!-- Variante afiliada: exibida no lugar das ações acima para achadinhos -->
-      <a class="button button--shopee button--block" id="product-modal-shopee-link" href="#"
+      <a class="button button--shopee button--block product-modal__shopee" id="product-modal-shopee-link" href="#"
          target="_blank" rel="noopener sponsored" hidden>
         Ver na Shopee
         <svg class="icon icon--arrow" aria-hidden="true"><use href="#icon-seta"/></svg>
       </a>
       <p class="product-modal__shopee-note" id="product-modal-shopee-note" hidden>Produto de afiliada: preço, frete e entrega são definidos pela Shopee.</p>
-
-      <ul class="product-modal__assurances">
-        <li>
-          <svg class="icon" aria-hidden="true"><use href="#icon-caminhao"/></svg>
-          Frete Grátis em compras acima de R$ 199
-        </li>
-        <li>
-          <svg class="icon" aria-hidden="true"><use href="#icon-escudo"/></svg>
-          Compra Segura
-        </li>
-      </ul>
     </div>
   </div>
 </div>

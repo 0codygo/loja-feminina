@@ -1,4 +1,14 @@
 // Catálogo fictício da loja — preços em centavos (ex.: 7990 = R$ 79,90).
+//
+// Estrutura pronta para o painel administrador:
+//   imagens: lista de fotos do produto (galeria deslizável na tela do
+//     produto). Cada item pode ser só o caminho ("assets/foto.jpg") ou um
+//     objeto { src, alt, posicao, zoom } para enquadrar a foto. A primeira
+//     imagem é a capa do card. Nos produtos de teste com uma foto só, a
+//     galeria mostra a foto inteira + dois detalhes dela mesma; no painel,
+//     basta trocar pelos arquivos reais, quantos quiser.
+//   avaliacoes: lista de avaliações reais [{ nome, nota (1-5), comentario,
+//     variacao, data }]. Vazia = a tela mostra "Ainda sem avaliações".
 
 const CATEGORIAS = [
   { nome: "Lingerie", icone: "👙" },
@@ -18,9 +28,15 @@ const PRODUTOS_PROPRIOS = [
     categoria: "Lingerie",
     tamanhos: ["P", "M", "G", "GG"],
     cores: ["Preto", "Vermelho", "Nude"],
-    imagem: "assets/produto-conjunto.jpg", emoji: "👙",
+    imagem: "assets/produto-conjunto.jpg",
+    imagens: [
+      { src: "assets/produto-conjunto.jpg", posicao: "center 22%" },
+      { src: "assets/produto-conjunto.jpg", posicao: "center 18%", zoom: 1.45, alt: "Detalhe do produto" },
+      { src: "assets/produto-conjunto.jpg", posicao: "center 68%", zoom: 1.35, alt: "Detalhe do produto" },
+    ], emoji: "👙",
     gradiente: "linear-gradient(135deg, #f9a8d4, #e11d48)",
     descricao: "Conjunto em renda delicada com toque macio, bojo confortável e caimento que valoriza o corpo.",
+    avaliacoes: [],
   },
   {
     id: "proprio-02",
@@ -29,9 +45,15 @@ const PRODUTOS_PROPRIOS = [
     categoria: "Pijamas",
     tamanhos: ["P", "M", "G", "GG"],
     cores: ["Rosa", "Preto", "Champagne"],
-    imagem: "assets/produto-pijama.jpg", emoji: "🌙",
+    imagem: "assets/produto-pijama.jpg",
+    imagens: [
+      { src: "assets/produto-pijama.jpg", posicao: "center 22%" },
+      { src: "assets/produto-pijama.jpg", posicao: "center 18%", zoom: 1.45, alt: "Detalhe do produto" },
+      { src: "assets/produto-pijama.jpg", posicao: "center 68%", zoom: 1.35, alt: "Detalhe do produto" },
+    ], emoji: "🌙",
     gradiente: "linear-gradient(135deg, #fbcfe8, #c084fc)",
     descricao: "Pijama acetinado leve e fresquinho, com brilho suave e modelagem soltinha para dormir com conforto.",
+    avaliacoes: [],
   },
   {
     id: "proprio-03",
@@ -40,9 +62,15 @@ const PRODUTOS_PROPRIOS = [
     categoria: "Roupas",
     tamanhos: ["P", "M", "G"],
     cores: ["Preto", "Branco", "Vinho"],
-    imagem: "assets/produto-robe.jpg", emoji: "👘",
+    imagem: "assets/produto-robe.jpg",
+    imagens: [
+      { src: "assets/produto-robe.jpg", posicao: "center 22%" },
+      { src: "assets/produto-robe.jpg", posicao: "center 18%", zoom: 1.45, alt: "Detalhe do produto" },
+      { src: "assets/produto-robe.jpg", posicao: "center 68%", zoom: 1.35, alt: "Detalhe do produto" },
+    ], emoji: "👘",
     gradiente: "linear-gradient(135deg, #fecdd3, #9f1239)",
     descricao: "Robe elegante com amarração na cintura e tecido fluido, perfeito para compor o look íntimo.",
+    avaliacoes: [],
   },
   {
     id: "proprio-04",
@@ -51,9 +79,15 @@ const PRODUTOS_PROPRIOS = [
     categoria: "Bodies",
     tamanhos: ["P", "M", "G", "GG"],
     cores: ["Preto", "Vermelho", "Branco"],
-    imagem: "assets/produto-body.jpg", emoji: "✨",
+    imagem: "assets/produto-body.jpg",
+    imagens: [
+      { src: "assets/produto-body.jpg", posicao: "center 22%" },
+      { src: "assets/produto-body.jpg", posicao: "center 18%", zoom: 1.45, alt: "Detalhe do produto" },
+      { src: "assets/produto-body.jpg", posicao: "center 68%", zoom: 1.35, alt: "Detalhe do produto" },
+    ], emoji: "✨",
     gradiente: "linear-gradient(135deg, #fda4af, #7c3aed)",
     descricao: "Body de renda com transparência na medida certa e fechamento prático, versátil para usar sozinho ou com jeans.",
+    avaliacoes: [],
   },
   {
     id: "proprio-05",
@@ -62,9 +96,15 @@ const PRODUTOS_PROPRIOS = [
     categoria: "Pijamas",
     tamanhos: ["P", "M", "G"],
     cores: ["Vermelho", "Preto", "Rosa"],
-    imagem: "assets/produto-camisola.jpg", emoji: "💋",
+    imagem: "assets/produto-camisola.jpg",
+    imagens: [
+      { src: "assets/produto-camisola.jpg", posicao: "center 22%" },
+      { src: "assets/produto-camisola.jpg", posicao: "center 18%", zoom: 1.45, alt: "Detalhe do produto" },
+      { src: "assets/produto-camisola.jpg", posicao: "center 68%", zoom: 1.35, alt: "Detalhe do produto" },
+    ], emoji: "💋",
     gradiente: "linear-gradient(135deg, #fda4af, #dc2626)",
     descricao: "Camisola curtinha com detalhes em renda e alças reguláveis, leve e cheia de charme.",
+    avaliacoes: [],
   },
   {
     id: "proprio-06",
@@ -76,6 +116,7 @@ const PRODUTOS_PROPRIOS = [
     emoji: "🩲",
     gradiente: "linear-gradient(135deg, #fde68a, #f472b6)",
     descricao: "Kit com três calcinhas de renda macia que não marca na roupa e abraça sem apertar.",
+    avaliacoes: [],
   },
   {
     id: "proprio-07",
@@ -87,6 +128,7 @@ const PRODUTOS_PROPRIOS = [
     emoji: "🌸",
     gradiente: "linear-gradient(135deg, #fce7f3, #ec4899)",
     descricao: "Sutiã push up com estampa floral delicada, bojo estruturado e alças ajustáveis para sustentação o dia todo.",
+    avaliacoes: [],
   },
   {
     id: "proprio-08",
@@ -98,6 +140,7 @@ const PRODUTOS_PROPRIOS = [
     emoji: "🎀",
     gradiente: "linear-gradient(135deg, #e9d5ff, #6d28d9)",
     descricao: "Cinta-liga rendada acompanhada de meia 7/8, o toque final para produções especiais.",
+    avaliacoes: [],
   },
 ];
 
@@ -108,6 +151,9 @@ const ACHADINHOS = [
     precoReferencia: 3990,
     categoria: "Lingerie",
     url: "https://shopee.com.br",
+    descricao: "Achadinho selecionado na Shopee. Confira fotos, tamanhos, cores e avaliações no anúncio antes de comprar.",
+    imagens: [],
+    avaliacoes: [],
     emoji: "🛍️",
     gradiente: "linear-gradient(135deg, #fed7aa, #ea580c)",
   },
@@ -117,6 +163,9 @@ const ACHADINHOS = [
     precoReferencia: 3490,
     categoria: "Pijamas",
     url: "https://shopee.com.br",
+    descricao: "Achadinho selecionado na Shopee. Confira fotos, tamanhos, cores e avaliações no anúncio antes de comprar.",
+    imagens: [],
+    avaliacoes: [],
     emoji: "🌙",
     gradiente: "linear-gradient(135deg, #fbcfe8, #f97316)",
   },
@@ -126,6 +175,9 @@ const ACHADINHOS = [
     precoReferencia: 2990,
     categoria: "Calcinhas",
     url: "https://shopee.com.br",
+    descricao: "Achadinho selecionado na Shopee. Confira fotos, tamanhos, cores e avaliações no anúncio antes de comprar.",
+    imagens: [],
+    avaliacoes: [],
     emoji: "🩲",
     gradiente: "linear-gradient(135deg, #fef3c7, #fb923c)",
   },
@@ -135,6 +187,9 @@ const ACHADINHOS = [
     precoReferencia: 4290,
     categoria: "Bodies",
     url: "https://shopee.com.br",
+    descricao: "Achadinho selecionado na Shopee. Confira fotos, tamanhos, cores e avaliações no anúncio antes de comprar.",
+    imagens: [],
+    avaliacoes: [],
     emoji: "✨",
     gradiente: "linear-gradient(135deg, #fda4af, #ea580c)",
   },
@@ -144,6 +199,9 @@ const ACHADINHOS = [
     precoReferencia: 3290,
     categoria: "Pijamas",
     url: "https://shopee.com.br",
+    descricao: "Achadinho selecionado na Shopee. Confira fotos, tamanhos, cores e avaliações no anúncio antes de comprar.",
+    imagens: [],
+    avaliacoes: [],
     emoji: "💤",
     gradiente: "linear-gradient(135deg, #e9d5ff, #fb7185)",
   },
@@ -153,6 +211,9 @@ const ACHADINHOS = [
     precoReferencia: 1990,
     categoria: "Acessórios",
     url: "https://shopee.com.br",
+    descricao: "Achadinho selecionado na Shopee. Confira fotos, tamanhos, cores e avaliações no anúncio antes de comprar.",
+    imagens: [],
+    avaliacoes: [],
     emoji: "🎀",
     gradiente: "linear-gradient(135deg, #fde68a, #e11d48)",
   },
