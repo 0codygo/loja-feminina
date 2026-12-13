@@ -9,7 +9,7 @@
 //     basta trocar pelos arquivos reais, quantos quiser.
 //   avaliacoes: lista de avaliações reais [{ nome, nota (1-5), comentario,
 //     variacao, data }]. Vazia = a tela mostra "Ainda sem avaliações".
-//   BANNERS_HERO: banners da primeira imagem (carrossel de 5s). Cada item:
+//   BANNERS_HERO: banners da primeira imagem (carrossel de 6s em loop infinito). Cada item:
 //     { imagem, posicao, titulo, subtitulo, categoria, botao } — a categoria
 //     é o destino do clique. No painel, trocar foto/textos e reordenar.
 //   CATEGORIAS: { nome, icone, imagem, posicao, descricao, virtual }.

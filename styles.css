@@ -1019,3 +1019,33 @@ body{touch-action:auto}
 @media(prefers-reduced-motion:reduce){
   .favoritos-pagina__vazio .button{transition:none!important}
 }
+
+/* ===== Transicao leve de pagina =====
+   Ao abrir a pagina da categoria, a Minha lista de desejos ou voltar
+   para a home, o conteudo desvanece e sobe um pouquinho (320ms),
+   sem atrasar a navegacao nem parecer carregamento. Vale celular e
+   PC; so transform/opacity, sem mexer no layout nem gerar rolagem
+   lateral. */
+@keyframes paginaEntrando{
+  from{opacity:0;transform:translateY(10px)}
+  to{opacity:1;transform:none}
+}
+main.pagina-entrando{animation:paginaEntrando .32s ease-out both}
+/* Sensacao de clique nos botoes/links que levam a outra pagina */
+[data-category-link],.menu-categoria,.categoria-pagina__voltar,
+#btn-favoritos,.btn-favoritos,.mobile-menu__link,.nav__link{
+  transition:transform .15s ease,filter .15s ease}
+[data-category-link]:active,.menu-categoria:active,
+.categoria-pagina__voltar:active,#btn-favoritos:active,
+.btn-favoritos:active,.mobile-menu__link:active,.nav__link:active{
+  transform:scale(.97)}
+@media(prefers-reduced-motion:reduce){
+  main.pagina-entrando{animation:none!important}
+  [data-category-link],.menu-categoria,.categoria-pagina__voltar,
+  #btn-favoritos,.btn-favoritos,.mobile-menu__link,.nav__link{
+    transition:none!important}
+  [data-category-link]:active,.menu-categoria:active,
+  .categoria-pagina__voltar:active,#btn-favoritos:active,
+  .btn-favoritos:active,.mobile-menu__link:active,.nav__link:active{
+    transform:none}
+}

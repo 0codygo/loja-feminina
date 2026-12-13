@@ -85,7 +85,7 @@ site/
 ## Dados prontos para o painel administrador (em `produtos.js`)
 
 - **`BANNERS_HERO`** — banners da primeira imagem (carrossel que passa sozinho
-  a cada **5 segundos**, arrastável, com setinhas e pontinhos, no celular e no
+  a cada **6 segundos**, em loop infinito, arrastável, com setinhas e pontinhos, no celular e no
   PC). Cada item: `{ imagem, posicao, titulo, subtitulo, categoria, botao }`;
   clicar leva à página da categoria. No painel: trocar foto/textos, reordenar,
   adicionar/remover banners.

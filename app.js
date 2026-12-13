@@ -1658,9 +1658,10 @@
   }
 
 
-  /* --------------------- Hero: carrossel de banners (5s) -------------------- */
+  /* ------------- Hero: carrossel de banners (6s, loop infinito) ------------- */
 
-  var heroIndice = 0, heroTimer = null, heroRetoma = null;
+  var heroIndice = 0, heroPosicao = 1, heroTimer = null, heroRetoma = null;
+  var heroReposiciona = null; // volta invisivel do clone para o banner real
   var heroArrastando = false, heroMoveu = false, heroInicioX = 0, heroDeltaX = 0;
 
   function slugCategoria(nome) {
@@ -1670,7 +1671,7 @@
   function renderizarHero() {
     var trilho = $("[data-hero-track]");
     if (!trilho || !banners.length) return;
-    trilho.innerHTML = banners.map(function (b, i) {
+    var slidesHero = banners.map(function (b, i) {
       var titulo = escaparHTML(b.titulo).replace(/, /, ",<br>")
         .replace("sua essência", '<em class="hero__title-script">sua essência</em>');
       return '<article class="hero__slide' + (i === 0 ? " is-active" : " hero__slide--lado") + '"' +
@@ -1688,7 +1689,21 @@
             escaparHTML(b.botao) +
             ' <svg class="icon icon--arrow" aria-hidden="true"><use href="#icon-seta"/></svg></a>' +
         "</div></div></article>";
-    }).join("");
+    });
+    // Loop infinito de verdade: clone do ultimo banner antes do primeiro
+    // e clone do primeiro depois do ultimo. Ao cruzar a ponta, o trilho
+    // desliza ate o clone (sem voltar de uma vez) e depois reposiciona
+    // invisivel no banner real equivalente.
+    if (slidesHero.length > 1) {
+      var cloneUltimo = slidesHero[slidesHero.length - 1]
+        .replace('class="hero__slide', 'class="hero__slide hero__slide--clone')
+        .replace('aria-roledescription="banner"', 'aria-hidden="true" data-hero-clone="ultimo"');
+      var clonePrimeiro = slidesHero[0]
+        .replace('class="hero__slide is-active"', 'class="hero__slide hero__slide--clone"')
+        .replace('aria-roledescription="banner"', 'aria-hidden="true" data-hero-clone="primeiro"');
+      slidesHero = [cloneUltimo].concat(slidesHero, [clonePrimeiro]);
+    }
+    trilho.innerHTML = slidesHero.join("");
     var pontos = $("[data-hero-dots]");
     if (pontos) {
       pontos.innerHTML = banners.map(function (_, i) {
@@ -1699,19 +1714,19 @@
     irParaBanner(0, false);
   }
 
-  function irParaBanner(i, animar) {
-    if (!banners.length) return;
-    heroIndice = ((i % banners.length) + banners.length) % banners.length;
+  function aplicarPosicaoHero(animar) {
     var trilho = $("[data-hero-track]");
     if (trilho) {
       trilho.style.transition = animar && !semAnimacao()
         ? "transform .6s cubic-bezier(.22,.8,.28,1)" : "none";
-      trilho.style.transform = "translateX(" + (-heroIndice * 100) + "%)";
+      trilho.style.transform = "translateX(" + (-heroPosicao * 100) + "%)";
       $$(".hero__slide", trilho).forEach(function (slide, j) {
-        slide.classList.toggle("is-active", j === heroIndice);
-        slide.setAttribute("aria-hidden", j === heroIndice ? "false" : "true");
+        var ehClone = slide.hasAttribute("data-hero-clone");
+        var ativo = !ehClone && j === heroPosicao;
+        slide.classList.toggle("is-active", ativo);
+        slide.setAttribute("aria-hidden", ativo ? "false" : "true");
         $$("a,button", slide).forEach(function (foco) {
-          if (j === heroIndice) foco.removeAttribute("tabindex");
+          if (ativo) foco.removeAttribute("tabindex");
           else foco.setAttribute("tabindex", "-1");
         });
       });
@@ -1721,14 +1736,48 @@
     });
   }
 
+  function cancelarReposicaoHero() {
+    if (heroReposiciona) { window.clearTimeout(heroReposiciona); heroReposiciona = null; }
+  }
+
+  // Se o trilho estiver sobre um clone, volta invisivel ao banner real.
+  function normalizarPosicaoHero() {
+    cancelarReposicaoHero();
+    if (banners.length > 1 && (heroPosicao === 0 || heroPosicao === banners.length + 1)) {
+      heroPosicao = heroIndice + 1;
+      aplicarPosicaoHero(false);
+    }
+  }
+
+  function irParaBanner(i, animar) {
+    if (!banners.length) return;
+    normalizarPosicaoHero();
+    var total = banners.length;
+    heroIndice = ((i % total) + total) % total;
+    if (total > 1 && animar && !semAnimacao() && (i < 0 || i >= total)) {
+      // Cruzando a ponta: desliza ate o clone e reposiciona invisivel.
+      heroPosicao = i < 0 ? 0 : total + 1;
+      aplicarPosicaoHero(true);
+      heroReposiciona = window.setTimeout(function () {
+        heroReposiciona = null;
+        heroPosicao = heroIndice + 1;
+        aplicarPosicaoHero(false);
+      }, 630);
+      return;
+    }
+    heroPosicao = total > 1 ? heroIndice + 1 : 0;
+    aplicarPosicaoHero(animar);
+  }
+
   function pararHero() {
     if (heroTimer) { window.clearInterval(heroTimer); heroTimer = null; }
     if (heroRetoma) { window.clearTimeout(heroRetoma); heroRetoma = null; }
   }
   function iniciarHero() {
     pararHero();
-    if (banners.length < 2 || semAnimacao() || document.hidden || estado.paginaCategoria) return;
-    heroTimer = window.setInterval(function () { irParaBanner(heroIndice + 1, true); }, 5000);
+    if (banners.length < 2 || semAnimacao() || document.hidden ||
+        estado.paginaCategoria || estado.paginaFavoritos) return;
+    heroTimer = window.setInterval(function () { irParaBanner(heroIndice + 1, true); }, 6000);
   }
   function pausarHeroEretomar() {
     pararHero();
@@ -1747,6 +1796,7 @@
       if (ponto) { irParaBanner(parseInt(ponto.getAttribute("data-hero-ir"), 10) || 0, true); pausarHeroEretomar(); }
     });
     viewport.addEventListener("pointerdown", function (ev) {
+      normalizarPosicaoHero();
       heroArrastando = true; heroMoveu = false;
       heroInicioX = ev.clientX; heroDeltaX = 0;
       pararHero();
@@ -1759,7 +1809,7 @@
         var trilho = $("[data-hero-track]");
         if (trilho) {
           trilho.style.transition = "none";
-          trilho.style.transform = "translateX(calc(" + (-heroIndice * 100) + "% + " + heroDeltaX + "px))";
+          trilho.style.transform = "translateX(calc(" + (-heroPosicao * 100) + "% + " + heroDeltaX + "px))";
         }
       }
     });
@@ -1979,6 +2029,24 @@
 
   var rolagemAntesCategoria = 0;
 
+  /* Transicao leve ao trocar de pagina (categoria, lista de desejos,
+     voltar para a home): o conteudo desvanece e sobe um pouquinho,
+     rapido, sem parecer carregamento. Sem animacao forcada quando a
+     pessoa prefere movimento reduzido (Brave/escala desativada). */
+  var temporizadorTransicaoPagina = null;
+  function animarEntradaPagina() {
+    if (semAnimacao()) return;
+    var principal = document.querySelector("main");
+    if (!principal) return;
+    principal.classList.remove("pagina-entrando");
+    void principal.offsetWidth; // reinicia a animacao a cada troca
+    principal.classList.add("pagina-entrando");
+    if (temporizadorTransicaoPagina) clearTimeout(temporizadorTransicaoPagina);
+    temporizadorTransicaoPagina = setTimeout(function () {
+      principal.classList.remove("pagina-entrando");
+    }, 380);
+  }
+
   function abrirPaginaCategoria(nome, origem, empurrarHistorico) {
     var pagina = $("#pagina-categoria");
     if (!pagina) { aplicarCategoria(nome, true); return; }
@@ -2023,6 +2091,7 @@
     renderizarPaginaCategoria();
     atualizarContadores();
     window.scrollTo(0, 0);
+    animarEntradaPagina();
     if (empurrarHistorico !== false && window.history && history.pushState) {
       try { history.pushState({ categoria: nome }, "", "#categoria-" + slugCategoria(nome)); } catch (e) {}
     }
@@ -2041,6 +2110,7 @@
     document.body.classList.remove("em-categoria");
     iniciarHero();
     window.scrollTo(0, rolagemAntesCategoria || 0);
+    animarEntradaPagina();
     if (voltarHistorico && window.history && history.pushState) {
       try { history.pushState({}, "", "#inicio"); } catch (e) {}
     }
@@ -2142,6 +2212,7 @@
     renderizarPaginaFavoritos();
     atualizarContadores();
     window.scrollTo(0, 0);
+    animarEntradaPagina();
     if (empurrarHistorico !== false && window.history && history.pushState) {
       try { history.pushState({ favoritos: true }, "", "#lista-de-desejos"); } catch (e) {}
     }
@@ -2158,6 +2229,7 @@
     iniciarHero();
     atualizarContadores();
     window.scrollTo(0, rolagemAntesFavoritos || 0);
+    animarEntradaPagina();
     if (voltarHistorico && window.history && history.pushState) {
       try { history.pushState({}, "", "#inicio"); } catch (e) {}
     }
