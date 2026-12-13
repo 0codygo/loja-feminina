@@ -1020,17 +1020,36 @@ body{touch-action:auto}
   .favoritos-pagina__vazio .button{transition:none!important}
 }
 
-/* ===== Transicao leve de pagina =====
-   Ao abrir a pagina da categoria, a Minha lista de desejos ou voltar
-   para a home, o conteudo desvanece e sobe um pouquinho (320ms),
-   sem atrasar a navegacao nem parecer carregamento. Vale celular e
-   PC; so transform/opacity, sem mexer no layout nem gerar rolagem
-   lateral. */
+/* ===== Transicao de pagina (leve, mas perceptivel) =====
+   Troca de pagina de verdade: a que sai desliza e desvanece
+   (150ms), a nova entra deslizando do lado oposto e desvanecendo
+   (300ms) - total ~450ms, sem atrasar a navegacao nem parecer
+   carregamento. Avancar desliza para a esquerda; voltar, para a
+   direita. Vale home, pagina da categoria e Minha lista de
+   desejos, celular e PC. So transform/opacity; o overflow-x clip
+   do body evita rolagem lateral durante o deslize. */
+@keyframes paginaSaindo{
+  from{opacity:1;transform:none}
+  to{opacity:0;transform:translateX(-30px) scale(.992)}
+}
+@keyframes paginaSaindoVoltar{
+  from{opacity:1;transform:none}
+  to{opacity:0;transform:translateX(30px) scale(.992)}
+}
 @keyframes paginaEntrando{
-  from{opacity:0;transform:translateY(10px)}
+  from{opacity:0;transform:translateX(38px)}
+  55%{opacity:1}
   to{opacity:1;transform:none}
 }
-main.pagina-entrando{animation:paginaEntrando .32s ease-out both}
+@keyframes paginaEntrandoVoltar{
+  from{opacity:0;transform:translateX(-38px)}
+  55%{opacity:1}
+  to{opacity:1;transform:none}
+}
+main.pagina-saindo{animation:paginaSaindo .15s ease-in both}
+main.pagina-saindo-voltar{animation:paginaSaindoVoltar .15s ease-in both}
+main.pagina-entrando{animation:paginaEntrando .3s cubic-bezier(.22,.9,.3,1) both}
+main.pagina-entrando-voltar{animation:paginaEntrandoVoltar .3s cubic-bezier(.22,.9,.3,1) both}
 /* Sensacao de clique nos botoes/links que levam a outra pagina */
 [data-category-link],.menu-categoria,.categoria-pagina__voltar,
 #btn-favoritos,.btn-favoritos,.mobile-menu__link,.nav__link{
@@ -1040,7 +1059,8 @@ main.pagina-entrando{animation:paginaEntrando .32s ease-out both}
 .btn-favoritos:active,.mobile-menu__link:active,.nav__link:active{
   transform:scale(.97)}
 @media(prefers-reduced-motion:reduce){
-  main.pagina-entrando{animation:none!important}
+  main.pagina-saindo,main.pagina-saindo-voltar,
+  main.pagina-entrando,main.pagina-entrando-voltar{animation:none!important}
   [data-category-link],.menu-categoria,.categoria-pagina__voltar,
   #btn-favoritos,.btn-favoritos,.mobile-menu__link,.nav__link{
     transition:none!important}

@@ -2029,25 +2029,72 @@
 
   var rolagemAntesCategoria = 0;
 
-  /* Transicao leve ao trocar de pagina (categoria, lista de desejos,
-     voltar para a home): o conteudo desvanece e sobe um pouquinho,
-     rapido, sem parecer carregamento. Sem animacao forcada quando a
-     pessoa prefere movimento reduzido (Brave/escala desativada). */
-  var temporizadorTransicaoPagina = null;
-  function animarEntradaPagina() {
-    if (semAnimacao()) return;
+  /* Transicao de pagina perceptivel, mas leve (home, categoria e
+     lista de desejos, nos dois sentidos e no voltar do navegador):
+     a pagina que sai desliza e desvanece (150ms), a troca acontece
+     no meio e a nova entra deslizando do lado oposto (300ms) -
+     total ~450ms, sem parecer carregamento e sem travar cliques
+     (clique durante a transicao conclui a troca na hora e segue).
+     Avancar desliza para a esquerda; voltar, para a direita.
+     Sem animacao forcada com movimento reduzido (Brave/escala
+     desativada) nem na abertura inicial pelo link/hash. */
+  var paginaInicialPronta = false;
+  var transicaoPagina = { saida: null, entrada: null, pendente: null };
+  var CLASSES_TRANSICAO = ["pagina-saindo", "pagina-saindo-voltar",
+    "pagina-entrando", "pagina-entrando-voltar"];
+  function limparTransicaoPagina(principal) {
+    if (transicaoPagina.saida) clearTimeout(transicaoPagina.saida);
+    if (transicaoPagina.entrada) clearTimeout(transicaoPagina.entrada);
+    transicaoPagina.saida = transicaoPagina.entrada = null;
+    if (principal) CLASSES_TRANSICAO.forEach(function (c) {
+      principal.classList.remove(c);
+    });
+  }
+  function trocarPagina(trocar, direcao) {
     var principal = document.querySelector("main");
-    if (!principal) return;
-    principal.classList.remove("pagina-entrando");
+    if (!principal || !paginaInicialPronta || semAnimacao()) {
+      trocar();
+      return;
+    }
+    if (transicaoPagina.pendente) {
+      /* Clique no meio da transicao: conclui a troca pendente na
+         hora, sem perder nenhuma navegacao, e anima so a entrada. */
+      var pendente = transicaoPagina.pendente;
+      transicaoPagina.pendente = null;
+      limparTransicaoPagina(principal);
+      pendente();
+      trocar();
+      void principal.offsetWidth;
+      principal.classList.add(direcao === "voltar"
+        ? "pagina-entrando-voltar" : "pagina-entrando");
+      transicaoPagina.entrada = setTimeout(function () {
+        limparTransicaoPagina(principal);
+      }, 340);
+      return;
+    }
+    limparTransicaoPagina(principal);
+    transicaoPagina.pendente = trocar;
     void principal.offsetWidth; // reinicia a animacao a cada troca
-    principal.classList.add("pagina-entrando");
-    if (temporizadorTransicaoPagina) clearTimeout(temporizadorTransicaoPagina);
-    temporizadorTransicaoPagina = setTimeout(function () {
-      principal.classList.remove("pagina-entrando");
-    }, 380);
+    principal.classList.add(direcao === "voltar"
+      ? "pagina-saindo-voltar" : "pagina-saindo");
+    transicaoPagina.saida = setTimeout(function () {
+      var executar = transicaoPagina.pendente;
+      transicaoPagina.pendente = null;
+      transicaoPagina.saida = null;
+      CLASSES_TRANSICAO.forEach(function (c) {
+        principal.classList.remove(c);
+      });
+      if (executar) executar();
+      void principal.offsetWidth;
+      principal.classList.add(direcao === "voltar"
+        ? "pagina-entrando-voltar" : "pagina-entrando");
+      transicaoPagina.entrada = setTimeout(function () {
+        limparTransicaoPagina(principal);
+      }, 340);
+    }, 150);
   }
 
-  function abrirPaginaCategoria(nome, origem, empurrarHistorico) {
+  function abrirPaginaCategoriaInterna(nome, origem, empurrarHistorico) {
     var pagina = $("#pagina-categoria");
     if (!pagina) { aplicarCategoria(nome, true); return; }
     if (!estado.paginaCategoria && !estado.paginaFavoritos) {
@@ -2091,15 +2138,14 @@
     renderizarPaginaCategoria();
     atualizarContadores();
     window.scrollTo(0, 0);
-    animarEntradaPagina();
     if (empurrarHistorico !== false && window.history && history.pushState) {
       try { history.pushState({ categoria: nome }, "", "#categoria-" + slugCategoria(nome)); } catch (e) {}
     }
   }
 
-  function fecharPaginaCategoria(voltarHistorico) {
+  function fecharPaginaCategoriaInterna(voltarHistorico) {
     if (!estado.paginaCategoria) {
-      if (estado.paginaFavoritos) fecharPaginaFavoritos(voltarHistorico);
+      if (estado.paginaFavoritos) fecharPaginaFavoritosInterna(voltarHistorico);
       return;
     }
     estado.paginaCategoria = null;
@@ -2110,10 +2156,25 @@
     document.body.classList.remove("em-categoria");
     iniciarHero();
     window.scrollTo(0, rolagemAntesCategoria || 0);
-    animarEntradaPagina();
     if (voltarHistorico && window.history && history.pushState) {
       try { history.pushState({}, "", "#inicio"); } catch (e) {}
     }
+  }
+
+  function abrirPaginaCategoria(nome, origem, empurrarHistorico) {
+    trocarPagina(function () {
+      abrirPaginaCategoriaInterna(nome, origem, empurrarHistorico);
+    }, "avancar");
+  }
+  function fecharPaginaCategoria(voltarHistorico) {
+    if (!estado.paginaCategoria && !estado.paginaFavoritos) return;
+    if (!estado.paginaCategoria && estado.paginaFavoritos) {
+      fecharPaginaFavoritos(voltarHistorico);
+      return;
+    }
+    trocarPagina(function () {
+      fecharPaginaCategoriaInterna(voltarHistorico);
+    }, "voltar");
   }
 
   function ligarPaginaCategoria() {
@@ -2194,7 +2255,7 @@
 
   var rolagemAntesFavoritos = 0;
 
-  function abrirPaginaFavoritos(empurrarHistorico) {
+  function abrirPaginaFavoritosInterna(empurrarHistorico) {
     var pagina = $("#pagina-favoritos");
     if (!pagina) return;
     if (!estado.paginaFavoritos && !estado.paginaCategoria) {
@@ -2212,13 +2273,12 @@
     renderizarPaginaFavoritos();
     atualizarContadores();
     window.scrollTo(0, 0);
-    animarEntradaPagina();
     if (empurrarHistorico !== false && window.history && history.pushState) {
       try { history.pushState({ favoritos: true }, "", "#lista-de-desejos"); } catch (e) {}
     }
   }
 
-  function fecharPaginaFavoritos(voltarHistorico) {
+  function fecharPaginaFavoritosInterna(voltarHistorico) {
     if (!estado.paginaFavoritos) return;
     estado.paginaFavoritos = false;
     $$("main > section").forEach(function (secao) {
@@ -2229,10 +2289,21 @@
     iniciarHero();
     atualizarContadores();
     window.scrollTo(0, rolagemAntesFavoritos || 0);
-    animarEntradaPagina();
     if (voltarHistorico && window.history && history.pushState) {
       try { history.pushState({}, "", "#inicio"); } catch (e) {}
     }
+  }
+
+  function abrirPaginaFavoritos(empurrarHistorico) {
+    trocarPagina(function () {
+      abrirPaginaFavoritosInterna(empurrarHistorico);
+    }, "avancar");
+  }
+  function fecharPaginaFavoritos(voltarHistorico) {
+    if (!estado.paginaFavoritos) return;
+    trocarPagina(function () {
+      fecharPaginaFavoritosInterna(voltarHistorico);
+    }, "voltar");
   }
 
   /* --------------------------------- Eventos -------------------------------- */
@@ -2588,6 +2659,7 @@
     } else if (hashInicial === "#lista-de-desejos" || hashInicial === "#favoritos") {
       abrirPaginaFavoritos(false);
     }
+    paginaInicialPronta = true;
   }
 
   if (document.readyState === "loading") {
