@@ -286,8 +286,8 @@ body{touch-action:auto}
   .drawer-carrinho,.cart-drawer,.mobile-menu{transition:none!important}
 }
 
-/* ===== Categorias mobile: carrossel centralizado =====
-   Só no celular. Desktop/PC mantém a grade aprovada.
+/* ===== Categorias: carrossel centralizado (celular) =====
+   No PC vale o mesmo carrossel, em formato de PC (bloco no fim do arquivo).
    Card levemente retangular (mais largo que alto, sem exagero),
    centro destacado com brilho vinho/rosa sutil, lados transparentes.
    Rolagem lateral só dentro do carrossel; a página segue fixa. */
@@ -545,9 +545,7 @@ body{touch-action:auto}
   .toast,.cart-drawer__progress-bar,.btn-remover-item{transition:none!important}
 }
 
-/* PC: mesma organização do carrinho, gaveta um pouco mais larga e arejada.
-   O carrossel de categorias continua só no celular; no PC as categorias
-   seguem como na página aprovada. */
+/* PC: mesma organização do carrinho, gaveta um pouco mais larga e arejada. */
 @media(min-width:821px){
   .drawer-carrinho,.cart-drawer{width:min(460px,100%)}
   .cart-drawer__body{padding:20px 24px 28px}
@@ -555,4 +553,42 @@ body{touch-action:auto}
   .item-carrinho{grid-template-columns:84px minmax(0,1fr) auto;padding:16px}
   .item-visual{width:84px;height:100px}
   .toast{bottom:26px}
+}
+
+/* ===== Categorias no PC: mesmo carrossel, em formato de PC =====
+   Mesma organização do celular (centro destacado, lados transparentes,
+   loop infinito, autoplay 3s), proporcional à tela larga.
+   Lateral só dentro do carrossel; a página segue fixa. */
+@media(min-width:821px){
+  .categories{overflow:hidden;padding:24px 0 10px}
+  .categories .container{overflow:hidden}
+  .categories__list{
+    --cat-w:clamp(176px,17vw,224px);
+    --cat-gap:18px;
+    display:flex;flex-wrap:nowrap;gap:var(--cat-gap);
+    overflow:visible;margin:0;padding:18px 0 22px;list-style:none;
+    will-change:transform;touch-action:pan-y;cursor:grab;
+    -webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;
+  }
+  .categories__list.is-dragging{cursor:grabbing}
+  .categories__list>li{flex:0 0 var(--cat-w);min-width:0}
+  .categories__list>li[data-clone]{display:block}
+  .categories .category-card{
+    width:100%;height:clamp(132px,12.5vw,168px);aspect-ratio:4/3;
+    flex-direction:column;justify-content:center;gap:10px;
+    padding:18px 12px;border-radius:22px;
+    opacity:var(--cat-op,.45);transform:scale(var(--cat-sc,.92));
+    transition:opacity .35s ease,transform .35s ease,box-shadow .35s ease,background .35s ease;
+  }
+  .categories .category-card__icon{width:48px;height:48px;flex:none;pointer-events:none}
+  .categories .category-card__label{pointer-events:none;white-space:nowrap;font-size:17px;font-weight:600}
+  .categories__list>li.is-center .category-card{
+    opacity:1;transform:scale(1);background:#f8d3df;
+    box-shadow:0 14px 34px rgba(122,18,51,.22),0 0 0 1.5px rgba(178,58,94,.55),0 0 24px rgba(242,169,192,.75);
+  }
+  .categories__list>li.is-active-cat .category-card{outline:2px solid #7a1233;outline-offset:-2px}
+  .categories__list.is-dragging .category-card{transition:opacity .12s linear,transform .12s linear,box-shadow .2s ease}
+}
+@media(prefers-reduced-motion:reduce){
+  .categories__list,.categories .category-card{transition:none!important}
 }

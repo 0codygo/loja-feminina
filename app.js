@@ -971,7 +971,15 @@
     viewport.addEventListener("dragstart", function (ev) {
       ev.preventDefault();
     });
-    document.addEventListener("visibilitychange", function () {
+    /* No PC, passar o mouse por cima pausa; tirar retoma. */
+  lista.addEventListener("pointerenter", function (ev) {
+    if (ev.pointerType === "mouse" && !arrastando) { interagindo = true; pararAutoplay(); }
+  });
+  lista.addEventListener("pointerleave", function (ev) {
+    if (ev.pointerType === "mouse" && !arrastando) { interagindo = false; pausarEretomar(); }
+  });
+
+  document.addEventListener("visibilitychange", function () {
       if (document.hidden) pararGaleria();
       else if (estado.modalProduto) iniciarGaleria();
     });
@@ -1903,7 +1911,8 @@
   });
 })();
 
-/* ===== Categorias mobile: carrossel centralizado em loop infinito =====
+/* ===== Categorias: carrossel centralizado em loop infinito =====
+   Celular e PC: mesma organização, formatação de cada tela.
    Centro destacado, lados transparentes, autoplay a cada 3s e arrastar
    com o dedo para os dois lados, como um círculo: depois da última
    categoria vem a primeira de novo, sem salto e sem "voltar de uma vez".
@@ -1919,8 +1928,7 @@
    - Durante o arrastar, o reposicionamento acontece no meio do gesto,
      então dá para arrastar quantas categorias quiser, para qualquer
      lado, sem nunca chegar a um "fim".
-   Só atua até 820px; no PC a grade aprovada fica intacta (clones ocultos
-   via CSS). Sem autoplay com reduced-motion. */
+   Sem autoplay com reduced-motion. */
 (function () {
   var lista = document.querySelector(".categories__list");
   if (!lista) return;
@@ -1997,7 +2005,6 @@
     });
   }
   function aplicar(animar) {
-    if (!mqMobile.matches) { lista.style.transform = ""; return; }
     lista.style.transition = animar && !mqCalmo.matches
       ? "transform .55s cubic-bezier(.22,.8,.28,1)" : "none";
     lista.style.transform = "translateX(" + xPara(indice) + "px)";
@@ -2053,7 +2060,7 @@
   }
   function iniciarAutoplay() {
     pararAutoplay();
-    if (!mqMobile.matches || mqCalmo.matches || document.hidden || interagindo) return;
+    if (mqCalmo.matches || document.hidden || interagindo) return;
     timer = window.setInterval(avancar, 3000);
   }
   function pausarEretomar() {
@@ -2076,7 +2083,6 @@
 
   /* Arrastar com o dedo / mouse, sem fim para os dois lados */
   lista.addEventListener("pointerdown", function (ev) {
-    if (!mqMobile.matches) return;
     interagindo = true; arrastando = true; moveu = false;
     ponteiroId = ev.pointerId; inicioX = ev.clientX; inicioY = ev.clientY;
     deltaX = 0;
@@ -2145,7 +2151,6 @@
   /* Foco por teclado centra o item e pausa o automático. Vai pelo
      caminho mais curto no círculo (nunca atravessa todas de volta). */
   lista.addEventListener("focusin", function (ev) {
-    if (!mqMobile.matches) return;
     var li = ev.target.closest("li");
     if (li && !li.hasAttribute("data-clone")) {
       interagindo = true; pararAutoplay();
@@ -2165,15 +2170,7 @@
   function aoMudarTela() {
     pararAutoplay();
     cancelarNormalizacao();
-    if (mqMobile.matches) { normalizar(); aplicar(false); iniciarAutoplay(); }
-    else {
-      lista.style.transform = ""; lista.style.transition = "";
-      itens.forEach(function (li) {
-        li.classList.remove("is-center");
-        var c = li.querySelector(".category-card");
-        if (c) { c.style.removeProperty("--cat-op"); c.style.removeProperty("--cat-sc"); }
-      });
-    }
+    normalizar(); aplicar(false); iniciarAutoplay();
   }
   if (mqMobile.addEventListener) mqMobile.addEventListener("change", aoMudarTela);
   if (mqCalmo.addEventListener) mqCalmo.addEventListener("change", aoMudarTela);
