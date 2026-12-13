@@ -275,36 +275,118 @@ body.carregando-ativo{overflow:hidden}
 
 <!-- Menu mobile (drawer de navegação) -->
 <aside class="mobile-menu" id="mobile-menu" aria-label="Menu de navegação" aria-hidden="true" hidden>
-  <div class="mobile-menu__header">
-    <span class="logo logo--small">
-      <svg class="logo__flor" aria-hidden="true"><use href="#icon-flor"/></svg>
-      <span class="logo__name">SUA MARCA</span>
+  <!-- Banner com a foto da loja e a marca sobre ela -->
+  <div class="mobile-menu__banner">
+    <img class="mobile-menu__banner-img" src="assets/hero.jpg" alt="" aria-hidden="true">
+    <span class="mobile-menu__brand">
+      <svg class="mobile-menu__flor" aria-hidden="true"><use href="#icon-flor"/></svg>
+      <span class="mobile-menu__brand-name">SUA MARCA</span>
+      <span class="mobile-menu__brand-slogan">Seu estilo, sua essência</span>
     </span>
-    <button class="icon-button" type="button" data-action="close-mobile-menu" aria-label="Fechar menu">
+    <button class="icon-button mobile-menu__close" type="button" data-action="close-mobile-menu" aria-label="Fechar menu">
       <svg class="icon" aria-hidden="true"><use href="#icon-fechar"/></svg>
     </button>
   </div>
-  <nav aria-label="Menu">
+
+  <!-- Busca -->
+  <button class="mobile-menu__search" type="button" data-action="open-search"
+          aria-label="Buscar produtos" aria-controls="search-modal" aria-haspopup="dialog">
+    <svg class="icon" aria-hidden="true"><use href="#icon-busca"/></svg>
+    <span>Buscar produtos…</span>
+  </button>
+
+  <!-- Ações rápidas -->
+  <div class="mobile-menu__quick" role="group" aria-label="Ações rápidas">
+    <button class="mobile-menu__quick-item" type="button" data-action="open-favorites">
+      <span class="mobile-menu__quick-icon">
+        <svg class="icon" aria-hidden="true"><use href="#icon-coracao"/></svg>
+        <span class="badge mobile-menu__badge" data-favorites-count hidden>0</span>
+      </span>
+      <span>Favoritos</span>
+    </button>
+    <button class="mobile-menu__quick-item" type="button" data-action="open-cart"
+            aria-controls="cart-drawer" aria-haspopup="dialog">
+      <span class="mobile-menu__quick-icon">
+        <svg class="icon" aria-hidden="true"><use href="#icon-sacola"/></svg>
+        <span class="badge mobile-menu__badge" data-cart-count hidden>0</span>
+      </span>
+      <span>Carrinho</span>
+    </button>
+    <button class="mobile-menu__quick-item" type="button" data-action="open-account">
+      <span class="mobile-menu__quick-icon">
+        <svg class="icon" aria-hidden="true"><use href="#icon-conta"/></svg>
+      </span>
+      <span>Minha conta</span>
+    </button>
+  </div>
+
+  <!-- Navegação (rola por dentro só se precisar) -->
+  <nav class="mobile-menu__nav" aria-label="Menu">
+    <p class="mobile-menu__section">Navegar</p>
     <ul class="mobile-menu__list">
-      <li><a href="#inicio">Início</a></li>
-      <li><a href="#loja-propria">Loja Própria</a></li>
-      <li><a href="#achadinhos">Achadinhos</a></li>
-      <li><a href="#categorias">Categorias</a></li>
-      <li class="mobile-menu__sub"><a href="#loja-propria" data-category-link="lingerie">Lingerie</a></li>
-      <li class="mobile-menu__sub"><a href="#loja-propria" data-category-link="calcinhas">Calcinhas</a></li>
-      <li class="mobile-menu__sub"><a href="#loja-propria" data-category-link="pijamas">Pijamas</a></li>
-      <li class="mobile-menu__sub"><a href="#loja-propria" data-category-link="roupas">Roupas</a></li>
-      <li class="mobile-menu__sub"><a href="#loja-propria" data-category-link="bodies">Bodies</a></li>
-      <li class="mobile-menu__sub"><a href="#loja-propria" data-category-link="acessorios">Acessórios</a></li>
-      <li class="mobile-menu__sub"><a href="#loja-propria" data-category-link="ofertas">Ofertas</a></li>
-      <li><a href="#sobre">Sobre</a></li>
-      <li><a href="#contato" data-action="open-contact" aria-haspopup="dialog" aria-controls="contact-modal">Contato</a></li>
+      <li><a class="mobile-menu__link" href="#inicio">
+        <svg class="icon" aria-hidden="true"><use href="#icon-inicio"/></svg><span>Início</span>
+        <svg class="icon mobile-menu__arrow" aria-hidden="true"><use href="#icon-seta"/></svg></a></li>
+      <li><a class="mobile-menu__link" href="#loja-propria">
+        <svg class="icon" aria-hidden="true"><use href="#icon-sacola"/></svg><span>Loja Própria</span>
+        <svg class="icon mobile-menu__arrow" aria-hidden="true"><use href="#icon-seta"/></svg></a></li>
+      <li><a class="mobile-menu__link" href="#achadinhos">
+        <svg class="icon" aria-hidden="true"><use href="#icon-etiqueta"/></svg><span>Achadinhos da Shopee</span>
+        <svg class="icon mobile-menu__arrow" aria-hidden="true"><use href="#icon-seta"/></svg></a></li>
+      <li class="mobile-menu__categories">
+        <button class="mobile-menu__link mobile-menu__toggle" type="button"
+                data-action="toggle-menu-categories" aria-expanded="false"
+                aria-controls="mobile-menu-categories">
+          <svg class="icon" aria-hidden="true"><use href="#icon-grade"/></svg><span>Categorias</span>
+          <svg class="icon mobile-menu__chevron" aria-hidden="true"><use href="#icon-chevron"/></svg>
+        </button>
+        <ul class="mobile-menu__sublist" id="mobile-menu-categories" hidden>
+          <li><a href="#loja-propria" data-category-link="lingerie">
+            <svg class="icon" aria-hidden="true"><use href="#icon-cat-lingerie"/></svg><span>Lingerie</span></a></li>
+          <li><a href="#loja-propria" data-category-link="calcinhas">
+            <svg class="icon" aria-hidden="true"><use href="#icon-cat-calcinhas"/></svg><span>Calcinhas</span></a></li>
+          <li><a href="#loja-propria" data-category-link="pijamas">
+            <svg class="icon" aria-hidden="true"><use href="#icon-cat-pijamas"/></svg><span>Pijamas</span></a></li>
+          <li><a href="#loja-propria" data-category-link="roupas">
+            <svg class="icon" aria-hidden="true"><use href="#icon-cat-roupas"/></svg><span>Roupas</span></a></li>
+          <li><a href="#loja-propria" data-category-link="bodies">
+            <svg class="icon" aria-hidden="true"><use href="#icon-cat-bodies"/></svg><span>Bodies</span></a></li>
+          <li><a href="#loja-propria" data-category-link="acessorios">
+            <svg class="icon" aria-hidden="true"><use href="#icon-cat-acessorios"/></svg><span>Acessórios</span></a></li>
+          <li><a href="#loja-propria" data-category-link="ofertas">
+            <svg class="icon" aria-hidden="true"><use href="#icon-cat-ofertas"/></svg><span>Ofertas</span></a></li>
+        </ul>
+      </li>
+      <li><a class="mobile-menu__link" href="#sobre">
+        <svg class="icon" aria-hidden="true"><use href="#icon-flor"/></svg><span>Sobre a loja</span>
+        <svg class="icon mobile-menu__arrow" aria-hidden="true"><use href="#icon-seta"/></svg></a></li>
     </ul>
+    <p class="mobile-menu__free">
+      <svg class="icon" aria-hidden="true"><use href="#icon-caminhao"/></svg>
+      Frete grátis em compras acima de R$ 199
+    </p>
   </nav>
-  <a class="button button--whatsapp" href="#" data-whatsapp data-whatsapp-context="geral">
-    <svg class="icon" aria-hidden="true"><use href="#icon-whatsapp"/></svg>
-    Fale Conosco pelo WhatsApp
-  </a>
+
+  <!-- Rodapé fixo: Contato e WhatsApp sempre visíveis, sem rolar -->
+  <div class="mobile-menu__footer">
+    <a class="mobile-menu__contact" href="#contato" data-action="open-contact"
+       aria-haspopup="dialog" aria-controls="contact-modal">
+      <svg class="icon" aria-hidden="true"><use href="#icon-email"/></svg>
+      <span>Contato</span>
+    </a>
+    <a class="button button--whatsapp mobile-menu__whatsapp" href="#" data-whatsapp data-whatsapp-context="geral">
+      <svg class="icon" aria-hidden="true"><use href="#icon-whatsapp"/></svg>
+      WhatsApp
+    </a>
+    <div class="mobile-menu__social" aria-label="Redes sociais da loja">
+      <a href="https://instagram.com/suamarca" data-social="instagram" target="_blank" rel="noopener" aria-label="Instagram da loja">
+        <svg class="icon" aria-hidden="true"><use href="#icon-instagram"/></svg></a>
+      <a href="https://facebook.com/suamarca" data-social="facebook" target="_blank" rel="noopener" aria-label="Facebook da loja">
+        <svg class="icon" aria-hidden="true"><use href="#icon-facebook"/></svg></a>
+      <a href="https://t.me/suamarca" data-social="telegram" target="_blank" rel="noopener" aria-label="Telegram da loja">
+        <svg class="icon" aria-hidden="true"><use href="#icon-telegram"/></svg></a>
+    </div>
+  </div>
 </aside>
 
 <main id="conteudo">

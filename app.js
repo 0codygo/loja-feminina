@@ -1507,6 +1507,25 @@
     el.botoesMenu.forEach(function (botao) {
       botao.setAttribute("aria-expanded", deveAbrir ? "true" : "false");
     });
+    if (deveAbrir) {
+      // Categorias sempre começam recolhidas: só abrem ao tocar em
+      // "Categorias" dentro do menu.
+      alternarCategoriasMenu(false);
+      var fecharMenu = $('[data-action="close-mobile-menu"]', el.menu);
+      if (fecharMenu) fecharMenu.focus();
+    }
+  }
+
+  /* Categorias do menu mobile: recolhível/expansível com setinha. */
+  function alternarCategoriasMenu(abrir) {
+    if (!el.menu) return;
+    var botao = $('[data-action="toggle-menu-categories"]', el.menu);
+    var lista = $("#mobile-menu-categories", el.menu);
+    if (!botao || !lista) return;
+    var deveAbrir = typeof abrir === "boolean"
+      ? abrir : lista.hidden;
+    lista.hidden = !deveAbrir;
+    botao.setAttribute("aria-expanded", deveAbrir ? "true" : "false");
   }
 
 
@@ -1669,11 +1688,11 @@
         var itemEl = alvo.closest("[data-chave]");
         var chaveItemEl = itemEl ? itemEl.getAttribute("data-chave") : null;
         switch (acaoHtml) {
-          case "open-cart": evento.preventDefault(); abrirCarrinho(); return;
+          case "open-cart": evento.preventDefault(); alternarMenu(false); abrirCarrinho(); return;
           case "close-cart": fecharCarrinho(); return;
           case "checkout-whatsapp": finalizarPeloWhatsApp(); return;
           case "open-favorites":
-            evento.preventDefault();
+            evento.preventDefault(); alternarMenu(false);
             estado.somenteFavoritos = !estado.somenteFavoritos;
             atualizarContadores();
             renderizarGrades();
@@ -1684,7 +1703,9 @@
             return;
           case "open-mobile-menu": evento.preventDefault(); alternarMenu(true); return;
           case "close-mobile-menu": alternarMenu(false); return;
-          case "open-search": evento.preventDefault(); abrirBusca(); return;
+          case "toggle-menu-categories":
+            evento.preventDefault(); alternarCategoriasMenu(); return;
+          case "open-search": evento.preventDefault(); alternarMenu(false); abrirBusca(); return;
           case "close-search": fecharBusca(); return;
           case "open-contact":
             evento.preventDefault(); alternarMenu(false); abrirContato(); return;
@@ -1695,7 +1716,7 @@
           case "close-toast": fecharToast(); return;
           case "close-product-modal": fecharModal(); return;
           case "open-account":
-            evento.preventDefault();
+            evento.preventDefault(); alternarMenu(false);
             mostrarToast("Área da cliente em breve. Por enquanto, " +
               "finalize seu pedido pelo WhatsApp. 💗");
             return;
