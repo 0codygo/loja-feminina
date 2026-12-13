@@ -232,21 +232,16 @@ body.carregando-ativo{overflow:hidden}
             <li><a href="#achadinhos" data-category-link="achadinhos-ofertas">Ofertas do dia</a></li>
           </ul>
         </li>
-        <li class="nav__item--has-dropdown">
+        <li class="nav__item--has-dropdown nav__item--mega">
           <a class="nav__link" href="#categorias">Categorias
             <svg class="icon icon--chevron" aria-hidden="true"><use href="#icon-chevron"/></svg></a>
-          <ul class="nav__dropdown" aria-label="Todas as categorias">
-            <li><a href="#categorias" data-category-link="lingerie">Lingerie</a></li>
-            <li><a href="#categorias" data-category-link="calcinhas">Calcinhas</a></li>
-            <li><a href="#categorias" data-category-link="pijamas">Pijamas</a></li>
-            <li><a href="#categorias" data-category-link="roupas">Roupas</a></li>
-            <li><a href="#categorias" data-category-link="bodies">Bodies</a></li>
-            <li><a href="#categorias" data-category-link="acessorios">Acessórios</a></li>
-            <li><a href="#categorias" data-category-link="ofertas">Ofertas</a></li>
-          </ul>
+          <div class="nav__mega" aria-label="Todas as categorias">
+            <p class="nav__mega-title">Compre por categoria</p>
+            <div class="menu-categorias" data-menu-categorias></div>
+          </div>
         </li>
         <li><a class="nav__link" href="#sobre">Sobre</a></li>
-        <li><a class="nav__link" href="#contato" data-action="open-contact" aria-haspopup="dialog" aria-controls="contact-modal">Contato</a></li>
+        <li><a class="nav__link" href="#contato" data-action="open-contact" aria-haspopup="dialog" aria-controls="contact-modal">Fale conosco</a></li>
       </ul>
     </nav>
 
@@ -273,29 +268,27 @@ body.carregando-ativo{overflow:hidden}
   </div>
 </header>
 
-<!-- Menu mobile (drawer de navegação) -->
+<!-- Menu (tres risquinhos): Fale conosco no topo, busca e cartoes de categoria.
+     Organizacao inspirada nos prints; visual 100% da loja (vinho/rosa). -->
 <aside class="mobile-menu" id="mobile-menu" aria-label="Menu de navegação" aria-hidden="true" hidden>
-  <!-- Banner com a foto da loja e a marca sobre ela -->
-  <div class="mobile-menu__banner">
-    <img class="mobile-menu__banner-img" src="assets/hero.jpg" alt="" aria-hidden="true">
-    <span class="mobile-menu__brand">
-      <svg class="mobile-menu__flor" aria-hidden="true"><use href="#icon-flor"/></svg>
-      <span class="mobile-menu__brand-name">SUA MARCA</span>
-      <span class="mobile-menu__brand-slogan">Seu estilo, sua essência</span>
-    </span>
+  <div class="mobile-menu__topo">
+    <a class="mobile-menu__fale" href="#contato" data-action="open-contact"
+       aria-haspopup="dialog" aria-controls="contact-modal">
+      <svg class="icon" aria-hidden="true"><use href="#icon-email"/></svg>
+      <span>Fale conosco</span>
+      <svg class="icon mobile-menu__fale-seta" aria-hidden="true"><use href="#icon-seta"/></svg>
+    </a>
     <button class="icon-button mobile-menu__close" type="button" data-action="close-mobile-menu" aria-label="Fechar menu">
       <svg class="icon" aria-hidden="true"><use href="#icon-fechar"/></svg>
     </button>
   </div>
 
-  <!-- Busca -->
   <button class="mobile-menu__search" type="button" data-action="open-search"
           aria-label="Buscar produtos" aria-controls="search-modal" aria-haspopup="dialog">
     <svg class="icon" aria-hidden="true"><use href="#icon-busca"/></svg>
-    <span>Buscar produtos…</span>
+    <span>Buscar nas categorias…</span>
   </button>
 
-  <!-- Ações rápidas -->
   <div class="mobile-menu__quick" role="group" aria-label="Ações rápidas">
     <button class="mobile-menu__quick-item" type="button" data-action="open-favorites">
       <span class="mobile-menu__quick-icon">
@@ -320,44 +313,21 @@ body.carregando-ativo{overflow:hidden}
     </button>
   </div>
 
-  <!-- Navegação (rola por dentro só se precisar) -->
   <nav class="mobile-menu__nav" aria-label="Menu">
+    <p class="mobile-menu__section">Compre por categoria</p>
+    <div class="menu-categorias" data-menu-categorias></div>
     <p class="mobile-menu__section">Navegar</p>
     <ul class="mobile-menu__list">
-      <li><a class="mobile-menu__link" href="#inicio">
+      <li><a class="mobile-menu__link" href="#inicio" data-menu-home>
         <svg class="icon" aria-hidden="true"><use href="#icon-inicio"/></svg><span>Início</span>
         <svg class="icon mobile-menu__arrow" aria-hidden="true"><use href="#icon-seta"/></svg></a></li>
-      <li><a class="mobile-menu__link" href="#loja-propria">
+      <li><a class="mobile-menu__link" href="#loja-propria" data-menu-home>
         <svg class="icon" aria-hidden="true"><use href="#icon-sacola"/></svg><span>Loja Própria</span>
         <svg class="icon mobile-menu__arrow" aria-hidden="true"><use href="#icon-seta"/></svg></a></li>
-      <li><a class="mobile-menu__link" href="#achadinhos">
+      <li><a class="mobile-menu__link" href="#achadinhos" data-menu-home>
         <svg class="icon" aria-hidden="true"><use href="#icon-etiqueta"/></svg><span>Achadinhos da Shopee</span>
         <svg class="icon mobile-menu__arrow" aria-hidden="true"><use href="#icon-seta"/></svg></a></li>
-      <li class="mobile-menu__categories">
-        <button class="mobile-menu__link mobile-menu__toggle" type="button"
-                data-action="toggle-menu-categories" aria-expanded="false"
-                aria-controls="mobile-menu-categories">
-          <svg class="icon" aria-hidden="true"><use href="#icon-grade"/></svg><span>Categorias</span>
-          <svg class="icon mobile-menu__chevron" aria-hidden="true"><use href="#icon-chevron"/></svg>
-        </button>
-        <ul class="mobile-menu__sublist" id="mobile-menu-categories" hidden>
-          <li><a href="#loja-propria" data-category-link="lingerie">
-            <svg class="icon" aria-hidden="true"><use href="#icon-cat-lingerie"/></svg><span>Lingerie</span></a></li>
-          <li><a href="#loja-propria" data-category-link="calcinhas">
-            <svg class="icon" aria-hidden="true"><use href="#icon-cat-calcinhas"/></svg><span>Calcinhas</span></a></li>
-          <li><a href="#loja-propria" data-category-link="pijamas">
-            <svg class="icon" aria-hidden="true"><use href="#icon-cat-pijamas"/></svg><span>Pijamas</span></a></li>
-          <li><a href="#loja-propria" data-category-link="roupas">
-            <svg class="icon" aria-hidden="true"><use href="#icon-cat-roupas"/></svg><span>Roupas</span></a></li>
-          <li><a href="#loja-propria" data-category-link="bodies">
-            <svg class="icon" aria-hidden="true"><use href="#icon-cat-bodies"/></svg><span>Bodies</span></a></li>
-          <li><a href="#loja-propria" data-category-link="acessorios">
-            <svg class="icon" aria-hidden="true"><use href="#icon-cat-acessorios"/></svg><span>Acessórios</span></a></li>
-          <li><a href="#loja-propria" data-category-link="ofertas">
-            <svg class="icon" aria-hidden="true"><use href="#icon-cat-ofertas"/></svg><span>Ofertas</span></a></li>
-        </ul>
-      </li>
-      <li><a class="mobile-menu__link" href="#sobre">
+      <li><a class="mobile-menu__link" href="#sobre" data-menu-home>
         <svg class="icon" aria-hidden="true"><use href="#icon-flor"/></svg><span>Sobre a loja</span>
         <svg class="icon mobile-menu__arrow" aria-hidden="true"><use href="#icon-seta"/></svg></a></li>
     </ul>
@@ -366,58 +336,31 @@ body.carregando-ativo{overflow:hidden}
       Frete grátis em compras acima de R$ 199
     </p>
   </nav>
-
-  <!-- Rodapé fixo: Contato e WhatsApp sempre visíveis, sem rolar -->
-  <div class="mobile-menu__footer">
-    <a class="mobile-menu__contact" href="#contato" data-action="open-contact"
-       aria-haspopup="dialog" aria-controls="contact-modal">
-      <svg class="icon" aria-hidden="true"><use href="#icon-email"/></svg>
-      <span>Contato</span>
-    </a>
-    <a class="button button--whatsapp mobile-menu__whatsapp" href="#" data-whatsapp data-whatsapp-context="geral">
-      <svg class="icon" aria-hidden="true"><use href="#icon-whatsapp"/></svg>
-      WhatsApp
-    </a>
-    <div class="mobile-menu__social" aria-label="Redes sociais da loja">
-      <a href="https://instagram.com/suamarca" data-social="instagram" target="_blank" rel="noopener" aria-label="Instagram da loja">
-        <svg class="icon" aria-hidden="true"><use href="#icon-instagram"/></svg></a>
-      <a href="https://facebook.com/suamarca" data-social="facebook" target="_blank" rel="noopener" aria-label="Facebook da loja">
-        <svg class="icon" aria-hidden="true"><use href="#icon-facebook"/></svg></a>
-      <a href="https://t.me/suamarca" data-social="telegram" target="_blank" rel="noopener" aria-label="Telegram da loja">
-        <svg class="icon" aria-hidden="true"><use href="#icon-telegram"/></svg></a>
-    </div>
-  </div>
 </aside>
 
 <main id="conteudo">
-  <!-- ═══════════ HERO ═══════════ -->
-  <section class="hero" id="inicio" aria-labelledby="hero-title">
-    <div class="hero__media" aria-hidden="true">
-      <img class="hero__image" src="assets/hero.jpg" alt="Modelo vestindo lingerie de renda vinho" fetchpriority="high">
-    </div>
-    <div class="container hero__inner">
-      <div class="hero__content">
-        <h1 class="hero__title" id="hero-title">
-          Seu estilo,<br>
-          <em class="hero__title-script">sua essência</em>
-          <svg class="hero__heart" viewBox="0 0 48 32" aria-hidden="true" focusable="false">
-            <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                  d="M38 4c4 1 6 5 4.5 9C41 17 36 20 32 23c-2-4-6-6-8-10C22.5 9.5 25 5.5 29 5c2.4-.3 4.4 1.2 5 3.4C34.6 5.6 36 4.4 38 4ZM2 26c10-1 20-2 30-3"/>
-          </svg>
-        </h1>
-        <p class="hero__subtitle">Lingerie, moda feminina e muito mais<br>para você se sentir ainda mais incrível!</p>
-        <a class="button button--primary hero__cta" href="#loja-propria">
-          Explorar coleção
-          <svg class="icon icon--arrow" aria-hidden="true"><use href="#icon-seta"/></svg>
-        </a>
-      </div>
-      <div class="hero__dots" role="tablist" aria-label="Destaques">
-        <button class="hero__dot is-active" type="button" role="tab" aria-selected="true" aria-label="Destaque 1" data-hero-slide="0"></button>
-        <button class="hero__dot" type="button" role="tab" aria-selected="false" aria-label="Destaque 2" data-hero-slide="1"></button>
-        <button class="hero__dot" type="button" role="tab" aria-selected="false" aria-label="Destaque 3" data-hero-slide="2"></button>
-        <button class="hero__dot" type="button" role="tab" aria-selected="false" aria-label="Destaque 4" data-hero-slide="3"></button>
+  <!-- ═══════════ HERO: carrossel de banners (5s, arrastavel) ═══════════ -->
+  <section class="hero" id="inicio" aria-roledescription="carrossel" aria-label="Destaques da loja">
+    <div class="hero__viewport" data-hero-viewport>
+      <div class="hero__track" data-hero-track>
+        <!-- Reserva sem JS: primeiro banner -->
+        <article class="hero__slide is-active">
+          <img class="hero__image" src="assets/hero.jpg" alt="Modelo vestindo lingerie de renda vinho" fetchpriority="high">
+          <div class="container hero__inner"><div class="hero__content">
+            <h1 class="hero__title">Seu estilo,<br><em class="hero__title-script">sua essência</em></h1>
+            <p class="hero__subtitle">Lingerie, moda feminina e muito mais para você se sentir ainda mais incrível!</p>
+            <a class="button button--primary hero__cta" href="#categoria-lingerie" data-category-link="lingerie">Explorar coleção</a>
+          </div></div>
+        </article>
       </div>
     </div>
+    <button class="hero__seta hero__seta--antes" type="button" data-hero-antes aria-label="Banner anterior">
+      <svg class="icon" aria-hidden="true"><use href="#icon-seta"/></svg>
+    </button>
+    <button class="hero__seta hero__seta--depois" type="button" data-hero-depois aria-label="Próximo banner">
+      <svg class="icon" aria-hidden="true"><use href="#icon-seta"/></svg>
+    </button>
+    <div class="hero__dots" data-hero-dots aria-label="Escolher destaque"></div>
   </section>
 
   <!-- ═══════════ CATEGORIAS ═══════════ -->
@@ -595,6 +538,68 @@ body.carregando-ativo{overflow:hidden}
           Chamar agora
           <svg class="icon icon--arrow" aria-hidden="true"><use href="#icon-seta"/></svg>
         </a>
+      </div>
+    </div>
+  </section>
+  <!-- ═══════════ PAGINA DA CATEGORIA (filtrar e ordenar) ═══════════ -->
+  <section class="categoria-pagina" id="pagina-categoria" hidden aria-labelledby="categoria-pagina-titulo">
+    <div class="container">
+      <button class="categoria-pagina__voltar" type="button" data-action="voltar-categoria">
+        <svg class="icon" aria-hidden="true"><use href="#icon-seta"/></svg> Voltar
+      </button>
+      <div class="categoria-pagina__cabecalho">
+        <div>
+          <h2 class="categoria-pagina__titulo" id="categoria-pagina-titulo">Categoria</h2>
+          <p class="categoria-pagina__descricao" id="categoria-pagina-descricao"></p>
+          <p class="categoria-pagina__contagem" id="categoria-pagina-contagem" aria-live="polite"></p>
+        </div>
+        <img class="categoria-pagina__foto" id="categoria-pagina-foto" src="assets/hero.jpg" alt="" aria-hidden="true">
+      </div>
+
+      <div class="categoria-pagina__barra">
+        <div class="categoria-pagina__origem" role="group" aria-label="Origem dos produtos" data-categoria-origem>
+          <button type="button" data-origem="todas" class="is-active">Todos</button>
+          <button type="button" data-origem="proprio">Loja Própria</button>
+          <button type="button" data-origem="achadinho">Achadinhos</button>
+        </div>
+        <button class="categoria-pagina__filtrar" type="button" data-action="alternar-filtros"
+                aria-expanded="false" aria-controls="categoria-filtros">
+          <svg class="icon" aria-hidden="true"><use href="#icon-grade"/></svg>
+          Filtrar e ordenar
+          <span class="categoria-pagina__badge" data-filtros-ativos hidden>0</span>
+        </button>
+      </div>
+
+      <div class="categoria-filtros" id="categoria-filtros" hidden>
+        <div class="categoria-filtros__grupo">
+          <h3>Ordenar por</h3>
+          <div class="categoria-filtros__opcoes" data-ordenar-opcoes role="radiogroup" aria-label="Ordenar por"></div>
+        </div>
+        <div class="categoria-filtros__grupo">
+          <h3>Cor</h3>
+          <div class="categoria-filtros__opcoes" data-filtro-cores></div>
+        </div>
+        <div class="categoria-filtros__grupo">
+          <h3>Tamanho</h3>
+          <p class="categoria-filtros__dica">Quem não tem o tamanho escolhido aparece como <strong>Indisponível</strong>.</p>
+          <div class="categoria-filtros__opcoes" data-filtro-tamanhos></div>
+        </div>
+        <div class="categoria-filtros__grupo">
+          <h3>Faixa de preço</h3>
+          <div class="categoria-filtros__preco">
+            <label>De <input type="number" min="0" step="1" inputmode="decimal" data-preco-min placeholder="0"></label>
+            <label>Até <input type="number" min="0" step="1" inputmode="decimal" data-preco-max placeholder="Sem limite"></label>
+            <button type="button" class="button button--dark" data-action="aplicar-preco">Aplicar</button>
+          </div>
+        </div>
+        <button type="button" class="categoria-filtros__limpar" data-action="limpar-filtros">Limpar filtros</button>
+      </div>
+
+      <div class="products-grid categoria-pagina__grade" id="categoria-pagina-grade" aria-live="polite"></div>
+      <div class="categoria-pagina__vazio" id="categoria-pagina-vazio" hidden>
+        <svg class="icon" aria-hidden="true"><use href="#icon-flor"/></svg>
+        <p>Nenhum produto com esses filtros por aqui.</p>
+        <button type="button" class="button button--primary" data-action="limpar-filtros">Limpar filtros</button>
       </div>
     </div>
   </section>

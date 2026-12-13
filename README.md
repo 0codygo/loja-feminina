@@ -81,3 +81,28 @@ site/
 │   └── 07-seo-acessibilidade.md
 └── README.md           ← este arquivo
 ```
+
+## Dados prontos para o painel administrador (em `produtos.js`)
+
+- **`BANNERS_HERO`** — banners da primeira imagem (carrossel que passa sozinho
+  a cada **5 segundos**, arrastável, com setinhas e pontinhos, no celular e no
+  PC). Cada item: `{ imagem, posicao, titulo, subtitulo, categoria, botao }`;
+  clicar leva à página da categoria. No painel: trocar foto/textos, reordenar,
+  adicionar/remover banners.
+- **`CATEGORIAS`** — `{ nome, icone, imagem, posicao, descricao, virtual }`.
+  `imagem` é a foto do cartão no menu (três risquinhos) e no mega-menu do PC;
+  `descricao` aparece no topo da página da categoria. `virtual: true` =
+  página montada por regra: **Novidades** (todos, do mais novo ao mais antigo)
+  e **Ofertas** (desconto real via `precoAntigo`/`selo` + achadinhos).
+  Calcinhas/Acessórios usam fotos de ambiente da loja como provisórias —
+  trocar por fotos próprias no painel.
+- **Produtos** — `cores[]` e `tamanhos[]` alimentam "Filtrar e ordenar" da
+  página da categoria (cor com contagem, botões de tamanho, faixa de preço;
+  quem não tem o tamanho escolhido aparece esmaecido com selo
+  **Indisponível**). Campos opcionais de ordenação: `criadoEm`
+  (`"2026-12-01"`, novidades), `vendas` (número real, mais vendidos),
+  `destaque` (true/false) e `precoAntigo` (centavos). Sem esses campos, a
+  ordenação usa a ordem do catálogo — nada é inventado.
+- **Achadinhos** sem `cores`/`tamanhos` informados aparecem como
+  Indisponível quando um tamanho é escolhido (conferir no anúncio da Shopee);
+  preencher os campos no painel quando os anúncios reais entrarem.

@@ -9,20 +9,68 @@
 //     basta trocar pelos arquivos reais, quantos quiser.
 //   avaliacoes: lista de avaliações reais [{ nome, nota (1-5), comentario,
 //     variacao, data }]. Vazia = a tela mostra "Ainda sem avaliações".
+//   BANNERS_HERO: banners da primeira imagem (carrossel de 5s). Cada item:
+//     { imagem, posicao, titulo, subtitulo, categoria, botao } — a categoria
+//     é o destino do clique. No painel, trocar foto/textos e reordenar.
+//   CATEGORIAS: { nome, icone, imagem, posicao, descricao, virtual }.
+//     imagem é a foto do cartão no menu; virtual = página montada por regra
+//     (Novidades = todos ordenados por novidade; Ofertas = desconto real ou
+//     achadinhos), sem precisar marcar produto a produto.
+//   Produto (ordenar/filtrar): cores[] e tamanhos[] alimentam os filtros;
+//     campos opcionais do painel: criadoEm ("2026-12-01", novidades),
+//     vendas (número real, mais vendidos), destaque (true/false) e
+//     precoAntigo (centavos, gera selo de desconto e entra em Ofertas).
+//     Sem esses campos, a ordenação usa a ordem do catálogo — nenhum número
+//     de venda ou avaliação é inventado.
+
+const BANNERS_HERO = [
+  {
+    imagem: "assets/hero.jpg", posicao: "72% 18%",
+    titulo: "Seu estilo, sua essência",
+    subtitulo: "Lingerie, moda feminina e muito mais para você se sentir ainda mais incrível!",
+    categoria: "Lingerie", botao: "Explorar coleção",
+  },
+  {
+    imagem: "assets/produto-pijama.jpg", posicao: "center 22%",
+    titulo: "Leveza para dormir",
+    subtitulo: "Pijamas acetinados e camisolas fresquinhas, do seu jeitinho.",
+    categoria: "Pijamas", botao: "Ver pijamas",
+  },
+  {
+    imagem: "assets/produto-robe.jpg", posicao: "center 22%",
+    titulo: "Toque de elegância",
+    subtitulo: "Robes e peças fluidas para compor o seu momento.",
+    categoria: "Roupas", botao: "Ver roupas",
+  },
+  {
+    imagem: "assets/produto-body.jpg", posicao: "center 22%",
+    titulo: "Renda que valoriza",
+    subtitulo: "Bodies versáteis, sozinhos ou com o seu jeans favorito.",
+    categoria: "Bodies", botao: "Ver bodies",
+  },
+  {
+    imagem: "assets/ofertas.jpg", posicao: "78% 30%",
+    titulo: "Ofertas especiais",
+    subtitulo: "Achadinhos e preços que valem a pena, selecionados com carinho.",
+    categoria: "Ofertas", botao: "Ver ofertas",
+  },
+];
 
 const CATEGORIAS = [
-  { nome: "Lingerie", icone: "👙" },
-  { nome: "Calcinhas", icone: "🩲" },
-  { nome: "Pijamas", icone: "🌙" },
-  { nome: "Roupas", icone: "👗" },
-  { nome: "Bodies", icone: "✨" },
-  { nome: "Acessórios", icone: "🎀" },
-  { nome: "Ofertas", icone: "🏷️" },
+  { nome: "Lingerie", icone: "👙", imagem: "assets/produto-conjunto.jpg", posicao: "center 22%", descricao: "Renda delicada e caimento que valoriza." },
+  { nome: "Calcinhas", icone: "🩲", imagem: "assets/loja-propria.jpg", posicao: "center 35%", descricao: "Conforto macio para o dia a dia." },
+  { nome: "Pijamas", icone: "🌙", imagem: "assets/produto-pijama.jpg", posicao: "center 22%", descricao: "Leveza e frescor para dormir bem." },
+  { nome: "Roupas", icone: "👗", imagem: "assets/produto-robe.jpg", posicao: "center 22%", descricao: "Peças fluidas e elegantes." },
+  { nome: "Bodies", icone: "✨", imagem: "assets/produto-body.jpg", posicao: "center 22%", descricao: "Versáteis, do íntimo ao look." },
+  { nome: "Acessórios", icone: "🎀", imagem: "assets/hero.jpg", posicao: "78% 25%", descricao: "O toque final da produção." },
+  { nome: "Ofertas", icone: "🏷️", imagem: "assets/ofertas.jpg", posicao: "center 30%", descricao: "Preços especiais e achadinhos.", virtual: true },
+  { nome: "Novidades", icone: "🌸", imagem: "assets/produto-camisola.jpg", posicao: "center 22%", descricao: "O que chegou por último na loja.", virtual: true },
 ];
 
 const PRODUTOS_PROPRIOS = [
   {
     id: "proprio-01",
+    destaque: true,
     nome: "Conjunto de Renda",
     preco: 7990,
     categoria: "Lingerie",
@@ -40,6 +88,7 @@ const PRODUTOS_PROPRIOS = [
   },
   {
     id: "proprio-02",
+    destaque: true,
     nome: "Pijama Acetinado",
     preco: 8990,
     categoria: "Pijamas",
@@ -57,6 +106,7 @@ const PRODUTOS_PROPRIOS = [
   },
   {
     id: "proprio-03",
+    destaque: true,
     nome: "Robe Deluxe",
     preco: 6990,
     categoria: "Roupas",
@@ -74,6 +124,7 @@ const PRODUTOS_PROPRIOS = [
   },
   {
     id: "proprio-04",
+    destaque: true,
     nome: "Body Renda",
     preco: 5990,
     categoria: "Bodies",
@@ -91,6 +142,7 @@ const PRODUTOS_PROPRIOS = [
   },
   {
     id: "proprio-05",
+    destaque: true,
     nome: "Camisola Sexy",
     preco: 4990,
     categoria: "Pijamas",
