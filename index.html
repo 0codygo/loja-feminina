@@ -12,11 +12,102 @@
 <meta property="og:title" content="SUA MARCA | Seu estilo, sua essência">
 <meta property="og:description" content="Lingerie, moda feminina e achadinhos da Shopee.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌸</text></svg>">
+<style id="css-critico">
+/* CSS crítico embutido: a página nunca aparece crua, mesmo sem o styles.css */
+*{box-sizing:border-box}
+html,body{width:100%;max-width:100%;overflow-x:hidden;overflow-x:clip}
+body{margin:0;font-family:Poppins,Inter,Arial,sans-serif;color:#3a1220;background:#fff9fa;line-height:1.45}
+[hidden]{display:none!important}
+img,svg,video{max-width:100%}
+.icon{width:22px;height:22px;flex:none;vertical-align:middle}
+.svg-sprite{display:none}
+.skip-link{position:absolute;left:12px;top:12px;transform:translateX(-200%);clip-path:inset(50%);background:#fff;color:#5c0a24;padding:10px 14px;border-radius:8px;z-index:400}
+.skip-link:focus{transform:none;clip-path:none}
+.container{max-width:1280px;margin:auto;padding:0 18px}
+.topbar{background:linear-gradient(90deg,#4a071d,#6b1233);color:#ffe9f0;font-size:13px}
+.topbar__inner{display:flex;justify-content:space-between;align-items:center;gap:14px;padding-top:9px;padding-bottom:9px}
+.topbar__list{display:flex;gap:24px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+.topbar__item{display:flex;gap:7px;align-items:center}
+.topbar .icon{width:17px;height:17px}
+.topbar__whatsapp{color:#fff;text-decoration:none;font-weight:600;display:flex;gap:7px;align-items:center;white-space:nowrap}
+.header{background:#fff0f4;border-bottom:1px solid #f3ccd8}
+.header__inner{display:flex;align-items:center;gap:20px;padding-top:14px;padding-bottom:14px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:12px;color:#5c0a24;text-decoration:none;white-space:nowrap}
+.logo__flor{width:52px;height:34px;color:#b23a5e}
+.logo__name{font-family:"Playfair Display",Georgia,serif;font-size:25px;letter-spacing:2px}
+.nav__list{display:flex;gap:22px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+.nav__link{color:#3a1220;text-decoration:none;font-weight:500}
+.header__actions{display:flex;gap:8px;margin-left:auto}
+.icon-button{border:0;background:transparent;width:42px;height:42px;border-radius:50%;cursor:pointer;color:#3a1220;display:grid;place-items:center}
+.hero{background:linear-gradient(100deg,#5c0a24,#8e2748 55%,#e8a7ba);color:#fff;overflow:hidden;padding:40px 0}
+.hero__title{font-family:"Playfair Display",Georgia,serif;font-size:clamp(34px,7vw,64px);line-height:1.08;margin:0 0 14px;font-weight:600}
+.categories__list{display:flex;gap:14px;list-style:none;margin:0;padding:18px 0;overflow-x:auto}
+.category-card{display:flex;flex-direction:column;align-items:center;gap:8px;background:#fbe7ee;border-radius:16px;padding:16px 12px;color:#5c0a24;text-decoration:none;font-weight:500;min-width:104px}
+.category-card__icon{width:44px;height:44px;color:#a52d52}
+button{font-family:inherit}
+.footer{background:#42061a;color:#f9dbe5;padding:36px 0}
+.footer a{color:#f9dbe5}
+.bottom-nav .icon{width:24px;height:24px}
+</style>
+<style id="css-carregando">
+/* Tela de carregamento: cobre tudo até o estilo completo chegar */
+#carregando{position:fixed;inset:0;z-index:999;background:radial-gradient(circle at 50% 38%,#fbe7ee,#fff9fa 68%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;transition:opacity .35s ease}
+#carregando .carregando__flor{width:92px;height:58px;color:#b23a5e;animation:carregando-pulso 1.6s ease-in-out infinite}
+#carregando .carregando__marca{font-family:"Playfair Display",Georgia,serif;font-size:28px;letter-spacing:3px;color:#5c0a24}
+#carregando .carregando__texto{color:#7a5563;font-size:15px;margin:0}
+#carregando .carregando__lento{color:#7a5563;font-size:14px;margin:0;max-width:320px}
+html.loja-pronta #carregando{opacity:0;pointer-events:none}
+body.carregando-ativo{overflow:hidden}
+@keyframes carregando-pulso{0%,100%{transform:scale(1);opacity:.75}50%{transform:scale(1.07);opacity:1}}
+@media (prefers-reduced-motion:reduce){#carregando .carregando__flor{animation:none}#carregando{transition:none}}
+</style>
+<noscript><style>#carregando{display:none}</style></noscript>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Great+Vibes&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Great+Vibes&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Great+Vibes&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
+<link rel="stylesheet" href="styles.css" id="css-principal" onload="window.__cssPrincipalOk=true" onerror="window.__cssPrincipalErro=true">
 </head>
-<body>
+<body class="carregando-ativo">
+<div id="carregando" role="status" aria-live="polite" aria-label="Carregando a loja">
+  <svg class="carregando__flor" viewBox="0 0 64 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 4c3.5 5 3.5 11 0 16-3.5-5-3.5-11 0-16Z"/><path d="M18 9c5.5 1.8 9 6.4 9.6 12.4C22 20.2 18.6 15.5 18 9Z"/><path d="M46 9c-.6 6.5-4 11.2-9.6 12.4C37 15.4 40.5 10.8 46 9Z"/><path d="M7 18c6-.4 11.4 2.2 14.6 7.4C15.4 26.8 10 24.2 7 18Z"/><path d="M57 18c-3 6.2-8.4 8.8-14.6 7.4C45.6 20.2 51 17.6 57 18Z"/><path d="M12 31c6.5 4.4 13.2 6.4 20 6.4S45.5 35.4 52 31c-3.4 1-6.8 1.5-10.2 1.5H22.2C18.8 32.5 15.4 32 12 31Z"/></g></svg>
+  <div class="carregando__marca">SUA MARCA</div>
+  <p class="carregando__texto">Carregando...</p>
+  <p class="carregando__lento" id="carregando-lento" hidden>Sua internet está um pouquinho lenta, só mais um instante...</p>
+</div>
+<script>
+(function(){
+  var inicio = Date.now(), revelado = false;
+  function revelar(){
+    if (revelado) return; revelado = true;
+    var espera = Math.max(0, 350 - (Date.now() - inicio));
+    setTimeout(function(){
+      if (window.__cssPrincipalOk) {
+        var critico = document.getElementById('css-critico');
+        if (critico) critico.disabled = true;
+      }
+      document.documentElement.classList.add('loja-pronta');
+      document.body.classList.remove('carregando-ativo');
+      var tela = document.getElementById('carregando');
+      if (tela) setTimeout(function(){ tela.remove(); }, 450);
+    }, espera);
+  }
+  function tentar(){
+    if (window.__cssPrincipalOk && document.readyState !== 'loading') revelar();
+  }
+  document.addEventListener('DOMContentLoaded', tentar);
+  window.addEventListener('load', revelar);
+  var checar = setInterval(function(){
+    tentar();
+    if (window.__cssPrincipalErro) { clearInterval(checar); setTimeout(revelar, 1200); }
+    if (revelado) clearInterval(checar);
+  }, 150);
+  setTimeout(function(){
+    var lento = document.getElementById('carregando-lento');
+    if (lento && !revelado) lento.hidden = false;
+  }, 3500);
+  setTimeout(revelar, 7000);
+})();
+</script>
 <!--
   06-estrutura.html — Fragmento completo do <body> (sem CSS/JS inline, exceto SVG).
   Referência aprovada: REFERENCIA_TRABALHO.png / REFERENCIA_PRINCIPAL_APROVADA.png
