@@ -500,13 +500,13 @@
     el.toast.classList.toggle("toast--erro", !!erro);
     el.toast.classList.add("visivel", "aberto", "mostrar", "is-open");
     window.clearTimeout(toastTimer);
-    toastTimer = window.setTimeout(fecharToast, 3400);
+    toastTimer = window.setTimeout(fecharToast, 2600);
   }
 
   function fecharToast() {
     if (!el.toast) return;
     el.toast.classList.remove("visivel", "aberto", "mostrar", "is-open");
-    if (el.toast.id === "toast") el.toast.hidden = true;
+    el.toast.hidden = true;
   }
 
   /* ------------------------------- Contadores ------------------------------- */
@@ -1313,6 +1313,10 @@
   function renderizarCarrinho() {
     var vazio = estado.carrinho.length === 0;
     if (el.carrinhoVazio) el.carrinhoVazio.hidden = !vazio;
+    if (el.msgFreteGratis) el.msgFreteGratis.hidden = vazio;
+    if (el.barraFreteGratis && el.barraFreteGratis.parentElement) {
+      el.barraFreteGratis.parentElement.hidden = vazio;
+    }
     if (el.rodapeCarrinho) el.rodapeCarrinho.hidden = vazio;
     if (el.btnFinalizar) el.btnFinalizar.disabled = vazio;
     var subtotal = subtotalCarrinho();
