@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>SUA MARCA | Moda Feminina e Achadinhos da Shopee</title>
+<meta name="description" content="Lingerie, pijamas, bodies e moda feminina na Loja Própria, mais achadinhos selecionados da Shopee. Site de teste com produtos fictícios.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#5c0a24">
+<meta property="og:type" content="website"><meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="SUA MARCA">
+<meta property="og:title" content="SUA MARCA | Seu estilo, sua essência">
+<meta property="og:description" content="Lingerie, moda feminina e achadinhos da Shopee.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌸</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Great+Vibes&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<!--
+  06-estrutura.html — Fragmento completo do <body> (sem CSS/JS inline, exceto SVG).
+  Referência aprovada: REFERENCIA_TRABALHO.png / REFERENCIA_PRINCIPAL_APROVADA.png
+  Convenções para CSS/JS das outras frentes:
+    - Hooks de ação: [data-action]; contadores: [data-cart-count] / [data-favorites-count]
+    - Grades de produtos preenchidas via JS: #best-sellers-grid, #shopee-grid
+      usando o template #product-card-template.
+    - WhatsApp: links [data-whatsapp] (href definido pelo JS a partir da config da loja).
+    - Overlays: #overlay + #cart-drawer / #product-modal / #search-modal / #mobile-menu
+      alternam [hidden] e .is-open; toast em #toast.
+-->
+
+<!-- Sprite de ícones SVG (logo floral + ícones de linha) -->
+<svg class="svg-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="icon-flor" viewBox="0 0 64 40">
+    <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M32 4c3.5 5 3.5 11 0 16-3.5-5-3.5-11 0-16Z"/>
+      <path d="M18 9c5.5 1.8 9 6.4 9.6 12.4C22 20.2 18.6 15.5 18 9Z"/>
+      <path d="M46 9c-.6 6.5-4 11.2-9.6 12.4C37 15.4 40.5 10.8 46 9Z"/>
+      <path d="M7 18c6-.4 11.4 2.2 14.6 7.4C15.4 26.8 10 24.2 7 18Z"/>
+      <path d="M57 18c-3 6.2-8.4 8.8-14.6 7.4C45.6 20.2 51 17.6 57 18Z"/>
+      <path d="M12 31c6.5 4.4 13.2 6.4 20 6.4S45.5 35.4 52 31c-3.4 1-6.8 1.5-10.2 1.5H22.2C18.8 32.5 15.4 32 12 31Z"/>
+    </g>
+  </symbol>
+  <symbol id="icon-caminhao" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h12v10H2zM14 10h4l3 3v3h-7"/><circle cx="6.5" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></g></symbol>
+  <symbol id="icon-etiqueta" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h8l10 10-8 8L3 11z"/><circle cx="7.5" cy="7.5" r="1.6"/></g></symbol>
+  <symbol id="icon-escudo" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3 8.4-7 10-4-1.6-7-5-7-10V6z"/><path d="m9 12 2 2 4-4"/></g></symbol>
+  <symbol id="icon-whatsapp" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2Z"/></symbol>
+  <symbol id="icon-busca" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></g></symbol>
+  <symbol id="icon-coracao" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 20.5C6 16.5 3 13.2 3 9.6 3 6.9 5 5 7.5 5c1.8 0 3.5 1 4.5 2.6C13 6 14.7 5 16.5 5 19 5 21 6.9 21 9.6c0 3.6-3 6.9-9 10.9Z"/></symbol>
+  <symbol id="icon-conta" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.6 4.5-5.4 8-5.4s6.5 1.8 8 5.4"/></g></symbol>
+  <symbol id="icon-sacola" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></g></symbol>
+  <symbol id="icon-menu" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="icon-fechar" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="icon-seta" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+  <symbol id="icon-chevron" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="icon-inicio" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="m4 11 8-7 8 7v9h-6v-6h-4v6H4z"/></symbol>
+  <symbol id="icon-grade" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></g></symbol>
+  <symbol id="icon-email" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></g></symbol>
+  <symbol id="icon-presente" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="4"/><path d="M6 14v7h12v-7M12 10v11M12 10a3 3 0 1 1 3-3c0 2-3 3-3 3Zm0 0a3 3 0 1 0-3-3c0 2 3 3 3 3Z"/></g></symbol>
+  <symbol id="icon-instagram" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/><circle cx="17" cy="7" r="1" fill="currentColor" stroke="none"/></g></symbol>
+  <symbol id="icon-tiktok" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M15 4v10.5a4.5 4.5 0 1 1-4.5-4.5M15 4c.4 2.6 2.2 4.4 5 4.8"/></symbol>
+  <symbol id="icon-youtube" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="3.5"/><path d="m10.5 9.5 5 2.5-5 2.5z" fill="currentColor"/></g></symbol>
+  <symbol id="icon-pinterest" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M10 20l2.2-8M9.5 10.5c-.6 2 .8 3.5 2.7 3.5 2.2 0 3.8-1.9 3.8-4.2 0-2-1.7-3.3-3.8-3.3-2.4 0-4.2 1.7-4.2 4"/></g></symbol>
+  <symbol id="icon-cat-lingerie" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 8c0 8 2 12 6 14M34 8c0 8-2 12-6 14M8 20c4-3 9-2 12 2 1.2 1.6 2.8 1.6 4 0 3-4 8-5 12-2-1 7-5 11-12 11S9 27 8 20Z"/><path d="M12 33c3 3 7 4.5 12 4.5S33 36 36 33"/></g></symbol>
+  <symbol id="icon-cat-calcinhas" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12h28l-3 10c-1.8 6-6 10-11 10S14.8 28 13 22z"/><path d="M10 17h28M18 32c1.5 2 3.5 3 6 3s4.5-1 6-3"/></g></symbol>
+  <symbol id="icon-cat-pijamas" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 7 10 12l4 7 3-2v21h14V17l3 2 4-7-8-5a6 6 0 0 1-12 0Z"/><path d="M24 16v22M20 24h.1M20 30h.1"/></g></symbol>
+  <symbol id="icon-cat-roupas" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 7a6 6 0 0 0 12 0l3 9-4 5 4 18H15l4-18-4-5z"/><path d="M19 21h10"/></g></symbol>
+  <symbol id="icon-cat-bodies" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 7l4 8c-2 7-2 12 1 18l3 6 3-6c3-6 3-11 1-18l4-8M16 7a8 5 0 0 0 16 0M20 33h8"/></g></symbol>
+  <symbol id="icon-cat-acessorios" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 10h20l6 10-16 19L8 20z"/><path d="M8 20h32M18 10l6 10 6-10M18 10l-4 10 10 19 10-19-4-10"/></g></symbol>
+  <symbol id="icon-cat-ofertas" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="20" width="30" height="8"/><path d="M13 28v13h22V28M24 20v21M24 20a6 6 0 1 1 6-6c0 4-6 6-6 6Zm0 0a6 6 0 1 0-6-6c0 4 6 6 6 6Z"/></g></symbol>
+</svg>
+
+<a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
+<!-- ═══════════ TOPBAR ═══════════ -->
+<div class="topbar">
+  <div class="container topbar__inner">
+    <ul class="topbar__list">
+      <li class="topbar__item">
+        <svg class="icon" aria-hidden="true"><use href="#icon-caminhao"/></svg>
+        <span>Frete Grátis em compras acima de R$ 199</span>
+      </li>
+      <li class="topbar__item topbar__item--desktop">
+        <svg class="icon" aria-hidden="true"><use href="#icon-etiqueta"/></svg>
+        <span>Ofertas imperdíveis</span>
+      </li>
+      <li class="topbar__item topbar__item--desktop">
+        <svg class="icon" aria-hidden="true"><use href="#icon-escudo"/></svg>
+        <span>Compra Segura</span>
+      </li>
+    </ul>
+    <a class="topbar__whatsapp" href="#" data-whatsapp data-whatsapp-context="geral"
+       aria-label="Fale conosco pelo WhatsApp">
+      <svg class="icon" aria-hidden="true"><use href="#icon-whatsapp"/></svg>
+      <span>Fale Conosco pelo WhatsApp</span>
+      <svg class="icon icon--arrow" aria-hidden="true"><use href="#icon-seta"/></svg>
+    </a>
+  </div>
+</div>
+
+<!-- ═══════════ HEADER ═══════════ -->
+<header class="header" id="topo">
+  <div class="container header__inner">
+    <button class="icon-button header__menu-button" type="button" data-action="open-mobile-menu"
+            aria-label="Abrir menu" aria-controls="mobile-menu" aria-expanded="false">
+      <svg class="icon" aria-hidden="true"><use href="#icon-menu"/></svg>
+    </button>
+
+    <a class="logo" href="#inicio" aria-label="Sua Marca — ir para o início">
+      <svg class="logo__flor" aria-hidden="true"><use href="#icon-flor"/></svg>
+      <span class="logo__divider" aria-hidden="true"></span>
+      <span class="logo__name">SUA MARCA</span>
+    </a>
+
+    <nav class="nav" aria-label="Navegação principal">
+      <ul class="nav__list">
+        <li><a class="nav__link is-active" href="#inicio" aria-current="page">Início</a></li>
+        <li class="nav__item--has-dropdown">
+          <a class="nav__link" href="#loja-propria">Loja Própria
+            <svg class="icon icon--chevron" aria-hidden="true"><use href="#icon-chevron"/></svg></a>
+          <ul class="nav__dropdown" aria-label="Categorias da Loja Própria">
+            <li><a href="#loja-propria" data-category-link="lingerie">Lingerie</a></li>
+            <li><a href="#loja-propria" data-category-link="calcinhas">Calcinhas</a></li>
+            <li><a href="#loja-propria" data-category-link="pijamas">Pijamas</a></li>
+            <li><a href="#loja-propria" data-category-link="roupas">Roupas</a></li>
+            <li><a href="#loja-propria" data-category-link="bodies">Bodies</a></li>
+          </ul>
+        </li>
+        <li class="nav__item--has-dropdown">
+          <a class="nav__link" href="#achadinhos">Achadinhos
+            <svg class="icon icon--chevron" aria-hidden="true"><use href="#icon-chevron"/></svg></a>
+          <ul class="nav__dropdown" aria-label="Categorias dos Achadinhos">
+            <li><a href="#achadinhos" data-category-link="achadinhos-lingerie">Lingerie</a></li>
+            <li><a href="#achadinhos" data-category-link="achadinhos-acessorios">Acessórios</a></li>
+            <li><a href="#achadinhos" data-category-link="achadinhos-ofertas">Ofertas do dia</a></li>
+          </ul>
+        </li>
+        <li class="nav__item--has-dropdown">
+          <a class="nav__link" href="#categorias">Categorias
+            <svg class="icon icon--chevron" aria-hidden="true"><use href="#icon-chevron"/></svg></a>
+          <ul class="nav__dropdown" aria-label="Todas as categorias">
+            <li><a href="#categorias" data-category-link="lingerie">Lingerie</a></li>
+            <li><a href="#categorias" data-category-link="calcinhas">Calcinhas</a></li>
+            <li><a href="#categorias" data-category-link="pijamas">Pijamas</a></li>
+            <li><a href="#categorias" data-category-link="roupas">Roupas</a></li>
+            <li><a href="#categorias" data-category-link="bodies">Bodies</a></li>
+            <li><a href="#categorias" data-category-link="acessorios">Acessórios</a></li>
+            <li><a href="#categorias" data-category-link="ofertas">Ofertas</a></li>
+          </ul>
+        </li>
+        <li><a class="nav__link" href="#sobre">Sobre</a></li>
+        <li><a class="nav__link" href="#contato">Contato</a></li>
+      </ul>
+    </nav>
+
+    <div class="header__actions">
+      <button class="icon-button" type="button" data-action="open-search"
+              aria-label="Buscar produtos" aria-controls="search-modal" aria-haspopup="dialog">
+        <svg class="icon" aria-hidden="true"><use href="#icon-busca"/></svg>
+      </button>
+      <button class="icon-button" type="button" data-action="open-favorites"
+              aria-label="Meus favoritos">
+        <svg class="icon" aria-hidden="true"><use href="#icon-coracao"/></svg>
+        <span class="badge" data-favorites-count hidden>0</span>
+      </button>
+      <button class="icon-button header__account" type="button" data-action="open-account"
+              aria-label="Minha conta">
+        <svg class="icon" aria-hidden="true"><use href="#icon-conta"/></svg>
+      </button>
+      <button class="icon-button" type="button" data-action="open-cart"
+              aria-label="Abrir carrinho" aria-controls="cart-drawer" aria-haspopup="dialog">
+        <svg class="icon" aria-hidden="true"><use href="#icon-sacola"/></svg>
+        <span class="badge" data-cart-count>0</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- Menu mobile (drawer de navegação) -->
+<aside class="mobile-menu" id="mobile-menu" aria-label="Menu de navegação" aria-hidden="true" hidden>
+  <div class="mobile-menu__header">
+    <span class="logo logo--small">
+      <svg class="logo__flor" aria-hidden="true"><use href="#icon-flor"/></svg>
+      <span class="logo__name">SUA MARCA</span>
+    </span>
+    <button class="icon-button" type="button" data-action="close-mobile-menu" aria-label="Fechar menu">
+      <svg class="icon" aria-hidden="true"><use href="#icon-fechar"/></svg>
+    </button>
+  </div>
+  <nav aria-label="Menu">
+    <ul class="mobile-menu__list">
+      <li><a href="#inicio">Início</a></li>
+      <li><a href="#loja-propria">Loja Própria</a></li>
+      <li><a href="#achadinhos">Achadinhos</a></li>
+      <li><a href="#categorias">Categorias</a></li>
+      <li><a href="#sobre">Sobre</a></li>
+      <li><a href="#contato">Contato</a></li>
+    </ul>
+  </nav>
+  <a class="button button--whatsapp" href="#" data-whatsapp data-whatsapp-context="geral">
+    <svg class="icon" aria-hidden="true"><use href="#icon-whatsapp"/></svg>
+    Fale Conosco pelo WhatsApp
+  </a>
+</aside>
+
+<main id="conteudo">
+  <!-- ═══════════ HERO ═══════════ -->
+  <section class="hero" id="inicio" aria-labelledby="hero-title">
+    <div class="hero__media" aria-hidden="true">
+      <img class="hero__image" src="assets/hero.jpg" alt="Modelo vestindo lingerie de renda vinho" fetchpriority="high">
+    </div>
+    <div class="container hero__inner">
+      <div class="hero__content">
+        <h1 class="hero__title" id="hero-title">
+          Seu estilo,<br>
+          <em class="hero__title-script">sua essência</em>
+          <svg class="hero__heart" viewBox="0 0 48 32" aria-hidden="true" focusable="false">
+            <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  d="M38 4c4 1 6 5 4.5 9C41 17 36 20 32 23c-2-4-6-6-8-10C22.5 9.5 25 5.5 29 5c2.4-.3 4.4 1.2 5 3.4C34.6 5.6 36 4.4 38 4ZM2 26c10-1 20-2 30-3"/>
+          </svg>
+        </h1>
+        <p class="hero__subtitle">Lingerie, moda feminina e muito mais<br>para você se sentir ainda mais incrível!</p>
+        <a class="button button--primary hero__cta" href="#loja-propria">
+          Explorar coleção
+          <svg class="icon icon--arrow" aria-hidden="true"><use href="#icon-seta"/></svg>
+        </a>
+      </div>
+      <div class="hero__dots" role="tablist" aria-label="Destaques">
+        <button class="hero__dot is-active" type="button" role="tab" aria-selected="true" aria-label="Destaque 1" data-hero-slide="0"></button>
+        <button class="hero__dot" type="button" role="tab" aria-selected="false" aria-label="Destaque 2" data-hero-slide="1"></button>
+        <button class="hero__dot" type="button" role="tab" aria-selected="false" aria-label="Destaque 3" data-hero-slide="2"></button>
+        <button class="hero__dot" type="button" role="tab" aria-selected="false" aria-label="Destaque 4" data-hero-slide="3"></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ CATEGORIAS ═══════════ -->
+  <section class="categories" id="categorias" aria-labelledby="categories-title">
+    <div class="container">
+      <h2 class="visually-hidden" id="categories-title">Categorias</h2>
+      <ul class="categories__list">
+        <li><a class="category-card" href="#loja-propria" data-category-link="lingerie">
+          <svg class="category-card__icon" aria-hidden="true"><use href="#icon-cat-lingerie"/></svg>
+          <span class="category-card__label">Lingerie</span></a></li>
+        <li><a class="category-card" href="#loja-propria" data-category-link="calcinhas">
+          <svg class="category-card__icon" aria-hidden="true"><use href="#icon-cat-calcinhas"/></svg>
+          <span class="category-card__label">Calcinhas</span></a></li>
+        <li><a class="category-card" href="#loja-propria" data-category-link="pijamas">
+          <svg class="category-card__icon" aria-hidden="true"><use href="#icon-cat-pijamas"/></svg>
+          <span class="category-card__label">Pijamas</span></a></li>
+        <li><a class="category-card" href="#loja-propria" data-category-link="roupas">
+          <svg class="category-card__icon" aria-hidden="true"><use href="#icon-cat-roupas"/></svg>
+          <span class="category-card__label">Roupas</span></a></li>
+        <li><a class="category-card" href="#loja-propria" data-category-link="bodies">
+          <svg class="category-card__icon" aria-hidden="true"><use href="#icon-cat-bodies"/></svg>
+          <span class="category-card__label">Bodies</span></a></li>
+        <li><a class="category-card" href="#loja-propria" data-category-link="acessorios">
+          <svg class="category-card__icon" aria-hidden="true"><use href="#icon-cat-acessorios"/></svg>
+          <span class="category-card__label">Acessórios</span></a></li>
+        <li><a class="category-card category-card--ofertas" href="#ofertas" data-category-link="ofertas">
+          <svg class="category-card__icon" aria-hidden="true"><use href="#icon-cat-ofertas"/></svg>
+          <span class="category-card__label">Ofertas</span></a></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ═══════════ BLOCOS LOJA PRÓPRIA / ACHADINHOS ═══════════ -->
+  <section class="showcase-blocks" aria-label="Loja Própria e Achadinhos da Shopee">
+    <div class="container showcase-blocks__grid">
+      <article class="showcase-card showcase-card--propria">
+        <div class="showcase-card__content">
+          <h2 class="showcase-card__title">Loja Própria</h2>
+          <p class="showcase-card__text">Produtos da nossa loja,<br>com todo carinho para você!</p>
+          <a class="button button--light" href="#loja-propria">
+            Ver produtos
+            <svg class="icon icon--arrow" aria-hidden="true"><use href="#icon-seta"/></svg>
+          </a>
+        </div>
+        <div class="showcase-card__media" aria-hidden="true">
+          <img class="showcase-photo" src="assets/loja-propria.jpg" alt="Detalhe de lingerie de renda vinho" loading="lazy">
+        </div>
+      </article>
+
+      <article class="showcase-card showcase-card--shopee">
+        <div class="showcase-card__content">
+          <h2 class="showcase-card__title">Achadinhos da Shopee</h2>
+          <p class="showcase-card__text">Os melhores achados,<br>com preços incríveis!</p>
+          <a class="button button--light" href="#achadinhos">
+            Ver achadinhos
+            <svg class="icon icon--arrow" aria-hidden="true"><use href="#icon-seta"/></svg>
+          </a>
+        </div>
+        <div class="showcase-card__media showcase-card__media--shopee" aria-hidden="true">
+          <!-- Sacola Shopee desenhada em SVG (sem imagem externa) -->
+          <svg class="shopee-bag" viewBox="0 0 120 130" focusable="false">
+            <path d="M18 34h84l6 88a8 8 0 0 1-8 8H20a8 8 0 0 1-8-8z" fill="#ee4d2d"/>
+            <path d="M40 34v-6a20 20 0 0 1 40 0v6" fill="none" stroke="#ee4d2d" stroke-width="9"/>
+            <rect x="38" y="56" width="44" height="44" rx="7" fill="#fff"/>
+            <text x="60" y="91" text-anchor="middle" font-size="36" font-weight="700" fill="#ee4d2d">S</text>
+            <text x="60" y="120" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Shopee</text>
+          </svg>
+          <svg class="showcase-card__heart" viewBox="0 0 40 36" focusable="false">
+            <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  d="M20 32C10 25 5 19.5 5 13.8 5 9.4 8.2 6 12 6c3 0 6 1.8 8 4.6C22 7.8 25 6 28 6c3.8 0 7 3.4 7 7.8 0 5.7-5 11.2-15 18.2Z"/>
+          </svg>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ═══════════ MAIS VENDIDOS + OFERTAS ESPECIAIS ═══════════ -->
+  <section class="products-section" id="loja-propria" aria-labelledby="best-sellers-title">
+    <div class="container">
+      <div class="section-heading">
+        <svg class="section-heading__flor" aria-hidden="true"><use href="#icon-flor"/></svg>
+        <span class="section-heading__line" aria-hidden="true"></span>
+        <h2 class="section-heading__title" id="best-sellers-title">Mais Vendidos</h2>
+        <span class="section-heading__line" aria-hidden="true"></span>
+        <svg class="section-heading__flor" aria-hidden="true"><use href="#icon-flor"/></svg>
+      </div>
+
+      <div class="best-sellers__layout">
+        <!-- Grade preenchida via JS (produtos da Loja Própria) -->
+        <div class="products-grid" id="best-sellers-grid" data-products-grid="propria"
+             aria-live="polite" aria-label="Produtos mais vendidos da Loja Própria"></div>
+
+        <aside class="offers-card" id="ofertas" aria-labelledby="offers-title">
+          <svg class="offers-card__tag" aria-hidden="true"><use href="#icon-etiqueta"/></svg>
+          <div class="offers-card__content">
+            <h3 class="offers-card__title" id="offers-title">Ofertas<br>Especiais</h3>
+            <p class="offers-card__text">Não perca!</p>
+            <a class="button button--light" href="#loja-propria" data-category-link="ofertas">
+              Ver ofertas
+              <svg class="icon icon--arrow" aria-hidden="true"><use href="#icon-seta"/></svg>
+            </a>
+          </div>
+          <div class="offers-card__media" aria-hidden="true">
+            <img class="offers-photo" src="assets/ofertas.jpg" alt="Caixa de presente rosa com laço vinho" loading="lazy">
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ ACHADINHOS DA SHOPEE ═══════════ -->
+  <section class="products-section products-section--shopee" id="achadinhos" aria-labelledby="shopee-title">
+    <div class="container">
+      <div class="section-heading">
+        <svg class="section-heading__flor" aria-hidden="true"><use href="#icon-flor"/></svg>
+        <span class="section-heading__line" aria-hidden="true"></span>
+        <h2 class="section-heading__title" id="shopee-title">Achadinhos da Shopee</h2>
+        <span class="section-heading__line" aria-hidden="true"></span>
+        <svg class="section-heading__flor" aria-hidden="true"><use href="#icon-flor"/></svg>
+      </div>
+      <p class="section-subtitle">Os melhores achados, com preços incríveis! Ao clicar, você compra direto na Shopee.</p>
+
+      <!-- Grade preenchida via JS (produtos afiliados; fora do carrinho da loja) -->
+      <div class="products-grid" id="shopee-grid" data-products-grid="shopee"
+           aria-live="polite" aria-label="Achadinhos da Shopee"></div>
+
+      <div class="section-cta">
+        <a class="button button--primary" href="#achadinhos" data-action="load-more-shopee">
+          Ver mais achadinhos
+          <svg class="icon icon--arrow" aria-hidden="true"><use href="#icon-seta"/></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ SOBRE (âncora do menu) ═══════════ -->
+  <section class="about" id="sobre" aria-labelledby="about-title">
+    <div class="container about__inner">
+      <svg class="about__flor" aria-hidden="true"><use href="#icon-flor"/></svg>
+      <h2 class="about__title" id="about-title">Sobre a Sua Marca</h2>
+      <p class="about__text">Lingerie, moda feminina e muito mais, escolhidos com todo carinho para você se sentir ainda mais incrível — na nossa Loja Própria e nos Achadinhos da Shopee.</p>
+    </div>
+  </section>
+
+  <!-- ═══════════ NEWSLETTER + AJUDA WHATSAPP ═══════════ -->
+  <section class="support-strip" aria-label="Novidades e ajuda">
+    <div class="container support-strip__grid">
+      <form class="newsletter" id="newsletter-form" novalidate>
+        <svg class="newsletter__icon" aria-hidden="true"><use href="#icon-email"/></svg>
+        <div class="newsletter__fields">
+          <label class="newsletter__label" for="newsletter-email">Receba novidades e ofertas exclusivas!</label>
+          <input class="newsletter__input" type="email" id="newsletter-email" name="email"
+                 placeholder="Seu e-mail aqui..." autocomplete="email" required
+                 aria-describedby="newsletter-feedback">
+        </div>
+        <button class="button button--dark" type="submit">Cadastrar</button>
+        <p class="newsletter__feedback" id="newsletter-feedback" role="status" aria-live="polite"></p>
+      </form>
+
+      <div class="help-whatsapp">
+        <span class="help-whatsapp__icon" aria-hidden="true">
+          <svg class="icon"><use href="#icon-whatsapp"/></svg>
+        </span>
+        <p class="help-whatsapp__text">
+          <strong>Precisa de ajuda?</strong>
+          <span>Fale conosco pelo WhatsApp</span>
+        </p>
+        <a class="button button--dark" href="#" data-whatsapp data-whatsapp-context="ajuda"
+           aria-label="Chamar agora no WhatsApp">
+          Chamar agora
+          <svg class="icon icon--arrow" aria-hidden="true"><use href="#icon-seta"/></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ═══════════ RODAPÉ ═══════════ -->
+<footer class="footer" id="contato">
+  <div class="container footer__grid">
+    <div class="footer__brand">
+      <a class="logo logo--footer" href="#inicio" aria-label="Sua Marca — voltar ao início">
+        <svg class="logo__flor" aria-hidden="true"><use href="#icon-flor"/></svg>
+        <span class="logo__divider" aria-hidden="true"></span>
+        <span class="logo__name">SUA MARCA</span>
+      </a>
+      <p class="footer__slogan">Seu estilo, sua essência.</p>
+    </div>
+
+    <nav class="footer__column" aria-labelledby="footer-links-title">
+      <h3 class="footer__title" id="footer-links-title">Links Rápidos</h3>
+      <ul class="footer__list">
+        <li><a href="#inicio">Início</a></li>
+        <li><a href="#loja-propria">Loja Própria</a></li>
+        <li><a href="#achadinhos">Achadinhos</a></li>
+        <li><a href="#sobre">Sobre</a></li>
+      </ul>
+    </nav>
+
+    <nav class="footer__column" aria-labelledby="footer-help-title">
+      <h3 class="footer__title" id="footer-help-title">Ajuda</h3>
+      <ul class="footer__list">
+        <li><a href="#contato" data-info-link="perguntas-frequentes">Perguntas Frequentes</a></li>
+        <li><a href="#contato" data-info-link="trocas-e-devolucoes">Trocas e Devoluções</a></li>
+        <li><a href="#contato" data-info-link="politica-de-privacidade">Política de Privacidade</a></li>
+        <li><a href="#contato" data-info-link="termos-de-uso">Termos de Uso</a></li>
+      </ul>
+    </nav>
+
+    <div class="footer__column">
+      <h3 class="footer__title">Siga-nos</h3>
+      <ul class="footer__social">
+        <li><a href="#" data-social="instagram" aria-label="Instagram da Sua Marca" target="_blank" rel="noopener">
+          <svg class="icon" aria-hidden="true"><use href="#icon-instagram"/></svg></a></li>
+        <li><a href="#" data-social="tiktok" aria-label="TikTok da Sua Marca" target="_blank" rel="noopener">
+          <svg class="icon" aria-hidden="true"><use href="#icon-tiktok"/></svg></a></li>
+        <li><a href="#" data-social="youtube" aria-label="YouTube da Sua Marca" target="_blank" rel="noopener">
+          <svg class="icon" aria-hidden="true"><use href="#icon-youtube"/></svg></a></li>
+        <li><a href="#" data-social="pinterest" aria-label="Pinterest da Sua Marca" target="_blank" rel="noopener">
+          <svg class="icon" aria-hidden="true"><use href="#icon-pinterest"/></svg></a></li>
+      </ul>
+    </div>
+
+    <div class="footer__column">
+      <h3 class="footer__title">Contato</h3>
+      <ul class="footer__list footer__list--contact">
+        <li>
+          <a href="#" data-whatsapp data-whatsapp-context="geral" aria-label="Fale pelo WhatsApp">
+            <svg class="icon" aria-hidden="true"><use href="#icon-whatsapp"/></svg>
+            Fale pelo WhatsApp
+          </a>
+        </li>
+        <li>
+          <a href="#" data-contact-email aria-label="Entre em contato por e-mail">
+            <svg class="icon" aria-hidden="true"><use href="#icon-email"/></svg>
+            Entre em contato
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer__bottom">
+    <div class="container">
+      <p>© <span data-current-year>2026</span> Sua Marca. Todos os direitos reservados.</p>
+      <p class="footer__disclaimer">Achadinhos da Shopee são produtos de afiliada: a compra é feita na Shopee, que define preço, frete e entrega.</p>
+    </div>
+  </div>
+</footer>
+
+<!-- WhatsApp flutuante -->
+<a class="whatsapp-float" href="#" data-whatsapp data-whatsapp-context="geral"
+   aria-label="Falar com a loja pelo WhatsApp">
+  <svg class="icon" aria-hidden="true"><use href="#icon-whatsapp"/></svg>
+</a>
+
+<!-- ═══════════ BOTTOM NAV MOBILE ═══════════ -->
+<nav class="bottom-nav" aria-label="Navegação rápida">
+  <a class="bottom-nav__item is-active" href="#inicio" aria-current="page">
+    <svg class="icon" aria-hidden="true"><use href="#icon-inicio"/></svg>
+    <span>Início</span>
+  </a>
+  <a class="bottom-nav__item" href="#categorias">
+    <svg class="icon" aria-hidden="true"><use href="#icon-grade"/></svg>
+    <span>Categorias</span>
+  </a>
+  <button class="bottom-nav__item" type="button" data-action="open-favorites" aria-label="Favoritos">
+    <svg class="icon" aria-hidden="true"><use href="#icon-coracao"/></svg>
+    <span>Favoritos</span>
+    <span class="badge" data-favorites-count hidden>0</span>
+  </button>
+  <button class="bottom-nav__item" type="button" data-action="open-account" aria-label="Minha conta">
+    <svg class="icon" aria-hidden="true"><use href="#icon-conta"/></svg>
+    <span>Minha conta</span>
+  </button>
+  <button class="bottom-nav__item" type="button" data-action="open-cart"
+          aria-label="Abrir carrinho" aria-controls="cart-drawer" aria-haspopup="dialog">
+    <svg class="icon" aria-hidden="true"><use href="#icon-sacola"/></svg>
+    <span>Carrinho</span>
+    <span class="badge" data-cart-count>0</span>
+  </button>
+</nav>
+
+<!-- Overlay compartilhado (drawer/modais/menu) -->
+<div class="overlay" id="overlay" data-action="close-overlays" hidden></div>
+
+<!-- ═══════════ DRAWER DO CARRINHO ═══════════ -->
+<aside class="cart-drawer" id="cart-drawer" role="dialog" aria-modal="true"
+       aria-labelledby="cart-title" aria-hidden="true" hidden>
+  <div class="cart-drawer__header">
+    <h2 class="cart-drawer__title" id="cart-title">
+      <svg class="icon" aria-hidden="true"><use href="#icon-sacola"/></svg>
+      Seu pedido
+      <span class="cart-drawer__count" data-cart-count-label>(0 itens)</span>
+    </h2>
+    <button class="icon-button" type="button" data-action="close-cart" aria-label="Fechar carrinho">
+      <svg class="icon" aria-hidden="true"><use href="#icon-fechar"/></svg>
+    </button>
+  </div>
+
+  <div class="cart-drawer__body">
+    <p class="cart-drawer__free-shipping" data-free-shipping-message>
+      Frete Grátis em compras acima de R$ 199
+    </p>
+    <div class="cart-drawer__progress" aria-hidden="true">
+      <span class="cart-drawer__progress-bar" data-free-shipping-bar></span>
+    </div>
+
+    <!-- Itens preenchidos via JS -->
+    <ul class="cart-items" id="cart-items" aria-label="Itens do pedido"></ul>
+
+    <div class="cart-empty" id="cart-empty">
+      <svg class="cart-empty__icon" aria-hidden="true"><use href="#icon-sacola"/></svg>
+      <p>Seu carrinho está vazio.</p>
+      <p class="cart-empty__hint">Explore a coleção e adicione seus produtos favoritos ao pedido.</p>
+      <button class="button button--primary" type="button" data-action="close-cart">Explorar coleção</button>
+    </div>
+  </div>
+
+  <div class="cart-drawer__footer" id="cart-footer" hidden>
+    <dl class="cart-summary">
+      <div class="cart-summary__row">
+        <dt>Subtotal</dt>
+        <dd data-cart-subtotal>R$ 0,00</dd>
+      </div>
+      <div class="cart-summary__row">
+        <dt>Frete</dt>
+        <dd data-cart-shipping>A calcular no WhatsApp</dd>
+      </div>
+      <div class="cart-summary__row cart-summary__row--total">
+        <dt>Total estimado</dt>
+        <dd data-cart-total>R$ 0,00</dd>
+      </div>
+    </dl>
+    <button class="button button--whatsapp button--block" type="button" data-action="checkout-whatsapp">
+      <svg class="icon" aria-hidden="true"><use href="#icon-whatsapp"/></svg>
+      Continuar para finalizar pelo WhatsApp
+    </button>
+    <p class="cart-drawer__note">A loja confirma disponibilidade, valor final, frete e pagamento pelo WhatsApp. Abrir o WhatsApp não confirma a venda.</p>
+    <button class="button button--ghost button--block" type="button" data-action="close-cart">Continuar comprando</button>
+  </div>
+</aside>
+
+<!-- Template de item do carrinho -->
+<template id="cart-item-template">
+  <li class="cart-item" data-cart-item>
+    <img class="cart-item__image" data-cart-item-image src="" alt="" loading="lazy">
+    <div class="cart-item__info">
+      <h3 class="cart-item__name" data-cart-item-name></h3>
+      <p class="cart-item__variant" data-cart-item-variant></p>
+      <p class="cart-item__price" data-cart-item-price></p>
+      <div class="quantity-selector" aria-label="Quantidade">
+        <button class="quantity-selector__button" type="button" data-action="decrease-quantity" aria-label="Diminuir quantidade">−</button>
+        <output class="quantity-selector__value" data-cart-item-quantity aria-live="polite">1</output>
+        <button class="quantity-selector__button" type="button" data-action="increase-quantity" aria-label="Aumentar quantidade">+</button>
+      </div>
+    </div>
+    <button class="icon-button cart-item__remove" type="button" data-action="remove-cart-item" aria-label="Remover item do pedido">
+      <svg class="icon" aria-hidden="true"><use href="#icon-fechar"/></svg>
+    </button>
+  </li>
+</template>
+
+<!-- ═══════════ MODAL DE PRODUTO ═══════════ -->
+<div class="modal product-modal" id="product-modal" role="dialog" aria-modal="true"
+     aria-labelledby="product-modal-title" aria-hidden="true" hidden>
+  <button class="icon-button modal__close" type="button" data-action="close-product-modal" aria-label="Fechar detalhes do produto">
+    <svg class="icon" aria-hidden="true"><use href="#icon-fechar"/></svg>
+  </button>
+  <div class="product-modal__layout">
+    <div class="product-modal__media">
+      <img class="product-modal__image" id="product-modal-image" src="" alt="">
+      <span class="product-card__badge" id="product-modal-badge" hidden></span>
+      <button class="icon-button product-modal__favorite" type="button" data-action="toggle-favorite"
+              aria-label="Adicionar aos favoritos" aria-pressed="false">
+        <svg class="icon" aria-hidden="true"><use href="#icon-coracao"/></svg>
+      </button>
+    </div>
+    <div class="product-modal__details">
+      <p class="product-modal__category" id="product-modal-category"></p>
+      <h2 class="product-modal__title" id="product-modal-title"></h2>
+      <p class="product-modal__rating" id="product-modal-rating" aria-label="Avaliação do produto"></p>
+      <p class="product-modal__prices">
+        <span class="product-modal__old-price" id="product-modal-old-price" hidden></span>
+        <span class="product-modal__price" id="product-modal-price"></span>
+      </p>
+      <p class="product-modal__description" id="product-modal-description"></p>
+
+      <fieldset class="product-modal__sizes" id="product-modal-sizes">
+        <legend>Tamanho</legend>
+        <div class="size-options" data-size-options role="radiogroup" aria-label="Escolha o tamanho"></div>
+      </fieldset>
+
+      <div class="product-modal__actions">
+        <div class="quantity-selector" aria-label="Quantidade">
+          <button class="quantity-selector__button" type="button" data-action="decrease-modal-quantity" aria-label="Diminuir quantidade">−</button>
+          <output class="quantity-selector__value" id="product-modal-quantity" aria-live="polite">1</output>
+          <button class="quantity-selector__button" type="button" data-action="increase-modal-quantity" aria-label="Aumentar quantidade">+</button>
+        </div>
+        <button class="button button--primary" type="button" data-action="add-to-cart-from-modal">
+          <svg class="icon" aria-hidden="true"><use href="#icon-whatsapp"/></svg>
+          Adicionar ao pedido
+        </button>
+      </div>
+
+      <!-- Variante afiliada: exibida no lugar das ações acima para achadinhos -->
+      <a class="button button--shopee button--block" id="product-modal-shopee-link" href="#"
+         target="_blank" rel="noopener sponsored" hidden>
+        Ver na Shopee
+        <svg class="icon icon--arrow" aria-hidden="true"><use href="#icon-seta"/></svg>
+      </a>
+      <p class="product-modal__shopee-note" id="product-modal-shopee-note" hidden>Produto de afiliada: preço, frete e entrega são definidos pela Shopee.</p>
+
+      <ul class="product-modal__assurances">
+        <li>
+          <svg class="icon" aria-hidden="true"><use href="#icon-caminhao"/></svg>
+          Frete Grátis em compras acima de R$ 199
+        </li>
+        <li>
+          <svg class="icon" aria-hidden="true"><use href="#icon-escudo"/></svg>
+          Compra Segura
+        </li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ MODAL DE BUSCA ═══════════ -->
+<div class="modal search-modal" id="search-modal" role="dialog" aria-modal="true"
+     aria-labelledby="search-modal-title" aria-hidden="true" hidden>
+  <div class="search-modal__header">
+    <h2 class="search-modal__title" id="search-modal-title">Buscar produtos</h2>
+    <button class="icon-button" type="button" data-action="close-search" aria-label="Fechar busca">
+      <svg class="icon" aria-hidden="true"><use href="#icon-fechar"/></svg>
+    </button>
+  </div>
+  <form class="search-form" id="search-form" role="search">
+    <label class="visually-hidden" for="search-input">O que você procura?</label>
+    <svg class="icon search-form__icon" aria-hidden="true"><use href="#icon-busca"/></svg>
+    <input class="search-form__input" type="search" id="search-input" name="q"
+           placeholder="Buscar lingerie, pijama, body..." autocomplete="off"
+           aria-controls="search-results">
+    <button class="button button--primary" type="submit">Buscar</button>
+  </form>
+  <div class="search-modal__popular">
+    <p class="search-modal__popular-title">Buscas populares</p>
+    <ul class="search-chips">
+      <li><button class="search-chip" type="button" data-search-term="conjunto de renda">Conjunto de Renda</button></li>
+      <li><button class="search-chip" type="button" data-search-term="pijama acetinado">Pijama Acetinado</button></li>
+      <li><button class="search-chip" type="button" data-search-term="robe">Robe Deluxe</button></li>
+      <li><button class="search-chip" type="button" data-search-term="body renda">Body Renda</button></li>
+      <li><button class="search-chip" type="button" data-search-term="camisola">Camisola Sexy</button></li>
+    </ul>
+  </div>
+  <!-- Resultados preenchidos via JS -->
+  <div class="search-results" id="search-results" aria-live="polite" aria-label="Resultados da busca"></div>
+  <p class="search-empty" id="search-empty" hidden>Nenhum produto encontrado. Tente outra busca ou fale conosco pelo WhatsApp.</p>
+</div>
+
+<!-- Template de card de produto (Loja Própria e Achadinhos) -->
+<template id="product-card-template">
+  <article class="product-card" data-product-card>
+    <div class="product-card__media">
+      <button class="product-card__image-button" type="button" data-action="open-product"
+              aria-label="Ver detalhes do produto">
+        <img class="product-card__image" data-product-image src="" alt="" loading="lazy">
+      </button>
+      <span class="product-card__badge" data-product-badge hidden></span>
+      <button class="icon-button product-card__favorite" type="button" data-action="toggle-favorite"
+              aria-label="Adicionar aos favoritos" aria-pressed="false">
+        <svg class="icon" aria-hidden="true"><use href="#icon-coracao"/></svg>
+      </button>
+    </div>
+    <div class="product-card__body">
+      <h3 class="product-card__name" data-product-name></h3>
+      <p class="product-card__prices">
+        <span class="product-card__old-price" data-product-old-price hidden></span>
+        <span class="product-card__price" data-product-price></span>
+      </p>
+      <!-- Loja Própria -->
+      <button class="button button--order" type="button" data-action="add-to-cart">
+        <svg class="icon" aria-hidden="true"><use href="#icon-whatsapp"/></svg>
+        Adicionar ao pedido
+      </button>
+      <!-- Achadinhos (afiliado) -->
+      <a class="button button--shopee" data-product-shopee-link href="#"
+         target="_blank" rel="noopener sponsored" hidden>
+        Ver na Shopee
+        <svg class="icon icon--arrow" aria-hidden="true"><use href="#icon-seta"/></svg>
+      </a>
+    </div>
+  </article>
+</template>
+
+<!-- ═══════════ TOAST ═══════════ -->
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true" hidden>
+  <svg class="icon toast__icon" aria-hidden="true"><use href="#icon-coracao"/></svg>
+  <p class="toast__message" id="toast-message"></p>
+  <button class="icon-button toast__close" type="button" data-action="close-toast" aria-label="Fechar aviso">
+    <svg class="icon" aria-hidden="true"><use href="#icon-fechar"/></svg>
+  </button>
+</div>
+
+<script src="produtos.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
