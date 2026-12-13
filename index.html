@@ -47,7 +47,6 @@ img,svg,video{max-width:100%}
 button{font-family:inherit}
 .footer{background:#42061a;color:#f9dbe5;padding:36px 0}
 .footer a{color:#f9dbe5}
-.bottom-nav .icon{width:24px;height:24px}
 </style>
 <style id="css-carregando">
 /* Tela de carregamento: cobre tudo até o estilo completo chegar */
@@ -251,7 +250,7 @@ body.carregando-ativo{overflow:hidden}
         <svg class="icon" aria-hidden="true"><use href="#icon-busca"/></svg>
       </button>
       <button class="icon-button" type="button" data-action="open-favorites"
-              aria-label="Meus favoritos">
+              aria-label="Minha lista de desejos" aria-controls="pagina-favoritos">
         <svg class="icon" aria-hidden="true"><use href="#icon-coracao"/></svg>
         <span class="badge" data-favorites-count hidden>0</span>
       </button>
@@ -290,7 +289,8 @@ body.carregando-ativo{overflow:hidden}
   </button>
 
   <div class="mobile-menu__quick" role="group" aria-label="Ações rápidas">
-    <button class="mobile-menu__quick-item" type="button" data-action="open-favorites">
+    <button class="mobile-menu__quick-item" type="button" data-action="open-favorites"
+            aria-label="Minha lista de desejos" aria-controls="pagina-favoritos">
       <span class="mobile-menu__quick-icon">
         <svg class="icon" aria-hidden="true"><use href="#icon-coracao"/></svg>
         <span class="badge mobile-menu__badge" data-favorites-count hidden>0</span>
@@ -603,6 +603,32 @@ body.carregando-ativo{overflow:hidden}
       </div>
     </div>
   </section>
+  <!-- ═══════════ PAGINA MINHA LISTA DE DESEJOS (favoritos) ═══════════ -->
+  <section class="categoria-pagina favoritos-pagina" id="pagina-favoritos" hidden aria-labelledby="favoritos-pagina-titulo">
+    <div class="container">
+      <button class="categoria-pagina__voltar" type="button" data-action="voltar-favoritos">
+        <svg class="icon" aria-hidden="true"><use href="#icon-seta"/></svg> Voltar
+      </button>
+      <div class="categoria-pagina__cabecalho favoritos-pagina__cabecalho">
+        <div>
+          <h2 class="categoria-pagina__titulo" id="favoritos-pagina-titulo">Minha lista de desejos</h2>
+          <p class="categoria-pagina__descricao">Os produtos que você guardou com o coração, reunidos num só lugar.</p>
+          <p class="categoria-pagina__contagem" id="favoritos-pagina-contagem" aria-live="polite"></p>
+        </div>
+        <span class="favoritos-pagina__coracao" aria-hidden="true">
+          <svg class="icon"><use href="#icon-coracao"/></svg>
+        </span>
+      </div>
+
+      <div class="products-grid categoria-pagina__grade favoritos-pagina__grade" id="favoritos-pagina-grade" aria-live="polite" aria-label="Produtos favoritados"></div>
+      <div class="categoria-pagina__vazio favoritos-pagina__vazio" id="favoritos-pagina-vazio" hidden>
+        <svg class="icon" aria-hidden="true"><use href="#icon-coracao"/></svg>
+        <h3>Sua lista ainda está vazia</h3>
+        <p>Toque no coração de um produto para guardar aqui e encontrar rapidinho depois.</p>
+        <button type="button" class="button button--primary" data-action="explorar-favoritos">Explorar a loja</button>
+      </div>
+    </div>
+  </section>
 </main>
 
 <!-- ═══════════ RODAPÉ ═══════════ -->
@@ -683,33 +709,6 @@ body.carregando-ativo{overflow:hidden}
    aria-label="Falar com a loja pelo WhatsApp">
   <svg class="icon" aria-hidden="true"><use href="#icon-whatsapp"/></svg>
 </a>
-
-<!-- ═══════════ BOTTOM NAV MOBILE ═══════════ -->
-<nav class="bottom-nav" aria-label="Navegação rápida">
-  <a class="bottom-nav__item is-active" href="#inicio" aria-current="page">
-    <svg class="icon" aria-hidden="true"><use href="#icon-inicio"/></svg>
-    <span>Início</span>
-  </a>
-  <a class="bottom-nav__item" href="#categorias">
-    <svg class="icon" aria-hidden="true"><use href="#icon-grade"/></svg>
-    <span>Categorias</span>
-  </a>
-  <button class="bottom-nav__item" type="button" data-action="open-favorites" aria-label="Favoritos">
-    <svg class="icon" aria-hidden="true"><use href="#icon-coracao"/></svg>
-    <span>Favoritos</span>
-    <span class="badge" data-favorites-count hidden>0</span>
-  </button>
-  <button class="bottom-nav__item" type="button" data-action="open-account" aria-label="Minha conta">
-    <svg class="icon" aria-hidden="true"><use href="#icon-conta"/></svg>
-    <span>Minha conta</span>
-  </button>
-  <button class="bottom-nav__item" type="button" data-action="open-cart"
-          aria-label="Abrir carrinho" aria-controls="cart-drawer" aria-haspopup="dialog">
-    <svg class="icon" aria-hidden="true"><use href="#icon-sacola"/></svg>
-    <span>Carrinho</span>
-    <span class="badge" data-cart-count>0</span>
-  </button>
-</nav>
 
 <!-- Overlay compartilhado (drawer/modais/menu) -->
 <div class="overlay" id="overlay" data-action="close-overlays" hidden></div>

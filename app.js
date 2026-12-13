@@ -308,6 +308,7 @@
   var estado = {
     categoria: "todas",
     paginaCategoria: null, // nome da categoria aberta como pagina propria
+    paginaFavoritos: false, // pagina propria Minha lista de desejos aberta
     origemCategoria: "todas", // todas | proprio | achadinho
     ordenacao: "destaque",
     filtroCores: {},
@@ -571,9 +572,10 @@
     });
     $$("#btn-favoritos, .btn-favoritos, [data-filtro-favoritos], " +
        '[data-action="open-favorites"]').forEach(function (b) {
-      b.classList.toggle("ativo", estado.somenteFavoritos);
-      b.classList.toggle("is-active", estado.somenteFavoritos);
-      b.setAttribute("aria-pressed", estado.somenteFavoritos ? "true" : "false");
+      b.classList.toggle("ativo", estado.paginaFavoritos);
+      b.classList.toggle("is-active", estado.paginaFavoritos);
+      if (estado.paginaFavoritos) b.setAttribute("aria-current", "page");
+      else b.removeAttribute("aria-current");
     });
   }
 
@@ -834,6 +836,7 @@
       pintarBotaoFavorito(botaoClicado, ativo, true);
     }
     if (estado.somenteFavoritos && !ativo) renderizarGrades();
+    if (estado.paginaFavoritos) renderizarPaginaFavoritos();
   }
 
   /* --------------------------- Modal do produto ----------------------------- */
@@ -1979,7 +1982,10 @@
   function abrirPaginaCategoria(nome, origem, empurrarHistorico) {
     var pagina = $("#pagina-categoria");
     if (!pagina) { aplicarCategoria(nome, true); return; }
-    if (!estado.paginaCategoria) rolagemAntesCategoria = window.scrollY || 0;
+    if (!estado.paginaCategoria && !estado.paginaFavoritos) {
+      rolagemAntesCategoria = window.scrollY || 0;
+    }
+    estado.paginaFavoritos = false;
     estado.paginaCategoria = nome;
     estado.origemCategoria = origem || "todas";
     estado.ordenacao = normalizar(nome) === "novidades" ? "novidades" : "destaque";
@@ -2011,9 +2017,11 @@
     $$("main > section").forEach(function (secao) {
       secao.hidden = secao.id !== "pagina-categoria";
     });
+    document.body.classList.remove("em-favoritos");
     document.body.classList.add("em-categoria");
     pararHero();
     renderizarPaginaCategoria();
+    atualizarContadores();
     window.scrollTo(0, 0);
     if (empurrarHistorico !== false && window.history && history.pushState) {
       try { history.pushState({ categoria: nome }, "", "#categoria-" + slugCategoria(nome)); } catch (e) {}
@@ -2021,10 +2029,14 @@
   }
 
   function fecharPaginaCategoria(voltarHistorico) {
-    if (!estado.paginaCategoria) return;
+    if (!estado.paginaCategoria) {
+      if (estado.paginaFavoritos) fecharPaginaFavoritos(voltarHistorico);
+      return;
+    }
     estado.paginaCategoria = null;
     $$("main > section").forEach(function (secao) {
-      secao.hidden = secao.id === "pagina-categoria";
+      secao.hidden = secao.id === "pagina-categoria" ||
+        secao.id === "pagina-favoritos";
     });
     document.body.classList.remove("em-categoria");
     iniciarHero();
@@ -2071,10 +2083,84 @@
       var hash = window.location.hash || "";
       if (hash.indexOf("#categoria-") === 0) {
         abrirPaginaCategoria(categoriaPorSlug(hash.replace("#categoria-", "")), "todas", false);
-      } else if (estado.paginaCategoria) {
+      } else if (hash === "#lista-de-desejos" || hash === "#favoritos") {
+        abrirPaginaFavoritos(false);
+      } else if (estado.paginaCategoria || estado.paginaFavoritos) {
         fecharPaginaCategoria(false);
       }
     });
+  }
+
+  /* ------------- Pagina propria: Minha lista de desejos ------------- */
+
+  function itensFavoritos() {
+    return Object.keys(estado.favoritos).map(function (chave) {
+      var partes = chave.split(":");
+      var tipo = partes.shift();
+      return buscarProduto(tipo, partes.join(":"));
+    }).filter(Boolean);
+  }
+
+  function renderizarPaginaFavoritos() {
+    var itens = itensFavoritos();
+    var grade = $("#favoritos-pagina-grade");
+    if (grade) {
+      grade.innerHTML = itens.map(function (produto) {
+        return produto.tipo === "achadinho"
+          ? cardAchadinhoHTML(produto, false)
+          : cardProprioHTML(produto, false);
+      }).join("");
+      grade.hidden = itens.length === 0;
+    }
+    var vazio = $("#favoritos-pagina-vazio");
+    if (vazio) vazio.hidden = itens.length > 0;
+    var contagem = $("#favoritos-pagina-contagem");
+    if (contagem) {
+      contagem.textContent = itens.length === 1
+        ? "1 produto guardado"
+        : itens.length + " produtos guardados";
+    }
+  }
+
+  var rolagemAntesFavoritos = 0;
+
+  function abrirPaginaFavoritos(empurrarHistorico) {
+    var pagina = $("#pagina-favoritos");
+    if (!pagina) return;
+    if (!estado.paginaFavoritos && !estado.paginaCategoria) {
+      rolagemAntesFavoritos = window.scrollY || 0;
+    }
+    estado.paginaCategoria = null;
+    estado.paginaFavoritos = true;
+    estado.somenteFavoritos = false;
+    $$("main > section").forEach(function (secao) {
+      secao.hidden = secao.id !== "pagina-favoritos";
+    });
+    document.body.classList.remove("em-categoria");
+    document.body.classList.add("em-favoritos");
+    pararHero();
+    renderizarPaginaFavoritos();
+    atualizarContadores();
+    window.scrollTo(0, 0);
+    if (empurrarHistorico !== false && window.history && history.pushState) {
+      try { history.pushState({ favoritos: true }, "", "#lista-de-desejos"); } catch (e) {}
+    }
+  }
+
+  function fecharPaginaFavoritos(voltarHistorico) {
+    if (!estado.paginaFavoritos) return;
+    estado.paginaFavoritos = false;
+    $$("main > section").forEach(function (secao) {
+      secao.hidden = secao.id === "pagina-categoria" ||
+        secao.id === "pagina-favoritos";
+    });
+    document.body.classList.remove("em-favoritos");
+    iniciarHero();
+    atualizarContadores();
+    window.scrollTo(0, rolagemAntesFavoritos || 0);
+    if (voltarHistorico && window.history && history.pushState) {
+      try { history.pushState({}, "", "#inicio"); } catch (e) {}
+    }
   }
 
   /* --------------------------------- Eventos -------------------------------- */
@@ -2125,14 +2211,15 @@
           case "close-cart": fecharCarrinho(); return;
           case "checkout-whatsapp": finalizarPeloWhatsApp(); return;
           case "open-favorites":
-            evento.preventDefault(); alternarMenu(false); fecharPaginaCategoria(true);
-            estado.somenteFavoritos = !estado.somenteFavoritos;
-            atualizarContadores();
-            renderizarGrades();
+            evento.preventDefault(); alternarMenu(false);
+            abrirPaginaFavoritos();
+            return;
+          case "voltar-favoritos":
+            fecharPaginaFavoritos(true);
+            return;
+          case "explorar-favoritos":
+            fecharPaginaFavoritos(true);
             rolarParaCatalogo();
-            mostrarToast(estado.somenteFavoritos
-              ? "Mostrando só os seus favoritos ♥"
-              : "Mostrando todos os produtos.");
             return;
           case "open-mobile-menu": evento.preventDefault(); alternarMenu(true); return;
           case "close-mobile-menu": alternarMenu(false); return;
@@ -2240,14 +2327,8 @@
       }
       if (alvo.id === "btn-finalizar") { finalizarPeloWhatsApp(); return; }
       if (alvo.matches("#btn-favoritos, .btn-favoritos, [data-filtro-favoritos]")) {
-        evento.preventDefault();
-        estado.somenteFavoritos = !estado.somenteFavoritos;
-        atualizarContadores();
-        renderizarGrades();
-        rolarParaCatalogo();
-        mostrarToast(estado.somenteFavoritos
-          ? "Mostrando só os seus favoritos ♥"
-          : "Mostrando todos os produtos.");
+        evento.preventDefault(); alternarMenu(false);
+        abrirPaginaFavoritos();
         return;
       }
       if (alvo.matches("#btn-menu, #btn-menu-mobile, .btn-menu, [data-abrir-menu]")) {
@@ -2395,12 +2476,12 @@
         }
       });
     }
-    // "Categorias" generico nunca rola ate a secao do loop: no celular
-    // abre o menu com os cartoes; no PC o mega-menu abre no hover/foco.
+    // "Categorias" generico nunca rola ate a secao do loop: no PC o
+    // mega-menu abre no hover/foco; no celular as categorias ficam no
+    // loop "Por categoria" e nos cartoes do menu dos tres risquinhos.
     $$('a[href="#categorias"]').forEach(function (link) {
       link.addEventListener("click", function (evento) {
         evento.preventDefault();
-        if (link.closest(".bottom-nav")) alternarMenu(true);
       });
     });
     // Logo e links de secao da home saem da pagina da categoria.
@@ -2408,7 +2489,7 @@
       .forEach(function (link) {
         if (link.hasAttribute("data-category-link")) return;
         link.addEventListener("click", function () {
-          if (estado.paginaCategoria) fecharPaginaCategoria(true);
+          if (estado.paginaCategoria || estado.paginaFavoritos) fecharPaginaCategoria(true);
         });
       });
   }
@@ -2432,6 +2513,8 @@
     var hashInicial = window.location.hash || "";
     if (hashInicial.indexOf("#categoria-") === 0) {
       abrirPaginaCategoria(categoriaPorSlug(hashInicial.replace("#categoria-", "")), "todas", false);
+    } else if (hashInicial === "#lista-de-desejos" || hashInicial === "#favoritos") {
+      abrirPaginaFavoritos(false);
     }
   }
 
@@ -2451,6 +2534,8 @@
     aplicarCategoria: function (nome) { abrirPaginaCategoria(nome, "todas"); },
     abrirCategoria: abrirPaginaCategoria,
     fecharCategoria: function () { fecharPaginaCategoria(true); },
+    abrirFavoritos: function () { abrirPaginaFavoritos(); },
+    fecharFavoritos: function () { fecharPaginaFavoritos(true); },
     limparBusca: function () {
       estado.busca = "";
       el.camposBusca.forEach(function (campo) { campo.value = ""; });
