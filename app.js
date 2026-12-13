@@ -650,16 +650,53 @@
 
   function aplicarCategoria(nome, rolar) {
     estado.categoria = !nome || normalizar(nome) === "todas" ? "todas" : nome;
+    // Categoria manda sozinha: limpa busca/favoritos para mostrar
+    // literalmente só os itens marcados com aquela categoria.
+    estado.busca = "";
+    estado.somenteFavoritos = false;
+    if (el.camposBusca) el.camposBusca.forEach(function (campo) { campo.value = ""; });
+    atualizarContadores();
     renderizarFiltros();
     renderizarGrades();
+    atualizarTituloCategoria();
     if (rolar) rolarParaCatalogo();
   }
 
+  // Ao filtrar, o título da seção vira o nome da categoria e aparece o
+  // botão "Ver todos"; sem filtro, volta ao título aprovado "Mais Vendidos".
+  function atualizarTituloCategoria() {
+    var filtrando = estado.categoria !== "todas";
+    var titulo = $("#best-sellers-title");
+    if (titulo) titulo.textContent = filtrando ? estado.categoria : "Mais Vendidos";
+    ["#loja-propria", "#achadinhos"].forEach(function (seletor) {
+      var secao = $(seletor);
+      if (secao) secao.classList.toggle("categoria-filtrada", filtrando);
+    });
+    var aviso = $("#filtro-ativo");
+    var texto = $("#filtro-ativo-texto");
+    if (aviso) aviso.hidden = !filtrando;
+    if (texto && filtrando) {
+      texto.textContent = "Mostrando só itens de " + estado.categoria + ".";
+    }
+    $$(".category-card").forEach(function (cartao) {
+      var slug = cartao.getAttribute("data-category-link") || "";
+      var ativa = filtrando &&
+        normalizar(categoriaPorSlug(slug)) === normalizar(estado.categoria);
+      cartao.classList.toggle("is-active", ativa);
+      if (ativa) cartao.setAttribute("aria-current", "true");
+      else cartao.removeAttribute("aria-current");
+    });
+  }
+
   function rolarParaCatalogo() {
-    var alvo = primeiro(["#catalogo", "#produtos", "#nossos-produtos"]) ||
-      el.filtros || el.gradeProdutos;
+    var alvo = primeiro(["#loja-propria", "#catalogo", "#produtos",
+      "#nossos-produtos"]) || el.gradeProdutos;
     if (alvo && alvo.scrollIntoView) {
-      alvo.scrollIntoView({ behavior: "smooth", block: "start" });
+      var semAnimacao = window.matchMedia &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      alvo.scrollIntoView({
+        behavior: semAnimacao ? "auto" : "smooth", block: "start"
+      });
     }
   }
 
@@ -1258,7 +1295,11 @@
         alternarMenu(false);
         var secao = normalizar(slug).indexOf("achadinhos-") === 0
           ? $("#achadinhos") : null;
-        if (secao) secao.scrollIntoView({ behavior: "smooth" });
+        if (secao) {
+          var semAnimacao = window.matchMedia &&
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          secao.scrollIntoView({ behavior: semAnimacao ? "auto" : "smooth" });
+        }
         else rolarParaCatalogo();
         return;
       }

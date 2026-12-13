@@ -124,6 +124,7 @@
             <li><a href="#loja-propria" data-category-link="pijamas">Pijamas</a></li>
             <li><a href="#loja-propria" data-category-link="roupas">Roupas</a></li>
             <li><a href="#loja-propria" data-category-link="bodies">Bodies</a></li>
+            <li><a href="#loja-propria" data-category-link="acessorios">Acessórios</a></li>
           </ul>
         </li>
         <li class="nav__item--has-dropdown">
@@ -131,6 +132,9 @@
             <svg class="icon icon--chevron" aria-hidden="true"><use href="#icon-chevron"/></svg></a>
           <ul class="nav__dropdown" aria-label="Categorias dos Achadinhos">
             <li><a href="#achadinhos" data-category-link="achadinhos-lingerie">Lingerie</a></li>
+            <li><a href="#achadinhos" data-category-link="achadinhos-calcinhas">Calcinhas</a></li>
+            <li><a href="#achadinhos" data-category-link="achadinhos-pijamas">Pijamas</a></li>
+            <li><a href="#achadinhos" data-category-link="achadinhos-bodies">Bodies</a></li>
             <li><a href="#achadinhos" data-category-link="achadinhos-acessorios">Acessórios</a></li>
             <li><a href="#achadinhos" data-category-link="achadinhos-ofertas">Ofertas do dia</a></li>
           </ul>
@@ -193,6 +197,13 @@
       <li><a href="#loja-propria">Loja Própria</a></li>
       <li><a href="#achadinhos">Achadinhos</a></li>
       <li><a href="#categorias">Categorias</a></li>
+      <li class="mobile-menu__sub"><a href="#loja-propria" data-category-link="lingerie">Lingerie</a></li>
+      <li class="mobile-menu__sub"><a href="#loja-propria" data-category-link="calcinhas">Calcinhas</a></li>
+      <li class="mobile-menu__sub"><a href="#loja-propria" data-category-link="pijamas">Pijamas</a></li>
+      <li class="mobile-menu__sub"><a href="#loja-propria" data-category-link="roupas">Roupas</a></li>
+      <li class="mobile-menu__sub"><a href="#loja-propria" data-category-link="bodies">Bodies</a></li>
+      <li class="mobile-menu__sub"><a href="#loja-propria" data-category-link="acessorios">Acessórios</a></li>
+      <li class="mobile-menu__sub"><a href="#loja-propria" data-category-link="ofertas">Ofertas</a></li>
       <li><a href="#sobre">Sobre</a></li>
       <li><a href="#contato">Contato</a></li>
     </ul>
@@ -318,6 +329,11 @@
         <span class="section-heading__line" aria-hidden="true"></span>
         <svg class="section-heading__flor" aria-hidden="true"><use href="#icon-flor"/></svg>
       </div>
+
+      <p class="filtro-ativo" id="filtro-ativo" hidden>
+        <span id="filtro-ativo-texto"></span>
+        <button type="button" class="filtro-limpar" data-categoria="todas">Ver todos</button>
+      </p>
 
       <div class="best-sellers__layout">
         <!-- Grade preenchida via JS (produtos da Loja Própria) -->
