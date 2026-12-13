@@ -1137,3 +1137,32 @@ button:disabled:active,.is-disabled:active,[aria-disabled="true"]:active{
   .product-card__image-button:active{transform:none;filter:none}
   .hero__seta:active{transform:translateY(-50%)}
 }
+
+/* ===== Menu rola INTEIRO como uma pagina so =====
+   Pedido do usuario (print 20:31): ao arrastar para cima no menu,
+   Fale conosco, busca, Favoritos/Carrinho/Minha conta e os cartoes
+   de categoria sobem JUNTOS. Antes so a grade (.mobile-menu__nav)
+   rolava e o topo ficava parado cortando os cartoes.
+   Agora o unico scroll e o painel inteiro; a nav nao rola mais
+   sozinha (sem rolagem dupla, sem corte). */
+.mobile-menu{
+  overflow-y:auto;overflow-x:hidden;
+  overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  scrollbar-width:none;
+  padding-bottom:calc(14px + env(safe-area-inset-bottom));
+}
+.mobile-menu::-webkit-scrollbar{display:none}
+.mobile-menu__topo,.mobile-menu__search,.mobile-menu__quick{flex:none}
+.mobile-menu__nav{
+  flex:none;min-height:0;overflow:visible;
+}
+/* Pagina de tras travada enquanto menu/gaveta/modal estiver aberto:
+   o arrastar fica so no painel, nao vaza para a loja atras. */
+body.sem-rolagem,body.sem-scroll{overflow:hidden}
+/* PC: mega-menu tambem rola inteiro (titulo + cartoes juntos) se a
+   tela for baixa, sem cortar embaixo nem rolar a pagina de tras. */
+.nav__mega{
+  max-height:calc(100dvh - 130px);
+  overflow-y:auto;overflow-x:hidden;
+  overscroll-behavior:contain;scrollbar-width:thin;
+}

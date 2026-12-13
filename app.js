@@ -1532,9 +1532,17 @@
     el.menu.classList.toggle("is-open", deveAbrir);
     if (el.menuUsaHidden) el.menu.hidden = !deveAbrir;
     el.menu.setAttribute("aria-hidden", deveAbrir ? "false" : "true");
-    if (deveAbrir) mostrarOverlay(true);
-    else if (el.modal.hidden && !el.drawer.classList.contains("aberto")) {
+    if (deveAbrir) {
+      mostrarOverlay(true);
+      /* Menu rola inteiro; a pagina de tras fica travada para o
+         arrastar nao vazar para a loja. Abre sempre do topo. */
+      document.body.classList.add("sem-rolagem", "sem-scroll");
+      el.menu.scrollTop = 0;
+    } else if (el.modal.hidden && !el.drawer.classList.contains("aberto") &&
+        (!el.modalBusca || el.modalBusca.hidden) &&
+        (!el.modalContato || el.modalContato.hidden)) {
       mostrarOverlay(false);
+      document.body.classList.remove("sem-rolagem", "sem-scroll");
     }
     el.botoesMenu.forEach(function (botao) {
       botao.setAttribute("aria-expanded", deveAbrir ? "true" : "false");
