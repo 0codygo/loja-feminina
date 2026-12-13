@@ -388,6 +388,7 @@
     el.camposBusca = $$("#campo-busca, #busca, #busca-input, #input-busca, " +
       "#search-input, [data-busca]");
     el.modalBusca = primeiro(["#search-modal", "#modal-busca", ".search-modal"]);
+    el.modalContato = primeiro(["#contact-modal", ".contact-modal"]);
     el.resultadosBusca = primeiro(["#search-results", "#resultados-busca"]);
     el.buscaVazia = primeiro(["#search-empty", "#busca-vazia"]);
 
@@ -1509,6 +1510,32 @@
   }
 
 
+
+  /* ------------------------------ Modal de contato ----------------------------- */
+
+  function abrirContato() {
+    if (!el.modalContato) return;
+    el.modalContato.hidden = false;
+    el.modalContato.classList.add("aberto", "is-open");
+    el.modalContato.setAttribute("aria-hidden", "false");
+    mostrarOverlay(true);
+    document.body.classList.add("sem-rolagem", "sem-scroll");
+    var fechar = $('[data-action="close-contact"]', el.modalContato);
+    if (fechar) fechar.focus();
+  }
+
+  function fecharContato() {
+    if (!el.modalContato || el.modalContato.hidden) return;
+    el.modalContato.hidden = true;
+    el.modalContato.classList.remove("aberto", "is-open");
+    el.modalContato.setAttribute("aria-hidden", "true");
+    if (el.modal.hidden && !el.drawer.classList.contains("aberto") &&
+        (!el.modalBusca || el.modalBusca.hidden)) {
+      mostrarOverlay(false);
+      document.body.classList.remove("sem-rolagem", "sem-scroll");
+    }
+  }
+
   /* ------------------------------ Modal de busca ----------------------------- */
 
   function abrirBusca() {
@@ -1528,7 +1555,8 @@
     el.modalBusca.hidden = true;
     el.modalBusca.classList.remove("aberto", "is-open");
     el.modalBusca.setAttribute("aria-hidden", "true");
-    if (el.modal.hidden && !el.drawer.classList.contains("aberto")) {
+    if (el.modal.hidden && !el.drawer.classList.contains("aberto") &&
+        (!el.modalContato || el.modalContato.hidden)) {
       mostrarOverlay(false);
       document.body.classList.remove("sem-rolagem", "sem-scroll");
     }
@@ -1607,6 +1635,7 @@
         // Clique no fundo do modal (fora da caixa) fecha.
         if (evento.target === el.modal) fecharModal();
         if (el.modalBusca && evento.target === el.modalBusca) fecharBusca();
+        if (el.modalContato && evento.target === el.modalContato) fecharContato();
         return;
       }
 
@@ -1657,8 +1686,11 @@
           case "close-mobile-menu": alternarMenu(false); return;
           case "open-search": evento.preventDefault(); abrirBusca(); return;
           case "close-search": fecharBusca(); return;
+          case "open-contact":
+            evento.preventDefault(); alternarMenu(false); abrirContato(); return;
+          case "close-contact": fecharContato(); return;
           case "close-overlays":
-            fecharModal(); fecharCarrinho(); fecharBusca(); alternarMenu(false);
+            fecharModal(); fecharCarrinho(); fecharBusca(); fecharContato(); alternarMenu(false);
             return;
           case "close-toast": fecharToast(); return;
           case "close-product-modal": fecharModal(); return;
@@ -1835,6 +1867,7 @@
       fecharModal();
       fecharCarrinho();
       fecharBusca();
+      fecharContato();
       alternarMenu(false);
     });
 
@@ -1847,7 +1880,8 @@
         return;
       }
       if (evento.key === "Escape") {
-        if (!el.modal.hidden) fecharModal();
+        if (el.modalContato && !el.modalContato.hidden) fecharContato();
+        else if (!el.modal.hidden) fecharModal();
         else if (el.drawer.classList.contains("aberto")) fecharCarrinho();
         else if (el.modalBusca && !el.modalBusca.hidden) fecharBusca();
         else alternarMenu(false);
@@ -1887,6 +1921,8 @@
   // API mínima para depuração e para outras partes da página.
   window.LojaApp = {
     abrirCarrinho: abrirCarrinho,
+    abrirContato: abrirContato,
+    fecharContato: fecharContato,
     fecharCarrinho: fecharCarrinho,
     abrirProduto: abrirModal,
     aplicarCategoria: function (nome) { aplicarCategoria(nome, true); },
