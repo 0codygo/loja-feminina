@@ -2305,7 +2305,14 @@
           removerItem(alvo.getAttribute("data-chave"));
           return;
         case "filtrar-categoria":
-          aplicarCategoria(alvo.getAttribute("data-categoria"), false);
+          // Toda categoria abre a pagina propria dela; nenhuma rola a home.
+          alternarMenu(false);
+          if (normalizar(alvo.getAttribute("data-categoria")) === "todas") {
+            fecharPaginaCategoria(true);
+            aplicarCategoria("todas", false);
+          } else {
+            abrirPaginaCategoria(alvo.getAttribute("data-categoria"), "todas");
+          }
           return;
         case "ver-oferta":
           // Link externo de afiliado: o navegador segue o href normalmente
@@ -2388,8 +2395,16 @@
         }
       });
     }
+    // "Categorias" generico nunca rola ate a secao do loop: no celular
+    // abre o menu com os cartoes; no PC o mega-menu abre no hover/foco.
+    $$('a[href="#categorias"]').forEach(function (link) {
+      link.addEventListener("click", function (evento) {
+        evento.preventDefault();
+        if (link.closest(".bottom-nav")) alternarMenu(true);
+      });
+    });
     // Logo e links de secao da home saem da pagina da categoria.
-    $$('a[href="#inicio"], a[href="#loja-propria"], a[href="#achadinhos"], a[href="#sobre"], a[href="#categorias"]')
+    $$('a[href="#inicio"], a[href="#loja-propria"], a[href="#achadinhos"], a[href="#sobre"]')
       .forEach(function (link) {
         if (link.hasAttribute("data-category-link")) return;
         link.addEventListener("click", function () {
