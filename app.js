@@ -1899,53 +1899,91 @@
   });
 })();
 
-/* ===== Categorias mobile: carrossel centralizado =====
-   Centro destacado, lados transparentes, autoplay a cada 3s em loop,
-   arrastar com o dedo para os dois lados. Só atua até 820px; no PC a
-   grade aprovada fica intacta. Sem autoplay com reduced-motion. */
+/* ===== Categorias mobile: carrossel centralizado em loop infinito =====
+   Centro destacado, lados transparentes, autoplay a cada 3s e arrastar
+   com o dedo para os dois lados, como um círculo: depois da última
+   categoria vem a primeira de novo, sem salto e sem "voltar de uma vez".
+
+   Como o loop funciona (invisível para quem usa):
+   - O trilho tem TRÊS conjuntos completos de categorias: [clones][originais]
+     [clones]. A posição central vive sempre no conjunto do meio.
+   - Ao cruzar a fronteira (autoplay, arrastar ou foco), a posição é
+     reposicionada para o item equivalente do conjunto do meio, sem
+     animação. Como os conjuntos são idênticos e a pintura de
+     transparência/escala é circular (periódica), o reposicionamento é
+     imperceptível: o que está na tela antes e depois é exatamente igual.
+   - Durante o arrastar, o reposicionamento acontece no meio do gesto,
+     então dá para arrastar quantas categorias quiser, para qualquer
+     lado, sem nunca chegar a um "fim".
+   Só atua até 820px; no PC a grade aprovada fica intacta (clones ocultos
+   via CSS). Sem autoplay com reduced-motion. */
 (function () {
   var lista = document.querySelector(".categories__list");
   if (!lista) return;
   var itensOriginais = Array.prototype.slice.call(lista.children);
-  if (itensOriginais.length < 3) return;
+  var total = itensOriginais.length;
+  if (total < 3) return;
 
   var mqMobile = window.matchMedia("(max-width: 820px)");
   var mqCalmo = window.matchMedia("(prefers-reduced-motion: reduce)");
-  var CLONES = 2;
+  /* Um conjunto inteiro de clones de cada lado: a janela visível (centro
+     + vizinhos transparentes) está sempre completa, mesmo no instante
+     do cruzamento da fronteira. */
+  var CLONES = total;
   var indice = CLONES; /* posição no trilho (com clones) do item central */
-  var timer = null, timerRetoma = null;
+  var timer = null, timerRetoma = null, timerNormalizar = null;
   var interagindo = false, arrastando = false, moveu = false;
-  var inicioX = 0, inicioY = 0, deltaX = 0, baseX = 0, ponteiroId = null;
+  var inicioX = 0, inicioY = 0, deltaX = 0, ponteiroId = null;
+  var posicaoBase = indice; /* posição contínua (fracionária) ao pegar */
+  var posicaoAtual = indice; /* posição contínua durante o arrastar */
 
-  /* Clones nas pontas para o loop infinito (ocultos no desktop via CSS) */
-  itensOriginais.slice(-CLONES).forEach(function (li) {
+  function clonar(li) {
     var c = li.cloneNode(true);
-    c.setAttribute("data-clone", "1"); c.setAttribute("aria-hidden", "true");
-    var a = c.querySelector("a"); if (a) a.setAttribute("tabindex", "-1");
-    lista.insertBefore(c, lista.firstChild);
+    c.setAttribute("data-clone", "1");
+    c.setAttribute("aria-hidden", "true");
+    var a = c.querySelector("a");
+    if (a) a.setAttribute("tabindex", "-1");
+    return c;
+  }
+  /* Clones na MESMA ordem dos originais dos dois lados. (Inserir um a um
+     com insertBefore no primeiro filho inverteria a ordem da esquerda.) */
+  var primeiroOriginal = lista.firstChild;
+  itensOriginais.forEach(function (li) {
+    lista.insertBefore(clonar(li), primeiroOriginal);
   });
-  itensOriginais.slice(0, CLONES).forEach(function (li) {
-    var c = li.cloneNode(true);
-    c.setAttribute("data-clone", "1"); c.setAttribute("aria-hidden", "true");
-    var a = c.querySelector("a"); if (a) a.setAttribute("tabindex", "-1");
-    lista.appendChild(c);
+  itensOriginais.forEach(function (li) {
+    lista.appendChild(clonar(li));
   });
   var itens = Array.prototype.slice.call(lista.children);
   lista.setAttribute("aria-roledescription", "carrossel");
   lista.setAttribute("aria-label", "Categorias, arraste para o lado");
 
   function passo() {
-    var li = itens[0];
-    var gap = parseFloat(getComputedStyle(lista).columnGap || getComputedStyle(lista).gap) || 12;
-    return li.getBoundingClientRect().width + gap;
+    var gap = parseFloat(getComputedStyle(lista).columnGap ||
+      getComputedStyle(lista).gap) || 12;
+    return itens[0].getBoundingClientRect().width + gap;
   }
-  function xPara(i) {
-    var larguraItem = itens[0].getBoundingClientRect().width;
-    return (lista.clientWidth - larguraItem) / 2 - i * passo();
+  function centroX() {
+    return (lista.clientWidth - itens[0].getBoundingClientRect().width) / 2;
+  }
+  function xPara(posicao) {
+    return centroX() - posicao * passo();
+  }
+  /* Traz qualquer posição para o conjunto do meio, somando/subtraindo
+     conjuntos inteiros. A categoria central e as vizinhas continuam as
+     mesmas, então visualmente nada muda. */
+  function paraConjuntoDoMeio(posicao) {
+    while (posicao < CLONES) posicao += total;
+    while (posicao >= CLONES + total) posicao -= total;
+    return posicao;
   }
   function pintar(posicaoContinua) {
     itens.forEach(function (li, i) {
-      var dist = Math.min(Math.abs(i - posicaoContinua), 2);
+      /* Distância CIRCULAR: cópias da mesma categoria (original e clones)
+         recebem sempre a mesma transparência/escala, em qualquer ponto
+         do cruzamento. É isso que torna o reposicionamento invisível. */
+      var bruta = Math.abs(i - posicaoContinua) % total;
+      var dist = Math.min(bruta, total - bruta, 2);
       var cartao = li.querySelector(".category-card");
       li.classList.toggle("is-center", dist < 0.5);
       if (cartao) {
@@ -1961,17 +1999,47 @@
     lista.style.transform = "translateX(" + xPara(indice) + "px)";
     pintar(indice);
   }
+  function cancelarNormalizacao() {
+    if (timerNormalizar) {
+      window.clearTimeout(timerNormalizar);
+      timerNormalizar = null;
+    }
+  }
+  /* Reposiciona o centro para o conjunto do meio sem animação. Só mexe
+     se estiver num conjunto de clones; nesse caso o quadro é idêntico. */
   function normalizar() {
-    var total = itensOriginais.length;
-    if (indice < CLONES) { indice += total; aplicar(false); }
-    else if (indice >= CLONES + total) { indice -= total; aplicar(false); }
+    cancelarNormalizacao();
+    var equivalente = paraConjuntoDoMeio(indice);
+    if (equivalente !== indice) {
+      indice = equivalente;
+      aplicar(false);
+      /* Força o navegador a registrar a posição nova antes de qualquer
+         transição seguinte, para ela não animar a partir da antiga. */
+      void lista.offsetWidth;
+    }
   }
   function irPara(i, animar) {
+    cancelarNormalizacao();
+    /* Se um movimento anterior parou num clone (ex.: pegaram no meio da
+       animação), primeiro volta ao equivalente do meio, invisível, e
+       desloca o destino pelo mesmo tanto: a direção não muda. */
+    var deslocamento = paraConjuntoDoMeio(indice) - indice;
+    if (deslocamento !== 0) {
+      indice += deslocamento;
+      i += deslocamento;
+      aplicar(false);
+      void lista.offsetWidth;
+    }
     indice = i;
     aplicar(animar);
     if (animar && !mqCalmo.matches) {
-      window.setTimeout(normalizar, 580);
-    } else normalizar();
+      /* Ao terminar de deslizar para o clone, troca pelo original
+         equivalente sem animação. Se algo interromper antes (toque,
+         novo movimento), o timer é cancelado e quem assume reposiciona. */
+      timerNormalizar = window.setTimeout(normalizar, 580);
+    } else {
+      normalizar();
+    }
   }
   function avancar() { irPara(indice + 1, true); }
 
@@ -1989,15 +2057,36 @@
     timerRetoma = window.setTimeout(iniciarAutoplay, 4000);
   }
 
-  /* Arrastar com o dedo / mouse */
+  /* Posição contínua atual a partir do transform real (vale também no
+     meio de uma animação, quando o trilho ainda está deslizando). */
+  function posicaoDoTransform() {
+    var transform = getComputedStyle(lista).transform;
+    var x = null;
+    if (transform && transform !== "none") {
+      var partes = transform.match(/matrix\(([^)]+)\)/);
+      if (partes) x = parseFloat(partes[1].split(",")[4]);
+    }
+    if (x === null || isNaN(x)) return indice;
+    return (centroX() - x) / passo();
+  }
+
+  /* Arrastar com o dedo / mouse, sem fim para os dois lados */
   lista.addEventListener("pointerdown", function (ev) {
     if (!mqMobile.matches) return;
     interagindo = true; arrastando = true; moveu = false;
     ponteiroId = ev.pointerId; inicioX = ev.clientX; inicioY = ev.clientY;
-    deltaX = 0; baseX = xPara(indice);
+    deltaX = 0;
     pararAutoplay();
+    cancelarNormalizacao();
+    /* Congela onde o trilho está (mesmo no meio do autoplay) e já traz
+       para o conjunto do meio: o quadro não muda, só a referência. */
+    posicaoAtual = paraConjuntoDoMeio(posicaoDoTransform());
+    posicaoBase = posicaoAtual;
+    indice = Math.round(posicaoAtual);
     lista.classList.add("is-dragging");
     lista.style.transition = "none";
+    lista.style.transform = "translateX(" + xPara(posicaoAtual) + "px)";
+    pintar(posicaoAtual);
   });
   lista.addEventListener("pointermove", function (ev) {
     if (!arrastando || ev.pointerId !== ponteiroId) return;
@@ -2009,35 +2098,57 @@
       }
     }
     if (!moveu) return;
-    lista.style.transform = "translateX(" + (baseX + deltaX) + "px)";
-    pintar(indice - deltaX / passo());
+    posicaoAtual = posicaoBase - deltaX / passo();
+    /* Cruzou a fronteira no meio do gesto? Reposiciona a referência um
+       conjunto inteiro: o dedo continua do mesmo lugar e a tela não
+       percebe, porque as categorias se repetem em círculo. */
+    var equivalente = paraConjuntoDoMeio(posicaoAtual);
+    if (equivalente !== posicaoAtual) {
+      posicaoBase += equivalente - posicaoAtual;
+      posicaoAtual = equivalente;
+    }
+    lista.style.transform = "translateX(" + xPara(posicaoAtual) + "px)";
+    pintar(posicaoAtual);
   });
   function soltar(ev) {
     if (!arrastando || (ev && ev.pointerId !== ponteiroId)) return;
     arrastando = false; interagindo = false;
     lista.classList.remove("is-dragging");
     if (moveu) {
-      var desloc = Math.max(-3, Math.min(3, Math.round(-deltaX / passo())));
-      if (desloc === 0) desloc = deltaX < 0 ? 1 : -1;
-      irPara(indice + desloc, true);
-    } else aplicar(true);
+      /* Encaixa na categoria mais próxima de onde o dedo soltou, tenha
+         arrastado uma ou várias. Se soltou quase no mesmo lugar mas
+         houve arrasto, avança/volta uma, como antes. */
+      var destino = Math.round(posicaoAtual);
+      if (destino === Math.round(posicaoBase)) {
+        destino += deltaX < 0 ? 1 : -1;
+      }
+      indice = Math.round(posicaoAtual);
+      irPara(destino, true);
+    } else {
+      irPara(Math.round(posicaoAtual), true);
+    }
     pausarEretomar();
   }
   lista.addEventListener("pointerup", soltar);
   lista.addEventListener("pointercancel", soltar);
-  /* Clique depois de arrastar não filtra; clique limpo filtra normalmente */
+  /* Clique depois de arrastar não filtra; clique limpo filtra normalmente,
+     inclusive nos clones (eles mantêm o data-category-link original). */
   lista.addEventListener("click", function (ev) {
     if (moveu) { ev.preventDefault(); ev.stopPropagation(); moveu = false; }
   }, true);
   lista.addEventListener("dragstart", function (ev) { ev.preventDefault(); });
 
-  /* Foco por teclado centra o item e pausa o automático */
+  /* Foco por teclado centra o item e pausa o automático. Vai pelo
+     caminho mais curto no círculo (nunca atravessa todas de volta). */
   lista.addEventListener("focusin", function (ev) {
     if (!mqMobile.matches) return;
     var li = ev.target.closest("li");
     if (li && !li.hasAttribute("data-clone")) {
       interagindo = true; pararAutoplay();
-      irPara(itens.indexOf(li), true);
+      var destino = itens.indexOf(li);
+      while (destino - indice > total / 2) destino -= total;
+      while (indice - destino > total / 2) destino += total;
+      irPara(destino, true);
     }
   });
   lista.addEventListener("focusout", function () {
@@ -2049,7 +2160,8 @@
   });
   function aoMudarTela() {
     pararAutoplay();
-    if (mqMobile.matches) { aplicar(false); iniciarAutoplay(); }
+    cancelarNormalizacao();
+    if (mqMobile.matches) { normalizar(); aplicar(false); iniciarAutoplay(); }
     else {
       lista.style.transform = ""; lista.style.transition = "";
       itens.forEach(function (li) {
@@ -2064,7 +2176,9 @@
   var timerResize = null;
   window.addEventListener("resize", function () {
     window.clearTimeout(timerResize);
-    timerResize = window.setTimeout(function () { aplicar(false); }, 120);
+    timerResize = window.setTimeout(function () {
+      if (!arrastando) { normalizar(); aplicar(false); }
+    }, 120);
   }, { passive: true });
 
   aplicar(false);
