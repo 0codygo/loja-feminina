@@ -1793,3 +1793,39 @@ body .categoria-filtro-opcao--ordenar span{text-align:center;overflow-wrap:anywh
 body .categoria-filtros__opcoes--cores{gap:7px}
 .categoria-filtros__encontrados{flex-wrap:nowrap;white-space:nowrap;font-size:12px}
 @media (max-width:360px){.categoria-filtros__encontrados{font-size:11px}.categoria-filtro-cor{width:38px;height:38px}.categoria-filtro-cor__bolinha{width:34px;height:34px}}
+
+/* ═══ Correções prints 22:11: coração ancorado no card + botões nas
+   proporções da imagem aprovada (nada de retângulo vertical) ═══ */
+/* Coração/selo absolutos ancoram no próprio card, nunca na página:
+   sem isto, ao fim da animação de entrada eles vazavam para o topo,
+   sobre a topbar/WhatsApp. */
+body .produto-card,body .product-card{position:relative}
+/* Ordenar: 3+2 no celular (cards largos como na imagem), 5 no PC */
+body .categoria-filtros__opcoes--ordenar{display:flex;flex-wrap:wrap;gap:8px}
+body .categoria-filtro-opcao--ordenar{flex:1 1 calc(33.333% - 6px);min-height:72px;padding:8px 6px;gap:4px;border-radius:18px;font-size:12.5px}
+body .categoria-filtro-opcao--ordenar .icon{width:20px;height:20px}
+/* Tamanhos: pílulas largas 3+2 no celular, como na imagem */
+body .categoria-tamanho{flex:1 1 calc(33.333% - 6px);height:44px}
+body .categoria-filtros__selecionar-todos{min-height:40px}
+body .categoria-filtros__campo{min-height:46px;border-radius:16px}
+body .categoria-filtros__preco input{min-height:44px}
+.filtros-gaveta__ver{min-height:52px;font-size:16.5px}
+body .categoria-filtros__limpar{min-height:40px}
+/* Página da categoria: pílulas com fonte proporcional à altura */
+body .categoria-pagina__origem{gap:8px}
+@media(max-width:820px){
+  body .categoria-pagina__voltar{min-height:42px;padding:0 18px;font-size:15px}
+  body .categoria-pagina__origem button{min-height:42px;font-size:14px;padding:0 6px}
+  body .categoria-pagina__filtrar{min-height:44px;font-size:15px}
+}
+@media(min-width:821px){
+  body .categoria-filtro-opcao--ordenar{flex-basis:calc(20% - 7px);min-height:88px;font-size:14px}
+  body .categoria-tamanho{flex-basis:calc(33.333% - 6px);height:46px}
+  .filtros-gaveta__ver{min-height:58px;font-size:17px}
+  body .categoria-pagina__origem button{min-height:44px;padding:0 18px;font-size:14.5px}
+  body .categoria-pagina__filtrar{min-height:48px;padding:0 24px}
+}
+@media(max-width:380px){
+  body .categoria-filtro-opcao--ordenar{min-height:68px}
+  body .categoria-tamanho{height:44px}
+}

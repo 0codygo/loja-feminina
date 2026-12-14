@@ -1218,67 +1218,6 @@
     });
   }
 
-  /* --------------------------- Avaliações --------------------------- */
-  function estrelasHTML(nota) {
-    var cheias = Math.round(nota);
-    var html = '<span class="estrelas" aria-hidden="true">';
-    for (var i = 1; i <= 5; i++) {
-      html += '<span class="estrela' + (i <= cheias ? " cheia" : "") + '">★</span>';
-    }
-    return html + "</span>";
-  }
-  function resumoAvaliacoes(produto) {
-    var lista = produto.avaliacoes || [];
-    if (!lista.length) return { total: 0, media: 0 };
-    var soma = lista.reduce(function (acc, a) { return acc + a.nota; }, 0);
-    return { total: lista.length, media: soma / lista.length };
-  }
-  function renderizarAvaliacoes(produto) {
-    var resumo = resumoAvaliacoes(produto);
-    var rotulo = $("#product-modal-rating", el.modal);
-    if (rotulo) {
-      rotulo.innerHTML = resumo.total
-        ? estrelasHTML(resumo.media) +
-          '<strong>' + resumo.media.toFixed(1).replace(".", ",") + "</strong>" +
-          "<span>(" + resumo.total +
-          (resumo.total === 1 ? " avaliação" : " avaliações") + ")</span>"
-        : estrelasHTML(0) + "<span>Ainda sem avaliações</span>";
-    }
-    var contagem = $("#product-reviews-count", el.modal);
-    if (contagem) {
-      contagem.textContent = resumo.total
-        ? "(" + resumo.total + ")" : "";
-    }
-    var caixaResumo = $("#product-reviews-summary", el.modal);
-    if (caixaResumo) {
-      caixaResumo.innerHTML = resumo.total
-        ? '<p class="product-reviews__average"><strong>' +
-          resumo.media.toFixed(1).replace(".", ",") + "</strong> " +
-          estrelasHTML(resumo.media) + "</p>" +
-          '<p class="product-reviews__hint">' + resumo.total +
-          (resumo.total === 1 ? " avaliação de cliente" : " avaliações de clientes") +
-          "</p>"
-        : '<p class="product-reviews__empty-title">Ainda sem avaliações</p>' +
-          '<p class="product-reviews__hint">Quando as primeiras clientes ' +
-          "avaliarem este produto, os comentários aparecem aqui.</p>";
-    }
-    var listaEl = $("#product-reviews-list", el.modal);
-    if (listaEl) {
-      listaEl.innerHTML = (produto.avaliacoes || []).map(function (a) {
-        return '<article class="product-review">' +
-          '<p class="product-review__head"><strong>' + escaparHTML(a.nome) +
-          "</strong>" + estrelasHTML(a.nota) +
-          (a.data ? '<span class="product-review__date">' +
-            escaparHTML(a.data) + "</span>" : "") + "</p>" +
-          (a.variacao ? '<p class="product-review__variation">Variação: ' +
-            escaparHTML(a.variacao) + "</p>" : "") +
-          (a.comentario ? '<p class="product-review__text">' +
-            escaparHTML(a.comentario) + "</p>" : "") +
-          "</article>";
-      }).join("");
-    }
-  }
-
   // Preenche a tela do produto (#product-modal) campo a campo.
   function renderizarModalEstruturado() {
     var produto = estado.modalProduto;
@@ -1310,7 +1249,6 @@
     }
     var titulo = campo("#product-modal-title");
     if (titulo) titulo.textContent = produto.nome;
-    renderizarAvaliacoes(produto);
 
     var precoAntigo = campo("#product-modal-old-price");
     var temAntigo = produto.precoAntigo && produto.precoAntigo > produto.preco;
@@ -2260,19 +2198,36 @@
     }
     var caixaTamanhos = $("[data-filtro-tamanhos]");
     if (caixaTamanhos) {
-      var tamanhos = contagensOpcoes(base, "tamanhos");
+      /* Tamanhos sempre criados na secao de filtro (pedido do usuario):
+         P/M/G/GG/Unico existem mesmo sem produto na vista; selecionar
+         um ausente mostra os itens como Indisponivel, sem esconder. */
+      var encontradosTam = {};
+      contagensOpcoes(base, "tamanhos").forEach(function (t) {
+        encontradosTam[normalizar(t.nome)] = t;
+      });
+      var tamanhos = ["P", "M", "G", "GG", "Único"].map(function (nome) {
+        var achado = encontradosTam[normalizar(nome)];
+        return { nome: nome, total: achado ? achado.total : 0 };
+      });
+      Object.keys(encontradosTam).forEach(function (chave) {
+        if (!tamanhos.some(function (t) { return normalizar(t.nome) === chave; })) {
+          tamanhos.push(encontradosTam[chave]);
+        }
+      });
       var ordemTam = ["pp", "p", "m", "g", "gg", "unico"];
       tamanhos.sort(function (a, b) {
-        return ordemTam.indexOf(normalizar(a.nome)) - ordemTam.indexOf(normalizar(b.nome));
+        var ia = ordemTam.indexOf(normalizar(a.nome));
+        var ib = ordemTam.indexOf(normalizar(b.nome));
+        return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
       });
-      caixaTamanhos.innerHTML = tamanhos.length ? tamanhos.map(function (t) {
+      caixaTamanhos.innerHTML = tamanhos.map(function (t) {
         var chave = normalizar(t.nome);
         var ativo = !!estado.filtroTamanhos[chave];
         return '<button type="button" class="categoria-tamanho' + (ativo ? " is-active" : "") + '"' +
           ' data-filtro-tamanho="' + escaparHTML(chave) + '" aria-pressed="' + ativo + '">' +
           (ativo ? '<span class="categoria-filtro-opcao__badge" aria-hidden="true">✓</span>' : "") +
           escaparHTML(t.nome) + "</button>";
-      }).join("") : '<p class="categoria-filtros__dica">Sem tamanhos informados nesta categoria.</p>';
+      }).join("");
     }
     var ordenacaoPadrao = normalizar(estado.paginaCategoria) === "novidades"
       ? "novidades" : normalizar(estado.paginaCategoria) === "mais vendidos da nossa loja"
@@ -3384,15 +3339,6 @@
                 idCartao, alvo);
             }
             return;
-          case "scroll-to-reviews": {
-            var avaliacoes = $("#product-modal-reviews", el.modal);
-            if (avaliacoes) {
-              avaliacoes.scrollIntoView({
-                behavior: semAnimacao() ? "auto" : "smooth", block: "start"
-              });
-            }
-            return;
-          }
           case "add-to-cart":
           case "open-product":
             if (idCartao && buscarProduto("proprio", idCartao)) {
