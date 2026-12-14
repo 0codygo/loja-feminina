@@ -424,6 +424,7 @@
     el.overlay = primeiro(["#overlay", "#fundo-escuro", ".overlay"]);
     if (!el.overlay) {
       el.overlay = criarElemento("div", "overlay", "overlay");
+      el.overlay.setAttribute("data-action", "close-overlays");
       el.overlay.hidden = true;
       document.body.appendChild(el.overlay);
     }
@@ -518,6 +519,141 @@
     el.avisoWhatsApp = $("#aviso-whatsapp", el.drawer);
   }
 
+
+  /* ---------- Entrada/saída suave de painéis (padrão único) ----------
+     Abrir: tira o hidden, marca is-entering, força reflow e no rAF duplo
+     remove a marca: a transição roda de verdade. Fechar: marca
+     is-closing (anima a saída, sem receber clique) e só depois de
+     ~280ms aplica hidden. Reduced-motion: instantâneo. Reabrir no meio
+     do fechamento cancela o timer e volta sem travar. */
+  var timersPainel = {};
+  function chavePainel(elemento) {
+    return elemento.id || elemento.className || "painel";
+  }
+  function cancelarFechamentoPainel(elemento) {
+    var chave = chavePainel(elemento);
+    if (timersPainel[chave]) {
+      window.clearTimeout(timersPainel[chave]);
+      delete timersPainel[chave];
+    }
+  }
+  function abrirPainelVisual(elemento, foco) {
+    if (!elemento) return;
+    cancelarFechamentoPainel(elemento);
+    var jaAberto = !elemento.hidden && elemento.classList.contains("aberto") &&
+      !elemento.classList.contains("is-closing");
+    elemento.hidden = false;
+    elemento.classList.remove("is-closing");
+    elemento.classList.add("aberto", "is-open", "ativo");
+    elemento.setAttribute("aria-hidden", "false");
+    if (!jaAberto && !semAnimacao()) {
+      elemento.classList.add("is-entering");
+      void elemento.offsetWidth;
+      window.requestAnimationFrame(function () {
+        window.requestAnimationFrame(function () {
+          elemento.classList.remove("is-entering");
+        });
+      });
+    } else {
+      elemento.classList.remove("is-entering", "is-closing");
+    }
+    if (foco) foco.focus();
+  }
+  function fecharPainelVisual(elemento, aoFechar) {
+    if (!elemento || elemento.hidden) { if (aoFechar) aoFechar(); return; }
+    cancelarFechamentoPainel(elemento);
+    elemento.classList.add("is-closing");
+    elemento.classList.remove("is-entering");
+    /* Nunca aria-hidden com o foco dentro: tira o foco antes (a pilha
+       devolve o foco a origem logo em seguida, quando houver). */
+    if (document.activeElement && elemento.contains(document.activeElement) &&
+        document.activeElement.blur) document.activeElement.blur();
+    elemento.setAttribute("aria-hidden", "true");
+    var concluir = function () {
+      delete timersPainel[chavePainel(elemento)];
+      elemento.classList.remove("aberto", "is-open", "ativo", "is-closing");
+      elemento.hidden = true;
+      if (aoFechar) aoFechar();
+    };
+    if (semAnimacao()) concluir();
+    else timersPainel[chavePainel(elemento)] = window.setTimeout(concluir, 280);
+  }
+  function painelAberto(elemento) {
+    return !!(elemento && !elemento.hidden &&
+      elemento.classList.contains("aberto") &&
+      !elemento.classList.contains("is-closing"));
+  }
+  function algumPainelAberto() {
+    return painelAberto(el.menu) || painelAberto(el.drawer) ||
+      painelAberto(el.modal) || painelAberto(el.modalBusca) ||
+      painelAberto(el.modalContato);
+  }
+  var sincronizarTimer = null;
+  function sincronizarOverlay() {
+    if (sincronizarTimer) { window.clearTimeout(sincronizarTimer); sincronizarTimer = null; }
+    if (algumPainelAberto()) {
+      mostrarOverlay(true);
+      document.body.classList.add("sem-rolagem", "sem-scroll");
+      return;
+    }
+    /* Adia um quadro: se outro painel abrir na sequência (menu -> busca,
+       produto -> carrinho), o overlay nem pisca. */
+    window.requestAnimationFrame(function () {
+      if (algumPainelAberto()) { sincronizarOverlay(); return; }
+      mostrarOverlay(false);
+      sincronizarTimer = window.setTimeout(function () {
+        sincronizarTimer = null;
+        if (!algumPainelAberto()) {
+          document.body.classList.remove("sem-rolagem", "sem-scroll");
+        }
+      }, semAnimacao() ? 0 : 280);
+    });
+  }
+
+  /* Foco do teclado preservado nos re-renders: guarda o controle focado
+     (por atributos estáveis) e devolve o foco ao equivalente novo. */
+  function capturarFoco(raiz) {
+    var ativo = document.activeElement;
+    if (!ativo || ativo === document.body || (raiz && !raiz.contains(ativo))) {
+      return function () {};
+    }
+    var attrs = ["data-ordenar", "data-filtro-cor", "data-filtro-tamanho",
+      "data-origem", "data-acao", "data-action", "data-chave", "data-id",
+      "data-tipo", "data-valor", "data-preco-min", "data-preco-max",
+      "data-category-link", "data-search-term", "data-dropdown-toggle",
+      "data-hero-ir", "href"];
+    var seletor = ativo.tagName.toLowerCase();
+    var usou = false;
+    attrs.forEach(function (attr) {
+      if (ativo.hasAttribute && ativo.hasAttribute(attr)) {
+        seletor += "[" + attr + '="' +
+          String(ativo.getAttribute(attr)).replace(/"/g, '\\"') + '"]';
+        usou = true;
+      }
+    });
+    if (!usou && ativo.id) seletor = "#" + ativo.id;
+    var indiceCartao = -1;
+    var cartao = ativo.closest ? ativo.closest("[data-product-card]") : null;
+    if (cartao && raiz) {
+      indiceCartao = $$("[data-product-card]", raiz).indexOf(cartao);
+    }
+    return function restaurar() {
+      var alvo = raiz ? $(seletor, raiz) : $(seletor);
+      if (!alvo && raiz && indiceCartao >= 0) {
+        var cartoes = $$("[data-product-card]", raiz);
+        var cartaoNovo = cartoes[Math.min(indiceCartao, cartoes.length - 1)];
+        if (cartaoNovo) {
+          alvo = $("[data-acao='favoritar'], .produto-visual-button, button, a", cartaoNovo);
+        }
+      }
+      if (alvo && alvo.focus && !alvo.disabled) alvo.focus();
+    };
+  }
+  function estiloEntrada(indice) {
+    if (semAnimacao()) return "";
+    return ' style="animation-delay:' + Math.min(indice || 0, 6) * 30 + 'ms"';
+  }
+
   /* ---------------------------------- Toast --------------------------------- */
 
   var toastTimer = null;
@@ -525,18 +661,18 @@
     if (!el.toast) return;
     if (el.toastMensagem) el.toastMensagem.textContent = mensagem;
     else el.toast.textContent = mensagem;
-    el.toast.hidden = false;
     el.toast.classList.toggle("erro", !!erro);
     el.toast.classList.toggle("toast--erro", !!erro);
-    el.toast.classList.add("visivel", "aberto", "mostrar", "is-open");
+    abrirPainelVisual(el.toast);
+    el.toast.classList.add("visivel", "mostrar");
     window.clearTimeout(toastTimer);
     toastTimer = window.setTimeout(fecharToast, 2600);
   }
 
   function fecharToast() {
     if (!el.toast) return;
-    el.toast.classList.remove("visivel", "aberto", "mostrar", "is-open");
-    el.toast.hidden = true;
+    el.toast.classList.remove("visivel", "mostrar");
+    fecharPainelVisual(el.toast);
   }
 
   /* ------------------------------- Contadores ------------------------------- */
@@ -618,7 +754,7 @@
       : "";
     var rotulo = produto.tipo === "achadinho"
       ? '<span class="produto-preco-rotulo">a partir de</span>' : "";
-    return '<div class="produto-precos">' + antigo + rotulo +
+    return '<div class="produto-precos">' + rotulo + antigo +
       '<span class="produto-preco preco">' + formatarPreco(produto.preco) + "</span></div>";
   }
 
@@ -635,8 +771,8 @@
       "</span></button>";
   }
 
-  function cardProprioHTML(produto, indisponivel) {
-    return '<article class="produto-card product-card' + (indisponivel ? " is-indisponivel" : "") + '" data-product-card data-id="' + escaparHTML(produto.id) + '">' +
+  function cardProprioHTML(produto, indisponivel, indiceEntrada) {
+    return '<article class="produto-card product-card item-entrando' + (indisponivel ? " is-indisponivel" : "") + '"' + estiloEntrada(indiceEntrada) + ' data-product-card data-id="' + escaparHTML(produto.id) + '">' +
       (indisponivel ? '<span class="produto-selo produto-selo--indisponivel">Indisponível</span>' : seloHTML(produto)) + botaoFavoritoHTML(produto) +
       '<button type="button" class="produto-visual-button" data-acao="abrir-modal" data-tipo="proprio" data-id="' +
         escaparHTML(produto.id) + '" aria-label="Ver detalhes de ' + escaparHTML(produto.nome) + '">' +
@@ -644,7 +780,9 @@
       '<div class="produto-info">' +
         (produto.categoria
           ? '<span class="produto-categoria">' + escaparHTML(produto.categoria) + "</span>" : "") +
-        '<h3 class="produto-nome">' + escaparHTML(produto.nome) + "</h3>" +
+        '<button type="button" class="produto-nome-button" data-acao="abrir-modal" data-tipo="proprio" data-id="' +
+          escaparHTML(produto.id) + '" aria-label="Ver detalhes de ' + escaparHTML(produto.nome) + '">' +
+          '<h3 class="produto-nome">' + escaparHTML(produto.nome) + "</h3></button>" +
         precoHTML(produto) +
         '<div class="produto-acoes"><button type="button" class="btn-adicionar btn btn-comprar" data-acao="abrir-modal" data-action="add-to-cart"' +
           ' data-id="' + escaparHTML(produto.id) + '"' +
@@ -653,9 +791,9 @@
       "</div></article>";
   }
 
-  function cardAchadinhoHTML(produto, indisponivel) {
+  function cardAchadinhoHTML(produto, indisponivel, indiceEntrada) {
     var href = produto.url && /^https?:\/\//i.test(produto.url) ? produto.url : "#";
-    return '<article class="produto-card product-card achadinho-card' + (indisponivel ? " is-indisponivel" : "") + '" data-product-card data-id="' +
+    return '<article class="produto-card product-card achadinho-card item-entrando' + (indisponivel ? " is-indisponivel" : "") + '"' + estiloEntrada(indiceEntrada) + ' data-product-card data-id="' +
       escaparHTML(produto.id) + '">' +
       (indisponivel ? '<span class="produto-selo produto-selo--indisponivel">Indisponível</span>' : seloHTML(produto)) + botaoFavoritoHTML(produto) +
       '<button type="button" class="produto-visual-button" data-acao="abrir-modal" data-tipo="achadinho" data-id="' +
@@ -664,7 +802,9 @@
       '<div class="produto-info">' +
         '<span class="produto-categoria">' +
           escaparHTML(produto.loja || produto.categoria || "Achadinho") + "</span>" +
-        '<h3 class="produto-nome">' + escaparHTML(produto.nome) + "</h3>" +
+        '<button type="button" class="produto-nome-button" data-acao="abrir-modal" data-tipo="achadinho" data-id="' +
+          escaparHTML(produto.id) + '" aria-label="Ver detalhes de ' + escaparHTML(produto.nome) + '">' +
+          '<h3 class="produto-nome">' + escaparHTML(produto.nome) + "</h3></button>" +
         precoHTML(produto) +
         '<div class="produto-acoes">' + (indisponivel
           ? '<span class="btn-ver-oferta btn btn-achadinho is-disabled" aria-disabled="true">Indisponível</span>'
@@ -707,16 +847,18 @@
   }
 
   function renderizarGrades() {
+    var restaurarFoco = capturarFoco(document.querySelector("main"));
     var proprios = produtosProprios.filter(corresponde);
     var achados = achadinhos.filter(corresponde);
 
     el.gradeProdutos.innerHTML = proprios.length
-      ? proprios.map(cardProprioHTML).join("")
+      ? proprios.map(function (p, i) { return cardProprioHTML(p, false, i); }).join("")
       : '<p class="sem-resultados">' + escaparHTML(mensagemVazia("nossos produtos")) + "</p>";
 
     el.gradeAchadinhos.innerHTML = achados.length
-      ? achados.map(cardAchadinhoHTML).join("")
+      ? achados.map(function (p, i) { return cardAchadinhoHTML(p, false, i); }).join("")
       : '<p class="sem-resultados">' + escaparHTML(mensagemVazia("achadinhos")) + "</p>";
+    restaurarFoco();
 
     if (el.resultadosInfo) {
       var total = proprios.length + achados.length;
@@ -795,10 +937,19 @@
 
   /* -------------------------------- Favoritos ------------------------------- */
 
-  function pintarBotaoFavorito(botao, ativo, animar) {
+  function pintarBotaoFavorito(botao, ativo, animar, nomeProduto) {
     if (!botao) return;
     botao.classList.toggle("ativo", ativo);
     botao.setAttribute("aria-pressed", ativo ? "true" : "false");
+    var nomeFav = nomeProduto || "";
+    if (!nomeFav) {
+      var rotuloAtual = botao.getAttribute("aria-label") || "";
+      var corte = rotuloAtual.indexOf(": ");
+      if (corte !== -1) nomeFav = rotuloAtual.slice(corte + 2);
+    }
+    botao.setAttribute("aria-label", nomeFav
+      ? (ativo ? "Remover dos favoritos: " : "Favoritar: ") + nomeFav
+      : (ativo ? "Remover dos favoritos" : "Adicionar aos favoritos"));
     var glifo = $(".favorite-heart__glyph", botao);
     if (glifo) glifo.textContent = ativo ? "♥" : "♡";
     if (animar && ativo) {
@@ -829,10 +980,10 @@
     // a animaçãozinha aparece e a galeria/rolagem do modal não se perdem.
     $$('[data-acao="favoritar"][data-tipo="' + tipo + '"][data-id="' + id + '"]')
       .forEach(function (botao) {
-        pintarBotaoFavorito(botao, ativo, botao === botaoClicado);
+        pintarBotaoFavorito(botao, ativo, botao === botaoClicado, produto.nome);
       });
     if (botaoClicado && !botaoClicado.hasAttribute("data-acao")) {
-      pintarBotaoFavorito(botaoClicado, ativo, true);
+      pintarBotaoFavorito(botaoClicado, ativo, true, produto.nome);
     }
     if (estado.somenteFavoritos && !ativo) renderizarGrades();
     if (estado.paginaFavoritos) renderizarPaginaFavoritos();
@@ -859,8 +1010,10 @@
 
   /* --------------------- Galeria da tela do produto --------------------- */
   // Foto grande no topo, arrastar para o lado, pontinhos + contador e
-  // passagem automática a cada 4 segundos (pausa ao tocar/arrastar e
-  // retoma depois de 5 segundos parado; sem autoplay em reduced-motion).
+  // passagem automática a cada 4 segundos desde a abertura (o foco
+  // inicial no botão voltar NÃO pausa). Pausa só com interação real:
+  // arrastar, passar o mouse nos pontinhos ou focar um pontinho;
+  // retoma depois. Sem autoplay em reduced-motion.
   var GALERIA_AUTOPLAY_MS = 4000;
   var GALERIA_RETOMA_MS = 5000;
   var galeriaTimer = null;
@@ -929,6 +1082,7 @@
       return; // mesma foto: não reconstrói (troca de tamanho/cor/qtd)
     }
     trilho.setAttribute("data-produto", chave);
+    galeriaInteragindo = false;
     if (produto.imagens.length) {
       trilho.innerHTML = produto.imagens.map(function (foto, i) {
         var estilo = "";
@@ -1004,13 +1158,38 @@
     viewport.addEventListener("dragstart", function (ev) {
       ev.preventDefault();
     });
-    /* No PC, passar o mouse por cima pausa; tirar retoma. */
-    viewport.addEventListener("pointerenter", function (ev) {
-      if (ev.pointerType === "mouse" && !arrastando) { galeriaInteragindo = true; pararGaleria(); }
+    var galeria = viewport.closest(".product-gallery") || viewport;
+    function ehPontinho(alvo) {
+      return !!(alvo && alvo.closest &&
+        alvo.closest("#product-gallery-dots .product-gallery__dot"));
+    }
+    /* Foco só pausa se for num pontinho (voltar/fechar ficam dentro da
+       galeria e recebem o foco inicial sem travar o autoplay). */
+    galeria.addEventListener("focusin", function (ev) {
+      if (!ehPontinho(ev.target)) return;
+      galeriaInteragindo = true; pararGaleria();
     });
-    viewport.addEventListener("pointerleave", function (ev) {
-      if (ev.pointerType === "mouse" && !arrastando) { galeriaInteragindo = false; pausarGaleriaEretomar(); }
+    galeria.addEventListener("focusout", function (ev) {
+      if (ehPontinho(ev.target) && !ehPontinho(ev.relatedTarget) &&
+          estado.modalProduto) {
+        galeriaInteragindo = false; pausarGaleriaEretomar();
+      }
     });
+    /* No PC, passar o mouse nos pontinhos pausa; tirar retoma.
+       Passar o mouse na foto não pausa. */
+    var pontinhos = $("#product-gallery-dots", el.modal);
+    if (pontinhos) {
+      pontinhos.addEventListener("pointerenter", function (ev) {
+        if (ev.pointerType === "mouse" && !arrastando) {
+          galeriaInteragindo = true; pararGaleria();
+        }
+      });
+      pontinhos.addEventListener("pointerleave", function (ev) {
+        if (ev.pointerType === "mouse" && !arrastando) {
+          galeriaInteragindo = false; pausarGaleriaEretomar();
+        }
+      });
+    }
 
   document.addEventListener("visibilitychange", function () {
       if (document.hidden) pararGaleria();
@@ -1100,7 +1279,8 @@
       favorito.setAttribute("data-acao", "favoritar");
       favorito.setAttribute("data-tipo", produto.tipo);
       favorito.setAttribute("data-id", produto.id);
-      pintarBotaoFavorito(favorito, ehFavorito(produto.tipo, produto.id), false);
+      pintarBotaoFavorito(favorito, ehFavorito(produto.tipo, produto.id), false,
+        produto.nome);
     }
     var categoria = campo("#product-modal-category");
     if (categoria) {
@@ -1192,6 +1372,11 @@
   }
 
   function renderizarModal() {
+    var restaurarFocoModal = capturarFoco(el.modal);
+    renderizarModalInterno();
+    restaurarFocoModal();
+  }
+  function renderizarModalInterno() {
     var produto = estado.modalProduto;
     if (!produto) return;
     if (el.modalEstruturado) { renderizarModalEstruturado(); return; }
@@ -1238,6 +1423,10 @@
     if (id == null) { id = tipo; tipo = "proprio"; } // chamada antiga abrirModal(id)
     var produto = buscarProduto(tipo, id);
     if (!produto || produto.esgotado) return;
+    if (!aplicandoTela && !telaAtualEh("produto", produto.tipo + ":" + produto.id)) {
+      empurrarTela({ tipo: "produto", produtoTipo: produto.tipo, produtoId: produto.id });
+      return;
+    }
     estado.modalProduto = produto;
     estado.modalTipo = produto.tipo;
     estado.galeriaIndice = 0;
@@ -1246,33 +1435,30 @@
     estado.modalCor = produto.cores.length === 1 ? produto.cores[0].nome : null;
     estado.modalQuantidade = 1;
     renderizarModal();
-    el.modal.hidden = false;
-    el.modal.classList.add("aberto", "is-open");
-    el.modal.setAttribute("aria-hidden", "false");
-    mostrarOverlay(true);
-    document.body.classList.add("sem-rolagem", "sem-scroll");
+    abrirPainelVisual(el.modal);
+    sincronizarOverlay();
     var rolagem = $("#product-modal-scroll", el.modal);
     if (rolagem) rolagem.scrollTop = 0;
     var detalhes = $(".product-modal__details", el.modal);
     if (detalhes) detalhes.scrollTop = 0; // PC: coluna direita rola separada
-    iniciarGaleria();
     var fechar = $(".product-modal__back", el.modal) ||
       $(".btn-fechar-modal", el.modal) ||
       $('[data-action="close-product-modal"]', el.modal);
     if (fechar) fechar.focus();
+    /* Autoplay nasce livre a cada abertura: nenhuma interação do
+       produto anterior (foco/hover nos pontinhos) fica presa. */
+    galeriaInteragindo = false;
+    iniciarGaleria();
   }
 
   function fecharModal() {
+    if (!aplicandoTela && telaAtualEh("produto")) { voltarTela(); return; }
     pararGaleria();
+    galeriaInteragindo = false;
     estado.modalProduto = null;
     estado.modalTipo = null;
-    el.modal.hidden = true;
-    el.modal.classList.remove("aberto", "is-open");
-    el.modal.setAttribute("aria-hidden", "true");
-    if (!el.drawer.classList.contains("aberto")) {
-      mostrarOverlay(false);
-      document.body.classList.remove("sem-rolagem", "sem-scroll");
-    }
+    fecharPainelVisual(el.modal);
+    sincronizarOverlay();
   }
 
   function erroModal(mensagem) {
@@ -1324,9 +1510,8 @@
     }
     adicionarAoCarrinho(produto, estado.modalTamanho, estado.modalCor,
       estado.modalQuantidade);
-    fecharModal();
+    substituirTelaAtual({ tipo: "carrinho" });
     mostrarToast("Adicionado ao carrinho 🛍️ " + produto.nome);
-    abrirCarrinho();
   }
 
   function alterarQuantidadeItem(chave, delta) {
@@ -1338,7 +1523,7 @@
     });
     persistirCarrinho();
     atualizarContadores();
-    renderizarCarrinho();
+    renderizarCarrinho(chave);
   }
 
   function removerItem(chave) {
@@ -1351,7 +1536,8 @@
     mostrarToast("Item removido do carrinho.");
   }
 
-  function renderizarCarrinho() {
+  function renderizarCarrinho(chaveAnimar) {
+    var restaurarFocoCarrinho = capturarFoco(el.drawer);
     var vazio = estado.carrinho.length === 0;
     if (el.carrinhoVazio) el.carrinhoVazio.hidden = !vazio;
     if (el.msgFreteGratis) el.msgFreteGratis.hidden = vazio;
@@ -1381,7 +1567,7 @@
         Math.min(100, Math.round(subtotal / metaFreteGratis * 100)) + "%";
     }
 
-    el.itensCarrinho.innerHTML = estado.carrinho.map(function (item) {
+    el.itensCarrinho.innerHTML = estado.carrinho.map(function (item, indiceItem) {
       var detalhes = [];
       if (item.tamanho) detalhes.push("Tamanho: " + item.tamanho);
       if (item.cor) detalhes.push("Cor: " + item.cor);
@@ -1390,7 +1576,10 @@
       var visual = item.imagem
         ? '<img src="' + escaparHTML(item.imagem) + '" alt="">'
         : '<span aria-hidden="true">' + escaparHTML(item.emoji || "🛍️") + "</span>";
-      return '<div class="item-carrinho cart-item" data-cart-item data-chave="' + escaparHTML(item.chave) + '">' +
+      var animarItem = !chaveAnimar || chaveAnimar === item.chave;
+      return '<div class="item-carrinho cart-item' + (animarItem ? " item-entrando" : "") + '"' +
+        (animarItem ? estiloEntrada(indiceItem) : "") +
+        ' data-cart-item data-chave="' + escaparHTML(item.chave) + '">' +
         '<div class="item-visual"' + estilo + ">" + visual + "</div>" +
         '<div class="item-info">' +
           '<strong class="item-nome item-carrinho-nome">' + escaparHTML(item.nome) + "</strong>" +
@@ -1414,35 +1603,35 @@
             'data-chave="' + escaparHTML(item.chave) + '">Remover</button>' +
         "</div></div>";
     }).join("");
+    restaurarFocoCarrinho();
   }
 
   function mostrarOverlay(mostrar) {
-    el.overlay.hidden = !mostrar;
-    el.overlay.classList.toggle("visivel", !!mostrar);
-    el.overlay.classList.toggle("aberto", !!mostrar);
-    el.overlay.classList.toggle("is-open", !!mostrar);
+    if (mostrar) {
+      abrirPainelVisual(el.overlay);
+      el.overlay.classList.add("visivel");
+    } else {
+      el.overlay.classList.remove("visivel");
+      fecharPainelVisual(el.overlay);
+    }
   }
 
   function abrirCarrinho() {
+    if (!aplicandoTela && !telaAtualEh("carrinho")) {
+      empurrarTela({ tipo: "carrinho" });
+      return;
+    }
     renderizarCarrinho();
-    if (el.drawerUsaHidden) el.drawer.hidden = false;
-    el.drawer.classList.add("aberto", "is-open");
-    el.drawer.setAttribute("aria-hidden", "false");
-    mostrarOverlay(true);
-    document.body.classList.add("sem-rolagem", "sem-scroll");
     var fechar = $("#btn-fechar-carrinho", el.drawer) ||
       $('[data-action="close-cart"]', el.drawer);
-    if (fechar) fechar.focus();
+    abrirPainelVisual(el.drawer, fechar);
+    sincronizarOverlay();
   }
 
   function fecharCarrinho() {
-    el.drawer.classList.remove("aberto", "is-open");
-    if (el.drawerUsaHidden) el.drawer.hidden = true;
-    el.drawer.setAttribute("aria-hidden", "true");
-    if (el.modal.hidden) {
-      mostrarOverlay(false);
-      document.body.classList.remove("sem-rolagem", "sem-scroll");
-    }
+    if (!aplicandoTela && telaAtualEh("carrinho")) { voltarTela(); return; }
+    fecharPainelVisual(el.drawer);
+    sincronizarOverlay();
   }
 
   /* ------------------------- Finalizar pelo WhatsApp ------------------------ */
@@ -1523,33 +1712,36 @@
 
   /* -------------------------------- Menu mobile ----------------------------- */
 
-  function alternarMenu(abrir) {
+  function alternarMenuVisual(deveAbrir, rolagemMenu) {
     if (!el.menu) return;
-    var deveAbrir = typeof abrir === "boolean"
-      ? abrir : !el.menu.classList.contains("aberto");
-    el.menu.classList.toggle("aberto", deveAbrir);
-    el.menu.classList.toggle("ativo", deveAbrir);
-    el.menu.classList.toggle("is-open", deveAbrir);
-    if (el.menuUsaHidden) el.menu.hidden = !deveAbrir;
-    el.menu.setAttribute("aria-hidden", deveAbrir ? "false" : "true");
     if (deveAbrir) {
-      mostrarOverlay(true);
-      /* Menu rola inteiro; a pagina de tras fica travada para o
-         arrastar nao vazar para a loja. Abre sempre do topo. */
-      document.body.classList.add("sem-rolagem", "sem-scroll");
-      el.menu.scrollTop = 0;
-    } else if (el.modal.hidden && !el.drawer.classList.contains("aberto") &&
-        (!el.modalBusca || el.modalBusca.hidden) &&
-        (!el.modalContato || el.modalContato.hidden)) {
-      mostrarOverlay(false);
-      document.body.classList.remove("sem-rolagem", "sem-scroll");
+      /* Menu rola inteiro; pagina de tras travada. Reabre na posicao
+         guardada quando volta de categoria/desejos/painel. */
+      var fecharMenu = $('[data-action="close-mobile-menu"]', el.menu);
+      abrirPainelVisual(el.menu, fecharMenu);
+      el.menu.scrollTop = rolagemMenu || 0;
+    } else {
+      fecharPainelVisual(el.menu);
     }
     el.botoesMenu.forEach(function (botao) {
       botao.setAttribute("aria-expanded", deveAbrir ? "true" : "false");
     });
+    sincronizarOverlay();
+  }
+  function alternarMenu(abrir) {
+    if (!el.menu) return;
+    var deveAbrir = typeof abrir === "boolean"
+      ? abrir : !painelAberto(el.menu);
     if (deveAbrir) {
-      var fecharMenu = $('[data-action="close-mobile-menu"]', el.menu);
-      if (fecharMenu) fecharMenu.focus();
+      if (!aplicandoTela && !telaAtualEh("menu")) {
+        empurrarTela({ tipo: "menu" });
+        return;
+      }
+      alternarMenuVisual(true, 0);
+    } else if (!aplicandoTela && telaAtualEh("menu")) {
+      voltarTela();
+    } else {
+      alternarMenuVisual(false);
     }
   }
 
@@ -1560,81 +1752,111 @@
 
   function abrirContato() {
     if (!el.modalContato) return;
-    el.modalContato.hidden = false;
-    el.modalContato.classList.add("aberto", "is-open");
-    el.modalContato.setAttribute("aria-hidden", "false");
-    mostrarOverlay(true);
-    document.body.classList.add("sem-rolagem", "sem-scroll");
+    if (!aplicandoTela && !telaAtualEh("contato")) {
+      empurrarTela({ tipo: "contato" });
+      return;
+    }
     var fechar = $('[data-action="close-contact"]', el.modalContato);
-    if (fechar) fechar.focus();
+    abrirPainelVisual(el.modalContato, fechar);
+    sincronizarOverlay();
   }
 
   function fecharContato() {
-    if (!el.modalContato || el.modalContato.hidden) return;
-    el.modalContato.hidden = true;
-    el.modalContato.classList.remove("aberto", "is-open");
-    el.modalContato.setAttribute("aria-hidden", "true");
-    if (el.modal.hidden && !el.drawer.classList.contains("aberto") &&
-        (!el.modalBusca || el.modalBusca.hidden)) {
-      mostrarOverlay(false);
-      document.body.classList.remove("sem-rolagem", "sem-scroll");
-    }
+    if (!el.modalContato) return;
+    if (!aplicandoTela && telaAtualEh("contato")) { voltarTela(); return; }
+    fecharPainelVisual(el.modalContato);
+    sincronizarOverlay();
   }
 
   /* ------------------------------ Modal de busca ----------------------------- */
 
   function abrirBusca() {
     if (!el.modalBusca) { rolarParaCatalogo(); return; }
-    el.modalBusca.hidden = false;
-    el.modalBusca.classList.add("aberto", "is-open");
-    el.modalBusca.setAttribute("aria-hidden", "false");
-    mostrarOverlay(true);
-    document.body.classList.add("sem-rolagem", "sem-scroll");
+    if (!aplicandoTela && !telaAtualEh("busca")) {
+      empurrarTela({ tipo: "busca" });
+      return;
+    }
     renderizarResultadosBusca();
     var campo = $("#search-input", el.modalBusca);
-    if (campo) campo.focus();
+    abrirPainelVisual(el.modalBusca, campo);
+    sincronizarOverlay();
   }
 
   function fecharBusca() {
     if (!el.modalBusca) return;
-    el.modalBusca.hidden = true;
-    el.modalBusca.classList.remove("aberto", "is-open");
-    el.modalBusca.setAttribute("aria-hidden", "true");
-    if (el.modal.hidden && !el.drawer.classList.contains("aberto") &&
-        (!el.modalContato || el.modalContato.hidden)) {
-      mostrarOverlay(false);
-      document.body.classList.remove("sem-rolagem", "sem-scroll");
-    }
+    if (!aplicandoTela && telaAtualEh("busca")) { voltarTela(); return; }
+    fecharPainelVisual(el.modalBusca);
+    sincronizarOverlay();
   }
 
   function renderizarResultadosBusca() {
+    $$("[data-search-term]").forEach(function (chip) {
+      var ativo = normalizar(chip.getAttribute("data-search-term")) ===
+        normalizar(estado.busca) && !!estado.busca.trim();
+      chip.setAttribute("aria-pressed", ativo ? "true" : "false");
+    });
     if (!el.resultadosBusca) return;
-    if (!estado.busca.trim()) {
+    var statusBusca = $("#search-results-status");
+    var termo = normalizar(estado.busca);
+    if (!termo) {
       el.resultadosBusca.innerHTML = "";
       if (el.buscaVazia) el.buscaVazia.hidden = true;
+      if (statusBusca) statusBusca.textContent = "";
       return;
     }
-    var categoriaAntes = estado.categoria;
-    var favoritosAntes = estado.somenteFavoritos;
-    estado.categoria = "todas";
-    estado.somenteFavoritos = false;
-    var encontrados = produtosProprios.filter(corresponde).map(function (p) {
-      return { produto: p };
-    }).concat(achadinhos.filter(corresponde).map(function (p) {
-      return { produto: p };
-    }));
-    estado.categoria = categoriaAntes;
-    estado.somenteFavoritos = favoritosAntes;
+    /* Pesquisa livre: TODAS as categorias, proprios e achadinhos.
+       Qualquer letra/inicial que envolva o nome sugere o item;
+       nome comecando pelo termo vem primeiro, depois palavra do nome,
+       nome contendo, categoria e por fim descricao. Sem inventar. */
+    var termos = termo.split(/\s+/).filter(Boolean);
+    function pontuar(produto) {
+      var nome = normalizar(produto.nome);
+      var categoria = normalizar(produto.categoria);
+      var descricao = normalizar(produto.descricao);
+      var loja = normalizar(produto.loja || "");
+      var total = 0;
+      for (var i = 0; i < termos.length; i++) {
+        var t = termos[i];
+        if (nome.indexOf(t) === 0) total += 0;
+        else if (nome.split(/\s+/).some(function (palavra) {
+          return palavra.indexOf(t) === 0;
+        })) total += 1;
+        else if (nome.indexOf(t) !== -1) total += 2;
+        else if (categoria.indexOf(t) !== -1 || loja.indexOf(t) !== -1) total += 3;
+        else if (descricao.indexOf(t) !== -1) total += 4;
+        else return -1;
+      }
+      return total;
+    }
+    var encontrados = produtosProprios.concat(achadinhos)
+      .map(function (produto) { return { produto: produto, pontos: pontuar(produto) }; })
+      .filter(function (item) { return item.pontos >= 0; })
+      .sort(function (a, b) {
+        return a.pontos - b.pontos ||
+          a.produto.nome.localeCompare(b.produto.nome, "pt-BR");
+      })
+      .slice(0, 10);
     if (el.buscaVazia) el.buscaVazia.hidden = encontrados.length > 0;
-    el.resultadosBusca.innerHTML = encontrados.map(function (item) {
+    if (statusBusca) {
+      statusBusca.textContent = encontrados.length
+        ? "Sugestões para você" : "";
+    }
+    el.resultadosBusca.innerHTML = encontrados.map(function (item, indiceBusca) {
       var produto = item.produto;
-      var rotulo = escaparHTML(produto.emoji) + " " + escaparHTML(produto.nome) +
-        " — " + (produto.tipo === "achadinho" ? "a partir de " : "") +
-        formatarPreco(produto.preco) +
-        (produto.tipo === "achadinho" ? " (Shopee ↗)" : "");
-      return '<button type="button" class="resultado-busca" ' +
-        'data-acao="abrir-modal" data-tipo="' + produto.tipo + '" data-id="' +
-        escaparHTML(produto.id) + '">' + rotulo + "</button>";
+      var foto = produto.imagem
+        ? '<img src="' + escaparHTML(produto.imagem) + '" alt="" loading="lazy">'
+        : '<span aria-hidden="true">' + escaparHTML(produto.emoji) + "</span>";
+      return '<button type="button" class="resultado-busca item-entrando"' +
+        estiloEntrada(indiceBusca) +
+        ' data-acao="abrir-modal" data-tipo="' + produto.tipo + '" data-id="' +
+        escaparHTML(produto.id) + '">' +
+        '<span class="resultado-busca__foto">' + foto + "</span>" +
+        '<span class="resultado-busca__texto">' +
+          '<span class="resultado-busca__nome">' + escaparHTML(produto.nome) + "</span>" +
+          '<span class="resultado-busca__meta">' +
+            escaparHTML(produto.categoria || "") +
+            (produto.tipo === "achadinho" ? " · Shopee" : " · Loja Própria") +
+          "</span></span></button>";
     }).join("");
   }
 
@@ -1660,17 +1882,36 @@
       link.target = "_blank";
       link.rel = "noopener";
     });
+    var redesExemplo = {
+      instagram: "https://instagram.com/suamarca",
+      facebook: "https://facebook.com/suamarca",
+      telegram: "https://t.me/suamarca",
+      tiktok: "https://tiktok.com/@suamarca",
+      youtube: "https://youtube.com/@suamarca",
+      pinterest: "https://pinterest.com/suamarca"
+    };
+    $$("[data-social]").forEach(function (link) {
+      var rede = link.getAttribute("data-social");
+      if (redesExemplo[rede] && (!link.getAttribute("href") ||
+          link.getAttribute("href") === "#")) {
+        link.href = redesExemplo[rede];
+      }
+      link.target = "_blank";
+      link.rel = "noopener";
+    });
     $$("[data-current-year]").forEach(function (elAno) {
       elAno.textContent = String(new Date().getFullYear());
     });
   }
 
 
-  /* ------------- Hero: carrossel de banners (6s, loop infinito) ------------- */
+  /* ------- Hero: banners em loop infinito, SEM autoplay -------
+     So se move com dedo (arrastar), setinhas ou pontinhos. */
 
   var heroIndice = 0, heroPosicao = 1, heroTimer = null, heroRetoma = null;
   var heroReposiciona = null; // volta invisivel do clone para o banner real
   var heroArrastando = false, heroMoveu = false, heroInicioX = 0, heroDeltaX = 0;
+  var heroPonteiroId = null;
 
   function slugCategoria(nome) {
     return normalizar(nome).replace(/\s+/g, "-");
@@ -1683,6 +1924,8 @@
       var titulo = escaparHTML(b.titulo).replace(/, /, ",<br>")
         .replace("sua essência", '<em class="hero__title-script">sua essência</em>');
       return '<article class="hero__slide' + (i === 0 ? " is-active" : " hero__slide--lado") + '"' +
+        ' data-hero-categoria="' + slugCategoria(b.categoria) + '"' +
+        ' title="Ver ' + escaparHTML(b.categoria) + '"' +
         ' aria-roledescription="banner" aria-label="' + (i + 1) + " de " + banners.length + '">' +
         '<img class="hero__image" src="' + escaparHTML(b.imagem) + '" alt="" aria-hidden="true"' +
           ' style="object-position:' + escaparHTML(b.posicao) + '"' +
@@ -1735,7 +1978,10 @@
         slide.setAttribute("aria-hidden", ativo ? "false" : "true");
         $$("a,button", slide).forEach(function (foco) {
           if (ativo) foco.removeAttribute("tabindex");
-          else foco.setAttribute("tabindex", "-1");
+          else {
+            foco.setAttribute("tabindex", "-1");
+            if (document.activeElement === foco && foco.blur) foco.blur();
+          }
         });
       });
     }
@@ -1782,14 +2028,11 @@
     if (heroRetoma) { window.clearTimeout(heroRetoma); heroRetoma = null; }
   }
   function iniciarHero() {
+    /* Sem autoplay: o hero nunca anda sozinho. */
     pararHero();
-    if (banners.length < 2 || semAnimacao() || document.hidden ||
-        estado.paginaCategoria || estado.paginaFavoritos) return;
-    heroTimer = window.setInterval(function () { irParaBanner(heroIndice + 1, true); }, 6000);
   }
   function pausarHeroEretomar() {
     pararHero();
-    heroRetoma = window.setTimeout(iniciarHero, 4000);
   }
 
   function ligarHero() {
@@ -1806,13 +2049,19 @@
     viewport.addEventListener("pointerdown", function (ev) {
       normalizarPosicaoHero();
       heroArrastando = true; heroMoveu = false;
+      heroPonteiroId = ev.pointerId;
       heroInicioX = ev.clientX; heroDeltaX = 0;
       pararHero();
     });
     viewport.addEventListener("pointermove", function (ev) {
-      if (!heroArrastando) return;
+      if (!heroArrastando || ev.pointerId !== heroPonteiroId) return;
       heroDeltaX = ev.clientX - heroInicioX;
-      if (Math.abs(heroDeltaX) > 10) heroMoveu = true;
+      if (!heroMoveu && Math.abs(heroDeltaX) > 10) {
+        heroMoveu = true;
+        if (viewport.setPointerCapture) {
+          try { viewport.setPointerCapture(heroPonteiroId); } catch (e) {}
+        }
+      }
       if (heroMoveu) {
         var trilho = $("[data-hero-track]");
         if (trilho) {
@@ -1821,9 +2070,9 @@
         }
       }
     });
-    function soltarHero() {
-      if (!heroArrastando) return;
-      heroArrastando = false;
+    function soltarHero(ev) {
+      if (!heroArrastando || (ev && ev.pointerId !== heroPonteiroId)) return;
+      heroArrastando = false; heroPonteiroId = null;
       if (heroMoveu && Math.abs(heroDeltaX) > 48) {
         irParaBanner(heroIndice + (heroDeltaX < 0 ? 1 : -1), true);
       } else {
@@ -1835,7 +2084,11 @@
     viewport.addEventListener("pointerup", soltarHero);
     viewport.addEventListener("pointercancel", soltarHero);
     viewport.addEventListener("click", function (ev) {
-      if (heroMoveu) { ev.preventDefault(); ev.stopPropagation(); }
+      if (heroMoveu) { ev.preventDefault(); ev.stopPropagation(); return; }
+      if (ev.target.closest("a,button")) return; // CTA tem o proprio clique
+      var slide = ev.target.closest(".hero__slide");
+      var slug = slide && slide.getAttribute("data-hero-categoria");
+      if (slug) abrirPaginaCategoria(categoriaPorSlug(slug), "todas");
     }, true);
     viewport.addEventListener("dragstart", function (ev) { ev.preventDefault(); });
     var hero = $(".hero");
@@ -1978,19 +2231,25 @@
           escaparHTML(t.nome) + "</button>";
       }).join("") : '<p class="categoria-filtros__dica">Sem tamanhos informados nesta categoria.</p>';
     }
+    var ordenacaoPadrao = normalizar(estado.paginaCategoria) === "novidades"
+      ? "novidades" : "destaque";
     var ativos = Object.keys(estado.filtroCores).length +
       Object.keys(estado.filtroTamanhos).length +
       (estado.precoMin != null || estado.precoMax != null ? 1 : 0) +
-      (estado.ordenacao !== "destaque" ? 1 : 0);
+      (estado.ordenacao !== ordenacaoPadrao ? 1 : 0) +
+      (estado.origemCategoria !== "todas" ? 1 : 0);
     var badge = $("[data-filtros-ativos]");
     if (badge) { badge.hidden = ativos === 0; badge.textContent = String(ativos); }
     $$("[data-categoria-origem] [data-origem]").forEach(function (b) {
-      b.classList.toggle("is-active", b.getAttribute("data-origem") === estado.origemCategoria);
+      var origemAtiva = b.getAttribute("data-origem") === estado.origemCategoria;
+      b.classList.toggle("is-active", origemAtiva);
+      b.setAttribute("aria-pressed", origemAtiva ? "true" : "false");
     });
   }
 
   function renderizarPaginaCategoria() {
     if (!estado.paginaCategoria) return;
+    var restaurarFocoCategoria = capturarFoco($("#pagina-categoria"));
     var nome = estado.paginaCategoria;
     var base = itensDaCategoria(nome).filter(function (p) {
       return estado.origemCategoria === "todas" || p.tipo === estado.origemCategoria;
@@ -2016,11 +2275,13 @@
     var grade = $("#categoria-pagina-grade");
     if (grade) {
       grade.innerHTML =
-        disponiveis.map(function (p) {
-          return p.tipo === "achadinho" ? cardAchadinhoHTML(p, false) : cardProprioHTML(p, false);
+        disponiveis.map(function (p, i) {
+          return p.tipo === "achadinho" ? cardAchadinhoHTML(p, false, i) : cardProprioHTML(p, false, i);
         }).join("") +
-        indisponiveis.map(function (p) {
-          return p.tipo === "achadinho" ? cardAchadinhoHTML(p, true) : cardProprioHTML(p, true);
+        indisponiveis.map(function (p, i) {
+          return p.tipo === "achadinho"
+            ? cardAchadinhoHTML(p, true, disponiveis.length + i)
+            : cardProprioHTML(p, true, disponiveis.length + i);
         }).join("");
     }
     var vazio = $("#categoria-pagina-vazio");
@@ -2033,6 +2294,7 @@
         contagem.textContent += " · " + indisponiveis.length + " indisponível(is) no tamanho escolhido";
       }
     }
+    restaurarFocoCategoria();
   }
 
   var rolagemAntesCategoria = 0;
@@ -2058,10 +2320,11 @@
       principal.classList.remove(c);
     });
   }
-  function trocarPagina(trocar, direcao) {
+  function trocarPagina(trocar, direcao, aoConcluir) {
     var principal = document.querySelector("main");
     if (!principal || !paginaInicialPronta || semAnimacao()) {
       trocar();
+      if (aoConcluir) aoConcluir();
       return;
     }
     if (transicaoPagina.pendente) {
@@ -2077,6 +2340,7 @@
         ? "pagina-entrando-voltar" : "pagina-entrando");
       transicaoPagina.entrada = setTimeout(function () {
         limparTransicaoPagina(principal);
+        if (aoConcluir) aoConcluir();
       }, 340);
       return;
     }
@@ -2098,32 +2362,58 @@
         ? "pagina-entrando-voltar" : "pagina-entrando");
       transicaoPagina.entrada = setTimeout(function () {
         limparTransicaoPagina(principal);
+        if (aoConcluir) aoConcluir();
       }, 340);
     }, 150);
   }
 
-  function abrirPaginaCategoriaInterna(nome, origem, empurrarHistorico) {
+  function definirPainelFiltros(aberto, animar) {
+    var painel = $("#categoria-filtros");
+    var botao = $('[data-action="alternar-filtros"]');
+    if (botao) {
+      botao.setAttribute("aria-expanded", aberto ? "true" : "false");
+      botao.classList.toggle("is-open", !!aberto);
+    }
+    if (!painel) return;
+    if (aberto) {
+      if (animar) abrirPainelVisual(painel);
+      else { painel.hidden = false; painel.classList.add("aberto", "is-open"); }
+    } else if (animar) {
+      fecharPainelVisual(painel);
+    } else {
+      painel.hidden = true;
+      painel.classList.remove("aberto", "is-open", "is-entering", "is-closing");
+    }
+  }
+  function snapshotCategoriaAtual() {
+    return {
+      origem: estado.origemCategoria,
+      ordenacao: estado.ordenacao,
+      cores: Object.assign({}, estado.filtroCores),
+      tamanhos: Object.assign({}, estado.filtroTamanhos),
+      precoMin: estado.precoMin,
+      precoMax: estado.precoMax,
+      filtrosAbertos: !!($("#categoria-filtros") && !$("#categoria-filtros").hidden),
+      scrollY: window.scrollY || 0
+    };
+  }
+  function mostrarPaginaCategoriaVisual(nome, snapshot) {
     var pagina = $("#pagina-categoria");
     if (!pagina) { aplicarCategoria(nome, true); return; }
-    if (!estado.paginaCategoria && !estado.paginaFavoritos) {
-      rolagemAntesCategoria = window.scrollY || 0;
-    }
+    snapshot = snapshot || {};
     estado.paginaFavoritos = false;
     estado.paginaCategoria = nome;
-    estado.origemCategoria = origem || "todas";
-    estado.ordenacao = normalizar(nome) === "novidades" ? "novidades" : "destaque";
-    estado.filtroCores = {};
-    estado.filtroTamanhos = {};
-    estado.precoMin = null;
-    estado.precoMax = null;
+    estado.origemCategoria = snapshot.origem || "todas";
+    estado.ordenacao = snapshot.ordenacao ||
+      (normalizar(nome) === "novidades" ? "novidades" : "destaque");
+    estado.filtroCores = Object.assign({}, snapshot.cores || {});
+    estado.filtroTamanhos = Object.assign({}, snapshot.tamanhos || {});
+    estado.precoMin = snapshot.precoMin != null ? snapshot.precoMin : null;
+    estado.precoMax = snapshot.precoMax != null ? snapshot.precoMax : null;
     var min = $("[data-preco-min]"), max = $("[data-preco-max]");
-    if (min) min.value = "";
-    if (max) max.value = "";
-    var filtros = $("#categoria-filtros");
-    if (filtros) filtros.hidden = true;
-    var botaoFiltros = $('[data-action="alternar-filtros"]');
-    if (botaoFiltros) botaoFiltros.setAttribute("aria-expanded", "false");
-
+    if (min) min.value = estado.precoMin != null ? String(estado.precoMin / 100) : "";
+    if (max) max.value = estado.precoMax != null ? String(estado.precoMax / 100) : "";
+    definirPainelFiltros(!!snapshot.filtrosAbertos, false);
     var info = categorias.filter(function (c) {
       return normalizar(c.nome) === normalizar(nome);
     })[0] || {};
@@ -2136,7 +2426,6 @@
       foto.src = info.imagem;
       foto.style.objectPosition = info.posicao || "center 25%";
     }
-
     $$("main > section").forEach(function (secao) {
       secao.hidden = secao.id !== "pagina-categoria";
     });
@@ -2145,44 +2434,42 @@
     pararHero();
     renderizarPaginaCategoria();
     atualizarContadores();
-    window.scrollTo(0, 0);
-    if (empurrarHistorico !== false && window.history && history.pushState) {
-      try { history.pushState({ categoria: nome }, "", "#categoria-" + slugCategoria(nome)); } catch (e) {}
-    }
+    atualizarNavAtiva();
+    window.scrollTo(0, snapshot.scrollY || 0);
   }
-
-  function fecharPaginaCategoriaInterna(voltarHistorico) {
-    if (!estado.paginaCategoria) {
-      if (estado.paginaFavoritos) fecharPaginaFavoritosInterna(voltarHistorico);
-      return;
-    }
+  function mostrarHomeVisual() {
     estado.paginaCategoria = null;
+    estado.paginaFavoritos = false;
     $$("main > section").forEach(function (secao) {
       secao.hidden = secao.id === "pagina-categoria" ||
         secao.id === "pagina-favoritos";
     });
-    document.body.classList.remove("em-categoria");
+    document.body.classList.remove("em-categoria", "em-favoritos");
     iniciarHero();
-    window.scrollTo(0, rolagemAntesCategoria || 0);
-    if (voltarHistorico && window.history && history.pushState) {
-      try { history.pushState({}, "", "#inicio"); } catch (e) {}
-    }
+    atualizarContadores();
+    atualizarNavAtiva();
   }
-
-  function abrirPaginaCategoria(nome, origem, empurrarHistorico) {
-    trocarPagina(function () {
-      abrirPaginaCategoriaInterna(nome, origem, empurrarHistorico);
-    }, "avancar");
-  }
-  function fecharPaginaCategoria(voltarHistorico) {
-    if (!estado.paginaCategoria && !estado.paginaFavoritos) return;
-    if (!estado.paginaCategoria && estado.paginaFavoritos) {
-      fecharPaginaFavoritos(voltarHistorico);
+  function abrirPaginaCategoria(nome, origem) {
+    if (telaAtualEh("categoria") &&
+        normalizar(pilhaTelas[indiceTela].nome) === normalizar(nome)) {
+      /* Mesma categoria: sem transicao nem historico duplicado;
+         so ajusta a origem se veio por outro caminho. */
+      if (origem && origem !== estado.origemCategoria) {
+        estado.origemCategoria = origem;
+        pilhaTelas[indiceTela].origem = origem;
+        renderizarPaginaCategoria();
+      }
       return;
     }
-    trocarPagina(function () {
-      fecharPaginaCategoriaInterna(voltarHistorico);
-    }, "voltar");
+    if (aplicandoTela) { mostrarPaginaCategoriaVisual(nome, { origem: origem }); return; }
+    empurrarTela({ tipo: "categoria", nome: nome, origem: origem || "todas" });
+  }
+  function fecharPaginaCategoria() {
+    if (!aplicandoTela && (telaAtualEh("categoria") || telaAtualEh("desejos"))) {
+      voltarTela();
+      return;
+    }
+    mostrarHomeVisual();
   }
 
   function ligarPaginaCategoria() {
@@ -2218,16 +2505,6 @@
         return;
       }
     });
-    window.addEventListener("popstate", function () {
-      var hash = window.location.hash || "";
-      if (hash.indexOf("#categoria-") === 0) {
-        abrirPaginaCategoria(categoriaPorSlug(hash.replace("#categoria-", "")), "todas", false);
-      } else if (hash === "#lista-de-desejos" || hash === "#favoritos") {
-        abrirPaginaFavoritos(false);
-      } else if (estado.paginaCategoria || estado.paginaFavoritos) {
-        fecharPaginaCategoria(false);
-      }
-    });
   }
 
   /* ------------- Pagina propria: Minha lista de desejos ------------- */
@@ -2241,13 +2518,14 @@
   }
 
   function renderizarPaginaFavoritos() {
+    var restaurarFocoFavoritos = capturarFoco($("#pagina-favoritos"));
     var itens = itensFavoritos();
     var grade = $("#favoritos-pagina-grade");
     if (grade) {
-      grade.innerHTML = itens.map(function (produto) {
+      grade.innerHTML = itens.map(function (produto, i) {
         return produto.tipo === "achadinho"
-          ? cardAchadinhoHTML(produto, false)
-          : cardProprioHTML(produto, false);
+          ? cardAchadinhoHTML(produto, false, i)
+          : cardProprioHTML(produto, false, i);
       }).join("");
       grade.hidden = itens.length === 0;
     }
@@ -2259,16 +2537,16 @@
         ? "1 produto guardado"
         : itens.length + " produtos guardados";
     }
+    restaurarFocoFavoritos();
+    if (!itens.length && document.activeElement === document.body) {
+      var explorar = $('[data-action="explorar-favoritos"]');
+      if (explorar && estado.paginaFavoritos) explorar.focus();
+    }
   }
 
-  var rolagemAntesFavoritos = 0;
-
-  function abrirPaginaFavoritosInterna(empurrarHistorico) {
+  function mostrarPaginaFavoritosVisual(scrollY) {
     var pagina = $("#pagina-favoritos");
     if (!pagina) return;
-    if (!estado.paginaFavoritos && !estado.paginaCategoria) {
-      rolagemAntesFavoritos = window.scrollY || 0;
-    }
     estado.paginaCategoria = null;
     estado.paginaFavoritos = true;
     estado.somenteFavoritos = false;
@@ -2280,38 +2558,466 @@
     pararHero();
     renderizarPaginaFavoritos();
     atualizarContadores();
-    window.scrollTo(0, 0);
-    if (empurrarHistorico !== false && window.history && history.pushState) {
-      try { history.pushState({ favoritos: true }, "", "#lista-de-desejos"); } catch (e) {}
-    }
+    atualizarNavAtiva();
+    window.scrollTo(0, scrollY || 0);
+  }
+  function abrirPaginaFavoritos() {
+    if (telaAtualEh("desejos")) return; /* reclicar coracao: nada muda */
+    if (aplicandoTela) { mostrarPaginaFavoritosVisual(0); return; }
+    empurrarTela({ tipo: "desejos" });
+  }
+  function fecharPaginaFavoritos() {
+    if (!aplicandoTela && telaAtualEh("desejos")) { voltarTela(); return; }
+    mostrarHomeVisual();
   }
 
-  function fecharPaginaFavoritosInterna(voltarHistorico) {
-    if (!estado.paginaFavoritos) return;
-    estado.paginaFavoritos = false;
-    $$("main > section").forEach(function (secao) {
-      secao.hidden = secao.id === "pagina-categoria" ||
-        secao.id === "pagina-favoritos";
+
+  /* ------------- Pilha de navegação: voltar volta de onde veio -------------
+     Cada tela empilhada guarda a origem (home/menu/mega/dropdown/
+     categoria/desejos/busca), rolagem da página e do menu e, na
+     categoria, filtros/ordenação/origem. Botão voltar interno,
+     fechar painel/produto, overlay, Escape e voltar do navegador
+     desempilham para a tela anterior, reabrindo menu/painel com
+     entrada suave e restaurando a posição. Histórico sem duplicado:
+     cada tela é um pushState com seu índice; popstate aplica a tela
+     daquele índice (voltar desliza para a direita). */
+  var pilhaTelas = [{ tipo: "home", secao: "#inicio", scrollY: 0 }];
+  var indiceTela = 0;
+  var aplicandoTela = false;
+  var contextoOrigem = null; /* mega/dropdown de onde o clique veio */
+
+  function telaAtual() { return pilhaTelas[indiceTela]; }
+  function telaAtualEh(tipo, chave) {
+    var tela = telaAtual();
+    if (!tela || tela.tipo !== tipo) return false;
+    if (tipo === "produto" && chave) {
+      return tela.produtoTipo + ":" + tela.produtoId === chave;
+    }
+    return true;
+  }
+  function telaAncestral(tela, tipo) {
+    var atual = tela;
+    while (atual) {
+      if (atual.tipo === tipo) return atual;
+      atual = atual.fundo;
+    }
+    return null;
+  }
+  function atualizarSnapshotTopo() {
+    var tela = telaAtual();
+    if (!tela) return;
+    if (tela.tipo === "home" || tela.tipo === "secao" ||
+        tela.tipo === "mega" || tela.tipo === "dropdown") {
+      tela.scrollY = window.scrollY || 0;
+    } else if (tela.tipo === "menu") {
+      tela.scrollY = window.scrollY || 0;
+      tela.menuScroll = el.menu ? el.menu.scrollTop : 0;
+    } else if (tela.tipo === "categoria") {
+      Object.assign(tela, snapshotCategoriaAtual());
+    } else if (tela.tipo === "desejos") {
+      tela.scrollY = window.scrollY || 0;
+    } else if (tela.tipo === "busca") {
+      tela.termo = estado.busca;
+    }
+  }
+  function hashDaTela(tela) {
+    if (!tela) return "#inicio";
+    switch (tela.tipo) {
+      case "categoria": return "#categoria-" + slugCategoria(tela.nome);
+      case "desejos": return "#lista-de-desejos";
+      case "produto": return "#produto-" + tela.produtoTipo + "-" + tela.produtoId;
+      case "secao": return tela.secao || "#inicio";
+      case "busca": case "carrinho": case "contato":
+        return hashDaTela(tela.fundo);
+      default: return tela.secao || "#inicio";
+    }
+  }
+  function gravarHistorico(substituir) {
+    if (!window.history || !history.pushState) return;
+    try {
+      var estadoHist = { lojaTela: indiceTela };
+      if (substituir) history.replaceState(estadoHist, "", hashDaTela(telaAtual()));
+      else history.pushState(estadoHist, "", hashDaTela(telaAtual()));
+    } catch (e) { /* file:// sem histórico: pilha interna segue valendo */ }
+  }
+  function paginaDaTela(tela) {
+    if (!tela) return "home";
+    if (tela.tipo === "categoria" || tela.tipo === "desejos") return tela.tipo;
+    if (tela.tipo === "busca" || tela.tipo === "carrinho" ||
+        tela.tipo === "contato" || tela.tipo === "produto") {
+      return paginaDaTela(tela.fundo);
+    }
+    return "home";
+  }
+  function atualizarNavAtiva() {
+    var tela = telaAtual();
+    var secao = tela && (tela.tipo === "secao" || tela.tipo === "home")
+      ? (tela.secao || "#inicio") : null;
+    $$(".nav__link").forEach(function (link) {
+      var ativo = !!secao && link.getAttribute("href") === secao;
+      link.classList.toggle("is-active", ativo);
+      if (ativo) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
     });
-    document.body.classList.remove("em-favoritos");
-    iniciarHero();
-    atualizarContadores();
-    window.scrollTo(0, rolagemAntesFavoritos || 0);
-    if (voltarHistorico && window.history && history.pushState) {
-      try { history.pushState({}, "", "#inicio"); } catch (e) {}
+  }
+  function rolarParaSecao(hash, suave) {
+    if (!hash || hash === "#inicio") {
+      window.scrollTo({ top: 0, behavior: suave && !semAnimacao() ? "smooth" : "auto" });
+      return;
+    }
+    var alvo = $(hash);
+    if (alvo && alvo.scrollIntoView) {
+      alvo.scrollIntoView({
+        behavior: suave && !semAnimacao() ? "smooth" : "auto", block: "start"
+      });
+    }
+  }
+  function aplicarTela(tela, direcao, focoRetorno) {
+    if (!tela) return;
+    var paginaDestino = paginaDaTela(tela);
+    var paginaAtual = estado.paginaCategoria ? "categoria"
+      : estado.paginaFavoritos ? "desejos" : "home";
+    var trocaPagina = paginaDestino !== paginaAtual;
+    function executar() {
+      aplicandoTela = true;
+      if (paginaDestino === "categoria") {
+        var telaCategoria = tela.tipo === "categoria" ? tela : tela.fundo;
+        mostrarPaginaCategoriaVisual(telaCategoria.nome, telaCategoria);
+      } else if (paginaDestino === "desejos") {
+        var telaDesejos = tela.tipo === "desejos" ? tela : tela.fundo;
+        mostrarPaginaFavoritosVisual(telaDesejos ? telaDesejos.scrollY : 0);
+      } else {
+        mostrarHomeVisual();
+        if (direcao === "voltar" || tela.tipo !== "secao") {
+          /* Painel aberto da home mantém a página atrás onde estava:
+             a rolagem é a guardada na tela do painel (ou na ancestral),
+             nunca zero só por abrir menu/busca/carrinho/contato/produto. */
+          var rolagemDestino = tela.scrollY;
+          var ancestralRolagem = tela.fundo;
+          while (rolagemDestino == null && ancestralRolagem) {
+            rolagemDestino = ancestralRolagem.scrollY;
+            ancestralRolagem = ancestralRolagem.fundo;
+          }
+          window.scrollTo(0, rolagemDestino || 0);
+        }
+      }
+      /* Termo de busca só vive com a busca na pilha (aberta ou atrás do
+         produto/carrinho vindo dela). Fechou a busca, a home volta
+         limpa, sem grade filtrada sem aviso. */
+      if (!telaAncestral(tela, "busca") && estado.busca) {
+        estado.busca = "";
+        el.camposBusca.forEach(function (campo) { campo.value = ""; });
+        renderizarGrades();
+      }
+      /* Painéis: só o da tela atual fica aberto, mas o menu continua
+         atrás de busca/carrinho/contato/produto vindos dele (inclusive
+         menu -> busca -> produto): voltar à busca mostra o menu atrás
+         e fechar a busca volta ao menu na rolagem guardada. */
+      var telaMenuAtras = ["busca", "carrinho", "contato", "produto"]
+        .indexOf(tela.tipo) !== -1
+        ? telaAncestral(tela.fundo, "menu") : null;
+      if (tela.tipo === "menu") {
+        if (!trocaPagina) alternarMenuVisual(true, tela.menuScroll || 0);
+      } else if (telaMenuAtras) {
+        if (!painelAberto(el.menu)) {
+          alternarMenuVisual(true, telaMenuAtras.menuScroll || 0);
+        }
+      } else if (painelAberto(el.menu)) {
+        alternarMenuVisual(false);
+      }
+      if (tela.tipo === "busca") {
+        if (tela.termo != null) {
+          estado.busca = tela.termo;
+          el.camposBusca.forEach(function (campo) { campo.value = estado.busca; });
+        }
+        abrirBusca();
+      } else if (painelAberto(el.modalBusca)) fecharBusca();
+      if (tela.tipo === "carrinho") abrirCarrinho();
+      else if (painelAberto(el.drawer)) fecharCarrinho();
+      if (tela.tipo === "contato") abrirContato();
+      else if (painelAberto(el.modalContato)) fecharContato();
+      if (tela.tipo === "produto") abrirModal(tela.produtoTipo, tela.produtoId);
+      else if (painelAberto(el.modal)) fecharModal();
+      if (tela.tipo !== "mega" && tela.tipo !== "dropdown") fecharDropdowns();
+      sincronizarOverlay();
+      atualizarNavAtiva();
+      aplicandoTela = false;
+    }
+    function aoConcluir() {
+      if (tela.tipo === "menu" && trocaPagina) {
+        alternarMenuVisual(true, tela.menuScroll || 0);
+      }
+      if (tela.tipo === "mega" || tela.tipo === "dropdown") {
+        abrirDropdownDaTela(tela);
+      }
+      if (tela.tipo === "secao" && direcao !== "voltar") {
+        rolarParaSecao(tela.secao, true);
+      }
+      if (direcao === "voltar" && focoRetorno) focoRetorno();
+    }
+    if (trocaPagina) trocarPagina(executar, direcao, aoConcluir);
+    else { executar(); aoConcluir(); }
+  }
+  function empurrarTela(tela) {
+    atualizarSnapshotTopo();
+    /* Clique vindo do mega-menu/dropdown PC: a origem entra na pilha
+       para o voltar reabri-la sobre a home. */
+    if (contextoOrigem && (telaAtual().tipo === "home" ||
+        telaAtual().tipo === "secao")) {
+      pilhaTelas = pilhaTelas.slice(0, indiceTela + 1);
+      contextoOrigem.scrollY = window.scrollY || 0;
+      pilhaTelas.push(contextoOrigem);
+      indiceTela++;
+      gravarHistorico(false);
+    }
+    contextoOrigem = null;
+    tela.focoRetorno = capturarFoco(document.body);
+    tela.fundo = telaAtual();
+    if (["menu", "busca", "carrinho", "contato", "produto"]
+        .indexOf(tela.tipo) !== -1 && tela.scrollY == null) {
+      tela.scrollY = window.scrollY || 0;
+    }
+    pilhaTelas = pilhaTelas.slice(0, indiceTela + 1);
+    pilhaTelas.push(tela);
+    indiceTela++;
+    gravarHistorico(false);
+    /* Menu/mega fecham já no clique, junto da transição de página. */
+    if (tela.fundo.tipo === "menu" &&
+        ["categoria", "desejos", "secao"].indexOf(tela.tipo) !== -1 &&
+        painelAberto(el.menu)) alternarMenuVisual(false);
+    if ((tela.fundo.tipo === "mega" || tela.fundo.tipo === "dropdown")) {
+      fecharDropdowns();
+    }
+    aplicarTela(tela, "avancar");
+  }
+  function substituirTelaAtual(tela) {
+    atualizarSnapshotTopo();
+    if (tela.scrollY == null) {
+      tela.scrollY = telaAtual().scrollY != null
+        ? telaAtual().scrollY : (window.scrollY || 0);
+    }
+    tela.fundo = telaAtual().fundo || pilhaTelas[indiceTela - 1] || telaAtual();
+    pilhaTelas[indiceTela] = tela;
+    gravarHistorico(true);
+    aplicarTela(tela, "avancar");
+  }
+  function voltarTela() {
+    if (indiceTela <= 0) return false;
+    atualizarSnapshotTopo();
+    var estadoHist = window.history && history.state;
+    if (estadoHist && estadoHist.lojaTela === indiceTela) {
+      history.back(); /* popstate aplica a tela anterior */
+    } else {
+      var focoVoltar = telaAtual().focoRetorno;
+      indiceTela--;
+      aplicarTela(telaAtual(), "voltar", focoVoltar);
+    }
+    return true;
+  }
+  function navegarSecao(hash) {
+    var tela = telaAtual();
+    if ((tela.tipo === "home" || tela.tipo === "secao") &&
+        (tela.secao || "#inicio") === hash &&
+        !estado.paginaCategoria && !estado.paginaFavoritos) {
+      rolarParaSecao(hash, true);
+      return;
+    }
+    empurrarTela({ tipo: "secao", secao: hash, scrollY: 0 });
+  }
+  function ligarPilhaNavegacao() {
+    window.addEventListener("popstate", function (evento) {
+      var destino = evento.state && typeof evento.state.lojaTela === "number"
+        ? evento.state.lojaTela : 0;
+      if (destino === indiceTela || !pilhaTelas[destino]) return;
+      atualizarSnapshotTopo();
+      var direcao = destino < indiceTela ? "voltar" : "avancar";
+      var focoPop = direcao === "voltar" ? telaAtual().focoRetorno : null;
+      indiceTela = destino;
+      aplicarTela(telaAtual(), direcao, focoPop);
+    });
+  }
+  function iniciarPilha(hashInicial) {
+    gravarHistorico(true);
+    if (hashInicial.indexOf("#categoria-") === 0) {
+      pilhaTelas.push({ tipo: "categoria", fundo: pilhaTelas[0],
+        nome: categoriaPorSlug(hashInicial.replace("#categoria-", "")),
+        origem: "todas" });
+      indiceTela = 1;
+      gravarHistorico(false);
+      aplicarTela(telaAtual(), "avancar");
+    } else if (hashInicial === "#lista-de-desejos" || hashInicial === "#favoritos") {
+      pilhaTelas.push({ tipo: "desejos", fundo: pilhaTelas[0] });
+      indiceTela = 1;
+      gravarHistorico(false);
+      aplicarTela(telaAtual(), "avancar");
+    } else if (hashInicial.indexOf("#produto-") === 0) {
+      var resto = hashInicial.replace("#produto-", "");
+      var corte = resto.indexOf("-");
+      var tipoProd = resto.slice(0, corte), idProd = resto.slice(corte + 1);
+      if (buscarProduto(tipoProd, idProd)) {
+        pilhaTelas.push({ tipo: "produto", fundo: pilhaTelas[0],
+          produtoTipo: tipoProd, produtoId: idProd });
+        indiceTela = 1;
+        gravarHistorico(false);
+        aplicarTela(telaAtual(), "avancar");
+      }
+    } else if (hashInicial && hashInicial !== "#inicio" && $(hashInicial)) {
+      pilhaTelas[0].secao = hashInicial;
+      gravarHistorico(true);
+      rolarParaSecao(hashInicial, false);
     }
   }
 
-  function abrirPaginaFavoritos(empurrarHistorico) {
-    trocarPagina(function () {
-      abrirPaginaFavoritosInterna(empurrarHistorico);
-    }, "avancar");
+  /* Dropdowns/mega PC — comportamento definido:
+     - Categorias: clicar (nome ou setinha) alterna o mega-menu, sem
+       navegar para a seção. Clicar de novo fecha.
+     - Loja Própria/Achadinhos: clicar no nome navega para a seção;
+       clicar na setinha alterna o dropdown sem navegar.
+     - Hover e foco também abrem; clique fora e Esc fecham de verdade
+       (fechado forçado vence hover/focus-within até sair e voltar).
+     - Teclado: focar abre, Tab entra nos itens, Esc fecha e devolve
+       o foco ao link sem reabrir; Enter no nome navega (Loja/
+       Achadinhos) ou alterna (Categorias). */
+  function itensDropdown() {
+    return $$(".nav__item--has-dropdown");
   }
-  function fecharPaginaFavoritos(voltarHistorico) {
-    if (!estado.paginaFavoritos) return;
-    trocarPagina(function () {
-      fecharPaginaFavoritosInterna(voltarHistorico);
-    }, "voltar");
+  function fecharDropdowns(exceto) {
+    itensDropdown().forEach(function (item) {
+      if (item === exceto) return;
+      item.classList.remove("is-open");
+      /* Fechado forçado: hover/focus-within do clique de navegação não
+         mantêm o dropdown/mega aberto sobre a categoria/seção. O
+         próximo hover/foco de verdade (sair e voltar) remove a marca
+         no pointerenter/focusin e reabre normalmente. */
+      item.classList.add("is-fechado-forcado");
+      var link = $("[data-dropdown-toggle]", item);
+      if (link) link.setAttribute("aria-expanded", "false");
+    });
+  }
+  function dropdownVisivel(item) {
+    return !!item && !item.classList.contains("is-fechado-forcado") &&
+      (item.classList.contains("is-open") ||
+       item.classList.contains("is-hover") ||
+       item.contains(document.activeElement));
+  }
+  function fecharDropdownVisual(item) {
+    if (!item) return;
+    item.classList.remove("is-open");
+    item.classList.add("is-fechado-forcado");
+    var link = $("[data-dropdown-toggle]", item);
+    if (link) link.setAttribute("aria-expanded", "false");
+  }
+  function alternarDropdownVisual(item) {
+    if (dropdownVisivel(item)) fecharDropdownVisual(item);
+    else abrirDropdownVisual(item);
+  }
+  function abrirDropdownVisual(item) {
+    if (!item) return;
+    fecharDropdowns(item);
+    item.classList.remove("is-fechado-forcado");
+    item.classList.add("is-open");
+    var link = $("[data-dropdown-toggle]", item);
+    if (link) link.setAttribute("aria-expanded", "true");
+    ajustarMega(item);
+  }
+  function abrirDropdownDaTela(tela) {
+    var itens = itensDropdown();
+    var item = tela.tipo === "mega"
+      ? $(".nav__item--mega")
+      : itens[tela.indiceItem || 0];
+    if (item && window.matchMedia("(min-width: 821px)").matches) {
+      abrirDropdownVisual(item);
+    }
+  }
+  function ajustarMega(item) {
+    var mega = $(".nav__mega", item);
+    if (!mega) return;
+    var largura = Math.min(760, window.innerWidth * 0.92);
+    var centro = item.getBoundingClientRect().left +
+      item.getBoundingClientRect().width / 2;
+    var desloc = 0;
+    if (centro - largura / 2 < 16) desloc = 16 - (centro - largura / 2);
+    if (centro + largura / 2 > window.innerWidth - 16) {
+      desloc = window.innerWidth - 16 - (centro + largura / 2);
+    }
+    mega.style.setProperty("--mega-shift", desloc + "px");
+  }
+  function ligarDropdownsPC() {
+    itensDropdown().forEach(function (item, indiceItem) {
+      var link = $("[data-dropdown-toggle]", item);
+      item.addEventListener("pointerenter", function (ev) {
+        if (ev.pointerType !== "mouse") return;
+        item.classList.add("is-hover");
+        item.classList.remove("is-fechado-forcado");
+        if (link) link.setAttribute("aria-expanded", "true");
+        ajustarMega(item);
+      });
+      item.addEventListener("pointerleave", function (ev) {
+        if (ev.pointerType !== "mouse") return;
+        item.classList.remove("is-open", "is-fechado-forcado", "is-hover");
+        if (link) link.setAttribute("aria-expanded", "false");
+      });
+      item.addEventListener("focusin", function (ev) {
+        /* Mover o foco dentro do item (ex.: Esc devolvendo o foco ao
+           link) nao reabre o que foi fechado de proposito. So entrar
+           vindo de fora limpa o fechado forcado. */
+        if (ev.relatedTarget && item.contains(ev.relatedTarget)) {
+          if (!item.classList.contains("is-fechado-forcado") && link) {
+            link.setAttribute("aria-expanded", "true");
+          }
+          return;
+        }
+        item.classList.remove("is-fechado-forcado");
+        if (link) link.setAttribute("aria-expanded", "true");
+        ajustarMega(item);
+      });
+      item.addEventListener("focusout", function (ev) {
+        if (!item.contains(ev.relatedTarget)) {
+          item.classList.remove("is-open", "is-fechado-forcado");
+          if (link) link.setAttribute("aria-expanded", "false");
+        }
+      });
+      if (link) link.setAttribute("data-indice-dropdown", String(indiceItem));
+    });
+    document.addEventListener("pointerdown", function (ev) {
+      if (!ev.target.closest(".nav__item--has-dropdown")) fecharDropdowns();
+    });
+  }
+
+  /* Focus trap básico: com painel/modal aberto, Tab circula só dentro
+     do painel do topo da pilha (menu atrás da busca não recebe foco). */
+  function prenderFocoNoPainel(evento) {
+    var porTipo = {
+      menu: el.menu, busca: el.modalBusca, carrinho: el.drawer,
+      contato: el.modalContato, produto: el.modal
+    };
+    var painel = porTipo[telaAtual() && telaAtual().tipo];
+    if (!painelAberto(painel)) {
+      painel = [el.modal, el.modalBusca, el.modalContato, el.drawer, el.menu]
+        .filter(painelAberto)[0] || null;
+    }
+    if (!painel) return false;
+    var focaveis = $$('a[href], button, input, select, textarea, ' +
+      '[tabindex]:not([tabindex="-1"])', painel).filter(function (item) {
+      return !item.disabled && item.type !== "hidden" &&
+        !item.closest("[hidden]") &&
+        item.getAttribute("tabindex") !== "-1";
+    });
+    if (!focaveis.length) { evento.preventDefault(); return true; }
+    var primeiro = focaveis[0], ultimo = focaveis[focaveis.length - 1];
+    var ativo = document.activeElement;
+    if (focaveis.indexOf(ativo) === -1) {
+      evento.preventDefault();
+      (evento.shiftKey ? ultimo : primeiro).focus();
+      return true;
+    }
+    if (evento.shiftKey && ativo === primeiro) {
+      evento.preventDefault(); ultimo.focus(); return true;
+    }
+    if (!evento.shiftKey && ativo === ultimo) {
+      evento.preventDefault(); primeiro.focus(); return true;
+    }
+    return false;
   }
 
   /* --------------------------------- Eventos -------------------------------- */
@@ -2319,18 +3025,77 @@
   function ligarEventos() {
     // Delegação geral: cards, filtros, modal e drawer são re-renderizados.
     document.addEventListener("click", function (evento) {
+      /* Dropdown/mega PC: Categorias alterna sem navegar; nos
+         dropdowns, a setinha alterna e o nome navega para a secao
+         (fluxo de secao abaixo). Vale mouse, toque e Enter. */
+      var linkDropdown = evento.target.closest("[data-dropdown-toggle]");
+      if (linkDropdown && window.matchMedia("(min-width: 821px)").matches) {
+        var itemDropdown = linkDropdown.closest(".nav__item--has-dropdown");
+        var ehMega = linkDropdown.getAttribute("data-dropdown-toggle") === "mega";
+        var naSetinha = !!evento.target.closest("[data-dropdown-chevron]");
+        if (ehMega || naSetinha) {
+          evento.preventDefault();
+          alternarDropdownVisual(itemDropdown);
+          return;
+        }
+      }
       var alvo = evento.target.closest("[data-acao], [data-action], " +
         "[data-categoria], [data-category-link], [data-search-term], " +
+        "[data-info-link], [data-card-destino], " +
         "#btn-carrinho, .btn-carrinho, [data-abrir-carrinho], " +
         "#btn-fechar-carrinho, #btn-finalizar, #btn-continuar-comprando, " +
         "#btn-favoritos, .btn-favoritos, [data-filtro-favoritos], " +
         "#btn-menu, #btn-menu-mobile, .btn-menu, [data-abrir-menu], " +
         "#btn-fechar-menu, .btn-fechar-menu, [data-fechar-menu]");
       if (!alvo) {
-        // Clique no fundo do modal (fora da caixa) fecha.
+        // Clique no fundo do modal (fora da caixa) volta de onde veio.
         if (evento.target === el.modal) fecharModal();
-        if (el.modalBusca && evento.target === el.modalBusca) fecharBusca();
-        if (el.modalContato && evento.target === el.modalContato) fecharContato();
+        else if (el.modalBusca && evento.target === el.modalBusca) fecharBusca();
+        else if (el.modalContato && evento.target === el.modalContato) fecharContato();
+        else {
+          /* Navegacao para secao: handler unico (menu, nav PC, logo,
+             rodape, showcase). preventDefault + pilha + rola apos a
+             transicao quando sai de categoria/desejos. */
+          var linkSecao = evento.target.closest(
+            'a[href="#inicio"], a[href="#loja-propria"], ' +
+            'a[href="#achadinhos"], a[href="#sobre"]');
+          if (linkSecao && !linkSecao.hasAttribute("data-action") &&
+              !linkSecao.hasAttribute("data-category-link")) {
+            evento.preventDefault();
+            navegarSecao(linkSecao.getAttribute("href"));
+          }
+        }
+        return;
+      }
+      /* Showcase/ofertas inteiros clicaveis (botao interno tem prioridade) */
+      if (alvo.hasAttribute("data-card-destino")) {
+        var linkInternoCard = evento.target.closest("a,button,input");
+        if (linkInternoCard) {
+          var hrefInterno = linkInternoCard.getAttribute("href") || "";
+          if (["#inicio", "#loja-propria", "#achadinhos", "#sobre"]
+              .indexOf(hrefInterno) !== -1) {
+            evento.preventDefault();
+            navegarSecao(hrefInterno);
+            return;
+          }
+          /* outros botoes internos seguem o fluxo normal abaixo */
+          if (!linkInternoCard.hasAttribute("data-category-link")) return;
+          alvo = linkInternoCard;
+        } else {
+        var destinoCard = alvo.getAttribute("data-card-destino");
+        if (destinoCard.indexOf("categoria:") === 0) {
+          abrirPaginaCategoria(
+            categoriaPorSlug(destinoCard.replace("categoria:", "")), "todas");
+        } else {
+          navegarSecao(destinoCard);
+        }
+        return;
+        }
+      }
+      /* Ajuda do rodape abre Fale conosco (fase de teste) */
+      if (alvo.hasAttribute("data-info-link")) {
+        evento.preventDefault();
+        abrirContato();
         return;
       }
 
@@ -2339,7 +3104,13 @@
       if (alvo.hasAttribute("data-category-link")) {
         evento.preventDefault();
         var slug = alvo.getAttribute("data-category-link");
-        alternarMenu(false);
+        if (alvo.closest(".nav__mega")) {
+          contextoOrigem = { tipo: "mega", secao: "#inicio" };
+        } else if (alvo.closest(".nav__dropdown")) {
+          var itemOrigem = alvo.closest(".nav__item--has-dropdown");
+          contextoOrigem = { tipo: "dropdown", secao: "#inicio",
+            indiceItem: itensDropdown().indexOf(itemOrigem) };
+        }
         abrirPaginaCategoria(
           categoriaPorSlug(slug),
           normalizar(slug).indexOf("achadinhos-") === 0 ? "achadinho" : "todas");
@@ -2358,33 +3129,34 @@
         var itemEl = alvo.closest("[data-chave]");
         var chaveItemEl = itemEl ? itemEl.getAttribute("data-chave") : null;
         switch (acaoHtml) {
-          case "open-cart": evento.preventDefault(); alternarMenu(false); abrirCarrinho(); return;
+          case "open-cart": evento.preventDefault(); abrirCarrinho(); return;
           case "close-cart": fecharCarrinho(); return;
           case "checkout-whatsapp": finalizarPeloWhatsApp(); return;
           case "open-favorites":
-            evento.preventDefault(); alternarMenu(false);
+            evento.preventDefault();
             abrirPaginaFavoritos();
             return;
           case "voltar-favoritos":
-            fecharPaginaFavoritos(true);
+            fecharPaginaFavoritos();
             return;
           case "explorar-favoritos":
-            fecharPaginaFavoritos(true);
-            rolarParaCatalogo();
+            /* Avanca para o catalogo; voltar retorna aos desejos. */
+            navegarSecao("#loja-propria");
             return;
           case "open-mobile-menu": evento.preventDefault(); alternarMenu(true); return;
           case "close-mobile-menu": alternarMenu(false); return;
-          case "open-search": evento.preventDefault(); alternarMenu(false); abrirBusca(); return;
+          case "open-search": evento.preventDefault(); abrirBusca(); return;
           case "close-search": fecharBusca(); return;
           case "open-contact":
-            evento.preventDefault(); alternarMenu(false); abrirContato(); return;
+            evento.preventDefault(); abrirContato(); return;
           case "close-contact": fecharContato(); return;
-          case "voltar-categoria": fecharPaginaCategoria(true); return;
+          case "voltar-categoria": fecharPaginaCategoria(); return;
           case "alternar-filtros": {
             var painelFiltros = $("#categoria-filtros");
             if (painelFiltros) {
-              painelFiltros.hidden = !painelFiltros.hidden;
-              alvo.setAttribute("aria-expanded", painelFiltros.hidden ? "false" : "true");
+              definirPainelFiltros(
+                painelFiltros.hidden ||
+                painelFiltros.classList.contains("is-closing"), true);
             }
             return;
           }
@@ -2398,6 +3170,7 @@
             return;
           }
           case "limpar-filtros":
+            estado.origemCategoria = "todas";
             estado.filtroCores = {};
             estado.filtroTamanhos = {};
             estado.precoMin = null;
@@ -2409,13 +3182,18 @@
             renderizarPaginaCategoria();
             return;
           case "close-overlays":
-            fecharModal(); fecharCarrinho(); fecharBusca(); fecharContato(); alternarMenu(false);
+            if (!voltarTela()) {
+              fecharModal(); fecharCarrinho(); fecharBusca();
+              fecharContato(); alternarMenuVisual(false);
+            }
             return;
           case "close-toast": fecharToast(); return;
           case "close-product-modal": fecharModal(); return;
           case "open-account":
-            evento.preventDefault(); alternarMenu(false);
-            mostrarToast("Área da cliente em breve. Por enquanto, " +
+            /* Cadastre-se: cadastro/login Google e fase seguinte,
+               nada de simular login agora. */
+            evento.preventDefault();
+            mostrarToast("Cadastro em breve. Por enquanto, " +
               "finalize seu pedido pelo WhatsApp. 💗");
             return;
           case "load-more-shopee":
@@ -2442,7 +3220,6 @@
           case "add-to-cart":
           case "open-product":
             if (idCartao && buscarProduto("proprio", idCartao)) {
-              fecharBusca();
               abrirModal("proprio", idCartao);
             }
             return;
@@ -2478,7 +3255,7 @@
       }
       if (alvo.id === "btn-finalizar") { finalizarPeloWhatsApp(); return; }
       if (alvo.matches("#btn-favoritos, .btn-favoritos, [data-filtro-favoritos]")) {
-        evento.preventDefault(); alternarMenu(false);
+        evento.preventDefault();
         abrirPaginaFavoritos();
         return;
       }
@@ -2495,7 +3272,6 @@
             alvo.getAttribute("data-id"), alvo);
           return;
         case "abrir-modal":
-          fecharBusca();
           abrirModal(alvo.getAttribute("data-tipo") || "proprio",
             alvo.getAttribute("data-id"));
           return;
@@ -2538,9 +3314,8 @@
           return;
         case "filtrar-categoria":
           // Toda categoria abre a pagina propria dela; nenhuma rola a home.
-          alternarMenu(false);
           if (normalizar(alvo.getAttribute("data-categoria")) === "todas") {
-            fecharPaginaCategoria(true);
+            fecharPaginaCategoria();
             aplicarCategoria("todas", false);
           } else {
             abrirPaginaCategoria(alvo.getAttribute("data-categoria"), "todas");
@@ -2556,9 +3331,8 @@
       // Cards/links de categoria fora dos filtros: [data-categoria]
       if (alvo.hasAttribute("data-categoria")) {
         evento.preventDefault();
-        alternarMenu(false);
         if (normalizar(alvo.getAttribute("data-categoria")) === "todas") {
-          fecharPaginaCategoria(true);
+          fecharPaginaCategoria();
           aplicarCategoria("todas", false);
         } else {
           abrirPaginaCategoria(alvo.getAttribute("data-categoria"), "todas");
@@ -2588,15 +3362,23 @@
       }
     });
 
-    el.overlay.addEventListener("click", function () {
-      fecharModal();
-      fecharCarrinho();
-      fecharBusca();
-      fecharContato();
-      alternarMenu(false);
+    /* Overlay: handler único é o delegado [data-action="close-overlays"]
+       acima. Sem listener direto aqui: um clique fora volta exatamente
+       uma tela (nada de history.back duplicado). */
+    [el.modal, el.modalBusca, el.modalContato].forEach(function (modalEl) {
+      if (!modalEl) return;
+      modalEl.addEventListener("pointerdown", function (ev) {
+        if (ev.target === modalEl) modalEl.classList.add("is-pressed");
+      });
+      ["pointerup", "pointercancel", "pointerleave"].forEach(function (tipoEv) {
+        modalEl.addEventListener(tipoEv, function () {
+          modalEl.classList.remove("is-pressed");
+        });
+      });
     });
 
     document.addEventListener("keydown", function (evento) {
+      if (evento.key === "Tab" && prenderFocoNoPainel(evento)) return;
       if (!el.modal.hidden && estado.modalProduto &&
           (evento.key === "ArrowRight" || evento.key === "ArrowLeft")) {
         irParaFoto(estado.galeriaIndice +
@@ -2605,44 +3387,18 @@
         return;
       }
       if (evento.key === "Escape") {
-        if (el.modalContato && !el.modalContato.hidden) fecharContato();
-        else if (!el.modal.hidden) fecharModal();
-        else if (el.drawer.classList.contains("aberto")) fecharCarrinho();
-        else if (el.modalBusca && !el.modalBusca.hidden) fecharBusca();
-        else alternarMenu(false);
+        var dropdownAberto = $$(".nav__item--has-dropdown")
+          .filter(dropdownVisivel)[0];
+        if (dropdownAberto && !algumPainelAberto()) {
+          fecharDropdownVisual(dropdownAberto);
+          var linkDrop = $("[data-dropdown-toggle]", dropdownAberto);
+          if (linkDrop) linkDrop.focus();
+        } else if (algumPainelAberto() || telaAtualEh("produto")) {
+          voltarTela();
+        }
       }
     });
 
-    // Links dentro do menu fecham o menu ao navegar; links da home tambem
-    // saem da pagina da categoria.
-    if (el.menu) {
-      el.menu.addEventListener("click", function (evento) {
-        var link = evento.target.closest("a");
-        if (link && link.hasAttribute("data-menu-home")) {
-          fecharPaginaCategoria(true);
-          alternarMenu(false);
-        } else if (link && !link.hasAttribute("data-category-link") &&
-            !link.hasAttribute("data-categoria")) {
-          alternarMenu(false);
-        }
-      });
-    }
-    // "Categorias" generico nunca rola ate a secao do loop: no PC o
-    // mega-menu abre no hover/foco; no celular as categorias ficam no
-    // loop "Por categoria" e nos cartoes do menu dos tres risquinhos.
-    $$('a[href="#categorias"]').forEach(function (link) {
-      link.addEventListener("click", function (evento) {
-        evento.preventDefault();
-      });
-    });
-    // Logo e links de secao da home saem da pagina da categoria.
-    $$('a[href="#inicio"], a[href="#loja-propria"], a[href="#achadinhos"], a[href="#sobre"]')
-      .forEach(function (link) {
-        if (link.hasAttribute("data-category-link")) return;
-        link.addEventListener("click", function () {
-          if (estado.paginaCategoria || estado.paginaFavoritos) fecharPaginaCategoria(true);
-        });
-      });
   }
 
   /* ---------------------------------- Início -------------------------------- */
@@ -2660,13 +3416,10 @@
     ligarPaginaCategoria();
     ligarNewsletter();
     ligarWhatsAppGenerico();
-    iniciarHero();
-    var hashInicial = window.location.hash || "";
-    if (hashInicial.indexOf("#categoria-") === 0) {
-      abrirPaginaCategoria(categoriaPorSlug(hashInicial.replace("#categoria-", "")), "todas", false);
-    } else if (hashInicial === "#lista-de-desejos" || hashInicial === "#favoritos") {
-      abrirPaginaFavoritos(false);
-    }
+    ligarDropdownsPC();
+    ligarPilhaNavegacao();
+    iniciarHero(); /* hero sem autoplay: nao anda sozinho */
+    iniciarPilha(window.location.hash || "");
     paginaInicialPronta = true;
   }
 
@@ -2685,9 +3438,16 @@
     abrirProduto: abrirModal,
     aplicarCategoria: function (nome) { abrirPaginaCategoria(nome, "todas"); },
     abrirCategoria: abrirPaginaCategoria,
-    fecharCategoria: function () { fecharPaginaCategoria(true); },
+    fecharCategoria: function () { fecharPaginaCategoria(); },
     abrirFavoritos: function () { abrirPaginaFavoritos(); },
-    fecharFavoritos: function () { fecharPaginaFavoritos(true); },
+    fecharFavoritos: function () { fecharPaginaFavoritos(); },
+    voltar: voltarTela,
+    pilha: function () {
+      return pilhaTelas.slice(0, indiceTela + 1).map(function (t) {
+        return t.tipo + (t.nome ? ":" + t.nome : "") +
+          (t.secao ? " " + t.secao : "");
+      });
+    },
     limparBusca: function () {
       estado.busca = "";
       el.camposBusca.forEach(function (campo) { campo.value = ""; });
@@ -2856,10 +3616,18 @@
     if (timer) { window.clearInterval(timer); timer = null; }
     if (timerRetoma) { window.clearTimeout(timerRetoma); timerRetoma = null; }
   }
+  function homeOculta() {
+    var secao = lista.closest("section");
+    return !!(secao && secao.hidden) ||
+      document.body.classList.contains("em-categoria") ||
+      document.body.classList.contains("em-favoritos");
+  }
   function iniciarAutoplay() {
     pararAutoplay();
     if (mqCalmo.matches || document.hidden || interagindo) return;
-    timer = window.setInterval(avancar, 3000);
+    timer = window.setInterval(function () {
+      if (!homeOculta()) avancar(); /* pausa com a home oculta */
+    }, 3000);
   }
   function pausarEretomar() {
     pararAutoplay();
@@ -2960,6 +3728,17 @@
   });
   lista.addEventListener("focusout", function () {
     interagindo = false; pausarEretomar();
+  });
+  /* PC: passar o mouse por cima pausa o loop; tirar retoma. */
+  lista.addEventListener("pointerenter", function (ev) {
+    if (ev.pointerType === "mouse" && !arrastando) {
+      interagindo = true; pararAutoplay();
+    }
+  });
+  lista.addEventListener("pointerleave", function (ev) {
+    if (ev.pointerType === "mouse" && !arrastando) {
+      interagindo = false; pausarEretomar();
+    }
   });
 
   document.addEventListener("visibilitychange", function () {

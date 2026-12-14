@@ -204,12 +204,15 @@ body.carregando-ativo{overflow:hidden}
       <span class="logo__name">SUA MARCA</span>
     </a>
 
+    <!-- PC: Categorias alterna o mega-menu sem navegar. Loja Própria e
+         Achadinhos: clicar no nome navega para a seção; clicar na
+         setinha alterna o dropdown. Hover/foco também abrem; clique
+         fora e Esc fecham. -->
     <nav class="nav" aria-label="Navegação principal">
       <ul class="nav__list">
         <li><a class="nav__link is-active" href="#inicio" aria-current="page">Início</a></li>
         <li class="nav__item--has-dropdown">
-          <a class="nav__link" href="#loja-propria">Loja Própria
-            <svg class="icon icon--chevron" aria-hidden="true"><use href="#icon-chevron"/></svg></a>
+          <a class="nav__link" href="#loja-propria" aria-haspopup="true" aria-expanded="false" data-dropdown-toggle><span class="nav__link-label">Loja Própria</span><span class="nav__chevron" data-dropdown-chevron aria-hidden="true"><svg class="icon icon--chevron" aria-hidden="true"><use href="#icon-chevron"/></svg></span></a>
           <ul class="nav__dropdown" aria-label="Categorias da Loja Própria">
             <li><a href="#categoria-lingerie" data-category-link="lingerie">Lingerie</a></li>
             <li><a href="#categoria-calcinhas" data-category-link="calcinhas">Calcinhas</a></li>
@@ -220,8 +223,7 @@ body.carregando-ativo{overflow:hidden}
           </ul>
         </li>
         <li class="nav__item--has-dropdown">
-          <a class="nav__link" href="#achadinhos">Achadinhos
-            <svg class="icon icon--chevron" aria-hidden="true"><use href="#icon-chevron"/></svg></a>
+          <a class="nav__link" href="#achadinhos" aria-haspopup="true" aria-expanded="false" data-dropdown-toggle><span class="nav__link-label">Achadinhos</span><span class="nav__chevron" data-dropdown-chevron aria-hidden="true"><svg class="icon icon--chevron" aria-hidden="true"><use href="#icon-chevron"/></svg></span></a>
           <ul class="nav__dropdown" aria-label="Categorias dos Achadinhos">
             <li><a href="#categoria-lingerie" data-category-link="achadinhos-lingerie">Lingerie</a></li>
             <li><a href="#categoria-calcinhas" data-category-link="achadinhos-calcinhas">Calcinhas</a></li>
@@ -232,8 +234,7 @@ body.carregando-ativo{overflow:hidden}
           </ul>
         </li>
         <li class="nav__item--has-dropdown nav__item--mega">
-          <a class="nav__link" href="#categorias">Categorias
-            <svg class="icon icon--chevron" aria-hidden="true"><use href="#icon-chevron"/></svg></a>
+          <a class="nav__link" href="#categorias" aria-haspopup="true" aria-expanded="false" data-dropdown-toggle="mega"><span class="nav__link-label">Categorias</span><span class="nav__chevron" data-dropdown-chevron aria-hidden="true"><svg class="icon icon--chevron" aria-hidden="true"><use href="#icon-chevron"/></svg></span></a>
           <div class="nav__mega" aria-label="Todas as categorias">
             <p class="nav__mega-title">Compre por categoria</p>
             <div class="menu-categorias" data-menu-categorias></div>
@@ -255,8 +256,9 @@ body.carregando-ativo{overflow:hidden}
         <span class="badge" data-favorites-count hidden>0</span>
       </button>
       <button class="icon-button header__account" type="button" data-action="open-account"
-              aria-label="Minha conta">
+              aria-label="Cadastre-se">
         <svg class="icon" aria-hidden="true"><use href="#icon-conta"/></svg>
+        <span class="header__account-label">Cadastre-se</span>
       </button>
       <button class="icon-button" type="button" data-action="open-cart"
               aria-label="Abrir carrinho" aria-controls="cart-drawer" aria-haspopup="dialog">
@@ -305,11 +307,12 @@ body.carregando-ativo{overflow:hidden}
       </span>
       <span>Carrinho</span>
     </button>
-    <button class="mobile-menu__quick-item" type="button" data-action="open-account">
+    <button class="mobile-menu__quick-item" type="button" data-action="open-account"
+            aria-label="Cadastre-se">
       <span class="mobile-menu__quick-icon">
         <svg class="icon" aria-hidden="true"><use href="#icon-conta"/></svg>
       </span>
-      <span>Minha conta</span>
+      <span>Cadastre-se</span>
     </button>
   </div>
 
@@ -339,12 +342,12 @@ body.carregando-ativo{overflow:hidden}
 </aside>
 
 <main id="conteudo">
-  <!-- ═══════════ HERO: carrossel de banners (6s, loop infinito, arrastavel) ═══════════ -->
+  <!-- ═══════════ HERO: banners em loop infinito, SEM autoplay (so dedo/setinhas/pontinhos), arrastavel ═══════════ -->
   <section class="hero" id="inicio" aria-roledescription="carrossel" aria-label="Destaques da loja">
     <div class="hero__viewport" data-hero-viewport>
       <div class="hero__track" data-hero-track>
         <!-- Reserva sem JS: primeiro banner -->
-        <article class="hero__slide is-active">
+        <article class="hero__slide is-active" data-hero-categoria="lingerie" title="Ver Lingerie">
           <img class="hero__image" src="assets/hero.jpg" alt="Modelo vestindo lingerie de renda vinho" fetchpriority="high">
           <div class="container hero__inner"><div class="hero__content">
             <h1 class="hero__title">Seu estilo,<br><em class="hero__title-script">sua essência</em></h1>
@@ -396,7 +399,7 @@ body.carregando-ativo{overflow:hidden}
   <!-- ═══════════ BLOCOS LOJA PRÓPRIA / ACHADINHOS ═══════════ -->
   <section class="showcase-blocks" aria-label="Loja Própria e Achadinhos da Shopee">
     <div class="container showcase-blocks__grid">
-      <article class="showcase-card showcase-card--propria">
+      <article class="showcase-card showcase-card--propria" data-card-destino="#loja-propria">
         <div class="showcase-card__content">
           <h2 class="showcase-card__title">Loja Própria</h2>
           <p class="showcase-card__text">Produtos da nossa loja,<br>com todo carinho para você!</p>
@@ -410,7 +413,7 @@ body.carregando-ativo{overflow:hidden}
         </div>
       </article>
 
-      <article class="showcase-card showcase-card--shopee">
+      <article class="showcase-card showcase-card--shopee" data-card-destino="#achadinhos">
         <div class="showcase-card__content">
           <h2 class="showcase-card__title">Achadinhos da Shopee</h2>
           <p class="showcase-card__text">Os melhores achados,<br>com preços incríveis!</p>
@@ -458,7 +461,7 @@ body.carregando-ativo{overflow:hidden}
         <div class="products-grid" id="best-sellers-grid" data-products-grid="propria"
              aria-live="polite" aria-label="Produtos mais vendidos da Loja Própria"></div>
 
-        <aside class="offers-card" id="ofertas" aria-labelledby="offers-title">
+        <aside class="offers-card" id="ofertas" data-card-destino="categoria:ofertas" aria-labelledby="offers-title">
           <svg class="offers-card__tag" aria-hidden="true"><use href="#icon-etiqueta"/></svg>
           <div class="offers-card__content">
             <h3 class="offers-card__title" id="offers-title">Ofertas<br>Especiais</h3>
@@ -558,9 +561,9 @@ body.carregando-ativo{overflow:hidden}
 
       <div class="categoria-pagina__barra">
         <div class="categoria-pagina__origem" role="group" aria-label="Origem dos produtos" data-categoria-origem>
-          <button type="button" data-origem="todas" class="is-active">Todos</button>
-          <button type="button" data-origem="proprio">Loja Própria</button>
-          <button type="button" data-origem="achadinho">Achadinhos</button>
+          <button type="button" data-origem="todas" class="is-active" aria-pressed="true">Todos</button>
+          <button type="button" data-origem="proprio" aria-pressed="false">Loja Própria</button>
+          <button type="button" data-origem="achadinho" aria-pressed="false">Achadinhos</button>
         </div>
         <button class="categoria-pagina__filtrar" type="button" data-action="alternar-filtros"
                 aria-expanded="false" aria-controls="categoria-filtros">
@@ -667,13 +670,13 @@ body.carregando-ativo{overflow:hidden}
     <div class="footer__column">
       <h3 class="footer__title">Siga-nos</h3>
       <ul class="footer__social">
-        <li><a href="#" data-social="instagram" aria-label="Instagram da Sua Marca" target="_blank" rel="noopener">
+        <li><a href="https://instagram.com/suamarca" data-social="instagram" aria-label="Instagram da Sua Marca" target="_blank" rel="noopener">
           <svg class="icon" aria-hidden="true"><use href="#icon-instagram"/></svg></a></li>
-        <li><a href="#" data-social="tiktok" aria-label="TikTok da Sua Marca" target="_blank" rel="noopener">
+        <li><a href="https://tiktok.com/@suamarca" data-social="tiktok" aria-label="TikTok da Sua Marca" target="_blank" rel="noopener">
           <svg class="icon" aria-hidden="true"><use href="#icon-tiktok"/></svg></a></li>
-        <li><a href="#" data-social="youtube" aria-label="YouTube da Sua Marca" target="_blank" rel="noopener">
+        <li><a href="https://youtube.com/@suamarca" data-social="youtube" aria-label="YouTube da Sua Marca" target="_blank" rel="noopener">
           <svg class="icon" aria-hidden="true"><use href="#icon-youtube"/></svg></a></li>
-        <li><a href="#" data-social="pinterest" aria-label="Pinterest da Sua Marca" target="_blank" rel="noopener">
+        <li><a href="https://pinterest.com/suamarca" data-social="pinterest" aria-label="Pinterest da Sua Marca" target="_blank" rel="noopener">
           <svg class="icon" aria-hidden="true"><use href="#icon-pinterest"/></svg></a></li>
       </ul>
     </div>
@@ -688,9 +691,9 @@ body.carregando-ativo{overflow:hidden}
           </a>
         </li>
         <li>
-          <a href="#" data-contact-email aria-label="Entre em contato por e-mail">
-            <svg class="icon" aria-hidden="true"><use href="#icon-email"/></svg>
-            Entre em contato
+          <a href="#contato" data-action="open-contact" aria-haspopup="dialog" aria-controls="contact-modal" aria-label="Fale conosco">
+            <svg class="icon" aria-hidden="true"><use href="#icon-conta"/></svg>
+            Fale conosco
           </a>
         </li>
       </ul>
@@ -809,7 +812,7 @@ body.carregando-ativo{overflow:hidden}
         </button>
         <span class="product-card__badge product-gallery__badge" id="product-modal-badge" hidden></span>
         <span class="product-gallery__counter" id="product-gallery-counter" aria-live="polite" hidden></span>
-        <div class="product-gallery__dots" id="product-gallery-dots" aria-hidden="true"></div>
+        <div class="product-gallery__dots" id="product-gallery-dots" role="group" aria-label="Escolher foto do produto"></div>
       </section>
 
       <div class="product-modal__details">
@@ -907,6 +910,7 @@ body.carregando-ativo{overflow:hidden}
 <!-- ═══════════ MODAL DE BUSCA ═══════════ -->
 <div class="modal search-modal" id="search-modal" role="dialog" aria-modal="true"
      aria-labelledby="search-modal-title" aria-hidden="true" hidden>
+  <div class="search-modal__box">
   <div class="search-modal__header">
     <h2 class="search-modal__title" id="search-modal-title">Buscar produtos</h2>
     <button class="icon-button" type="button" data-action="close-search" aria-label="Fechar busca">
@@ -924,16 +928,18 @@ body.carregando-ativo{overflow:hidden}
   <div class="search-modal__popular">
     <p class="search-modal__popular-title">Buscas populares</p>
     <ul class="search-chips">
-      <li><button class="search-chip" type="button" data-search-term="conjunto de renda">Conjunto de Renda</button></li>
-      <li><button class="search-chip" type="button" data-search-term="pijama acetinado">Pijama Acetinado</button></li>
-      <li><button class="search-chip" type="button" data-search-term="robe">Robe Deluxe</button></li>
-      <li><button class="search-chip" type="button" data-search-term="body renda">Body Renda</button></li>
-      <li><button class="search-chip" type="button" data-search-term="camisola">Camisola Sexy</button></li>
+      <li><button class="search-chip" type="button" aria-pressed="false" data-search-term="conjunto de renda">Conjunto de Renda</button></li>
+      <li><button class="search-chip" type="button" aria-pressed="false" data-search-term="pijama acetinado">Pijama Acetinado</button></li>
+      <li><button class="search-chip" type="button" aria-pressed="false" data-search-term="robe">Robe Deluxe</button></li>
+      <li><button class="search-chip" type="button" aria-pressed="false" data-search-term="body renda">Body Renda</button></li>
+      <li><button class="search-chip" type="button" aria-pressed="false" data-search-term="camisola">Camisola Sexy</button></li>
     </ul>
   </div>
   <!-- Resultados preenchidos via JS -->
   <div class="search-results" id="search-results" aria-live="polite" aria-label="Resultados da busca"></div>
+  <p class="search-results__status" id="search-results-status" role="status" aria-live="polite"></p>
   <p class="search-empty" id="search-empty" hidden>Nenhum produto encontrado. Tente outra busca ou fale conosco pelo WhatsApp.</p>
+  </div>
 </div>
 
 <!-- Template de card de produto (Loja Própria e Achadinhos) -->
