@@ -399,10 +399,8 @@
     el.gradeAchadinhos = primeiro(["#grade-achadinhos", "#shopee-grid",
       '[data-products-grid="shopee"]', "#achadinhos-grid",
       "#lista-achadinhos", '[data-grade="achadinhos"]', ".grade-achadinhos"]);
-    if (!el.gradeAchadinhos) {
-      el.gradeAchadinhos = criarElemento("div", "grade-achadinhos", "grade-achadinhos");
-      destino.appendChild(el.gradeAchadinhos);
-    }
+    /* Sem grade de achadinhos na home (regra do usuario): nao recriar.
+       Achadinhos so aparecem na vista propria, ao clicar no botao. */
 
     el.filtros = primeiro(["#filtros-categoria", "#lista-categorias",
       "[data-filtros-categoria]", ".filtros-categoria"]);
@@ -771,7 +769,7 @@
       "</span></button>";
   }
 
-  function cardProprioHTML(produto, indisponivel, indiceEntrada) {
+  function cardProprioHTML(produto, indisponivel, indiceEntrada, variante) {
     return '<article class="produto-card product-card item-entrando' + (indisponivel ? " is-indisponivel" : "") + '"' + estiloEntrada(indiceEntrada) + ' data-product-card data-id="' + escaparHTML(produto.id) + '">' +
       (indisponivel ? '<span class="produto-selo produto-selo--indisponivel">Indisponível</span>' : seloHTML(produto)) + botaoFavoritoHTML(produto) +
       '<button type="button" class="produto-visual-button" data-acao="abrir-modal" data-tipo="proprio" data-id="' +
@@ -786,8 +784,13 @@
         precoHTML(produto) +
         '<div class="produto-acoes"><button type="button" class="btn-adicionar btn btn-comprar" data-acao="abrir-modal" data-action="add-to-cart"' +
           ' data-id="' + escaparHTML(produto.id) + '"' +
+          (variante === "vitrine" && !produto.esgotado && !indisponivel
+            ? ' aria-label="Adicionar ao pedido: ' + escaparHTML(produto.nome) + '"' : "") +
           (produto.esgotado || indisponivel ? " disabled" : "") + ">" +
-          (indisponivel ? "Indisponível" : produto.esgotado ? "Esgotado" : "Adicionar ao pedido") + "</button></div>" +
+          (indisponivel ? "Indisponível" : produto.esgotado ? "Esgotado"
+            : variante === "vitrine"
+              ? '<svg class="icon btn-adicionar__icon" aria-hidden="true"><use href="#icon-carrinho"/></svg>Adicionar'
+              : "Adicionar ao pedido") + "</button></div>" +
       "</div></article>";
   }
 
@@ -846,18 +849,36 @@
     return "Nenhum item nesta categoria em " + rotulo + " no momento.";
   }
 
+  var VITRINE_MAIS_VENDIDOS = ["proprio-01", "proprio-03", "proprio-05", "proprio-02"];
   function renderizarGrades() {
     var restaurarFoco = capturarFoco(document.querySelector("main"));
     var proprios = produtosProprios.filter(corresponde);
     var achados = achadinhos.filter(corresponde);
+    var semFiltro = estado.categoria === "todas" && !estado.busca &&
+      !estado.somenteFavoritos;
+    if (semFiltro) {
+      var vitrine = VITRINE_MAIS_VENDIDOS.map(function (id) {
+        return buscarProduto("proprio", id);
+      }).filter(Boolean);
+      proprios.slice().sort(function (a, b) {
+        return (b.destaque - a.destaque) || a.ordem - b.ordem;
+      }).forEach(function (p) {
+        if (vitrine.length < 4 && vitrine.indexOf(p) === -1) vitrine.push(p);
+      });
+      proprios = vitrine.slice(0, 4);
+    }
 
     el.gradeProdutos.innerHTML = proprios.length
-      ? proprios.map(function (p, i) { return cardProprioHTML(p, false, i); }).join("")
+      ? proprios.map(function (p, i) {
+          return cardProprioHTML(p, false, i, semFiltro ? "vitrine" : null);
+        }).join("")
       : '<p class="sem-resultados">' + escaparHTML(mensagemVazia("nossos produtos")) + "</p>";
 
-    el.gradeAchadinhos.innerHTML = achados.length
-      ? achados.map(function (p, i) { return cardAchadinhoHTML(p, false, i); }).join("")
-      : '<p class="sem-resultados">' + escaparHTML(mensagemVazia("achadinhos")) + "</p>";
+    if (el.gradeAchadinhos) {
+      el.gradeAchadinhos.innerHTML = achados.length
+        ? achados.map(function (p, i) { return cardAchadinhoHTML(p, false, i); }).join("")
+        : '<p class="sem-resultados">' + escaparHTML(mensagemVazia("achadinhos")) + "</p>";
+    }
     restaurarFoco();
 
     if (el.resultadosInfo) {
@@ -902,7 +923,7 @@
   function atualizarTituloCategoria() {
     var filtrando = estado.categoria !== "todas";
     var titulo = $("#best-sellers-title");
-    if (titulo) titulo.textContent = filtrando ? estado.categoria : "Mais Vendidos";
+    if (titulo) titulo.textContent = filtrando ? estado.categoria : "Mais Vendidos da Nossa Loja";
     ["#loja-propria", "#achadinhos"].forEach(function (seletor) {
       var secao = $(seletor);
       if (secao) secao.classList.toggle("categoria-filtrada", filtrando);
@@ -1862,7 +1883,15 @@
 
   // "lingerie" / "achadinhos-lingerie" / "ofertas" -> nome da categoria.
   function categoriaPorSlug(slug) {
-    var limpo = normalizar(slug).replace(/^achadinhos-/, "");
+    var bruto = normalizar(slug);
+    if (bruto === "achadinhos" || bruto === "achadinhos-da-shopee") {
+      return "Achadinhos da Shopee";
+    }
+    if (bruto === "loja-propria") return "Loja Própria";
+    if (bruto === "mais-vendidos" || bruto === "mais-vendidos-da-nossa-loja") {
+      return "Mais Vendidos da Nossa Loja";
+    }
+    var limpo = bruto.replace(/^achadinhos-/, "");
     for (var i = 0; i < categorias.length; i++) {
       if (normalizar(categorias[i].nome) === limpo) return categorias[i].nome;
     }
@@ -2135,8 +2164,17 @@
     cinza: "#9aa0a6", dourado: "#d4af37", cru: "#efe6da"
   };
 
+  function ehVistaEspecial(nome) {
+    return ["achadinhos da shopee", "loja propria",
+      "mais vendidos da nossa loja"].indexOf(normalizar(nome)) !== -1;
+  }
   function itensDaCategoria(nome) {
     var todos = produtosProprios.concat(achadinhos);
+    if (normalizar(nome) === "achadinhos da shopee") return achadinhos.slice();
+    if (normalizar(nome) === "loja propria" ||
+        normalizar(nome) === "mais vendidos da nossa loja") {
+      return produtosProprios.slice();
+    }
     if (normalizar(nome) === "novidades") return todos.slice();
     if (normalizar(nome) === "ofertas") {
       return todos.filter(function (p) {
@@ -2237,7 +2275,7 @@
       Object.keys(estado.filtroTamanhos).length +
       (estado.precoMin != null || estado.precoMax != null ? 1 : 0) +
       (estado.ordenacao !== ordenacaoPadrao ? 1 : 0) +
-      (estado.origemCategoria !== "todas" ? 1 : 0);
+      (!ehVistaEspecial(estado.paginaCategoria) && estado.origemCategoria !== "todas" ? 1 : 0);
     var badge = $("[data-filtros-ativos]");
     if (badge) { badge.hidden = ativos === 0; badge.textContent = String(ativos); }
     $$("[data-categoria-origem] [data-origem]").forEach(function (b) {
@@ -2405,7 +2443,9 @@
     estado.paginaCategoria = nome;
     estado.origemCategoria = snapshot.origem || "todas";
     estado.ordenacao = snapshot.ordenacao ||
-      (normalizar(nome) === "novidades" ? "novidades" : "destaque");
+      (normalizar(nome) === "novidades" ? "novidades"
+        : normalizar(nome) === "mais vendidos da nossa loja"
+          ? "mais-vendidos" : "destaque");
     estado.filtroCores = Object.assign({}, snapshot.cores || {});
     estado.filtroTamanhos = Object.assign({}, snapshot.tamanhos || {});
     estado.precoMin = snapshot.precoMin != null ? snapshot.precoMin : null;
@@ -2417,6 +2457,19 @@
     var info = categorias.filter(function (c) {
       return normalizar(c.nome) === normalizar(nome);
     })[0] || {};
+    if (normalizar(nome) === "achadinhos da shopee") {
+      info = { descricao: "Os melhores achados, com preços incríveis! " +
+        "Ao clicar, você compra direto na Shopee.",
+        imagem: "assets/ofertas.jpg", posicao: "center 30%" };
+    } else if (normalizar(nome) === "loja propria") {
+      info = { descricao: "Produtos selecionados com todo carinho para você!",
+        imagem: "assets/loja-propria.jpg", posicao: "center 35%" };
+    } else if (normalizar(nome) === "mais vendidos da nossa loja") {
+      info = { descricao: "Os queridinhos da nossa loja, reunidos para você.",
+        imagem: "assets/hero.jpg", posicao: "72% 18%" };
+    }
+    var grupoOrigem = $("[data-categoria-origem]");
+    if (grupoOrigem) grupoOrigem.hidden = ehVistaEspecial(nome);
     var titulo = $("#categoria-pagina-titulo");
     if (titulo) titulo.textContent = nome;
     var descricao = $("#categoria-pagina-descricao");
@@ -2623,7 +2676,9 @@
   function hashDaTela(tela) {
     if (!tela) return "#inicio";
     switch (tela.tipo) {
-      case "categoria": return "#categoria-" + slugCategoria(tela.nome);
+      case "categoria":
+        return normalizar(tela.nome) === "achadinhos da shopee"
+          ? "#achadinhos" : "#categoria-" + slugCategoria(tela.nome);
       case "desejos": return "#lista-de-desejos";
       case "produto": return "#produto-" + tela.produtoTipo + "-" + tela.produtoId;
       case "secao": return tela.secao || "#inicio";
@@ -2815,6 +2870,10 @@
     return true;
   }
   function navegarSecao(hash) {
+    if (hash === "#achadinhos") {
+      abrirPaginaCategoria("Achadinhos da Shopee", "achadinho");
+      return;
+    }
     var tela = telaAtual();
     if ((tela.tipo === "home" || tela.tipo === "secao") &&
         (tela.secao || "#inicio") === hash &&
@@ -2838,10 +2897,18 @@
   }
   function iniciarPilha(hashInicial) {
     gravarHistorico(true);
-    if (hashInicial.indexOf("#categoria-") === 0) {
+    if (hashInicial === "#achadinhos") {
       pilhaTelas.push({ tipo: "categoria", fundo: pilhaTelas[0],
-        nome: categoriaPorSlug(hashInicial.replace("#categoria-", "")),
-        origem: "todas" });
+        nome: "Achadinhos da Shopee", origem: "achadinho" });
+      indiceTela = 1;
+      gravarHistorico(false);
+      aplicarTela(telaAtual(), "avancar");
+    } else if (hashInicial.indexOf("#categoria-") === 0) {
+      var nomeInicial = categoriaPorSlug(hashInicial.replace("#categoria-", ""));
+      pilhaTelas.push({ tipo: "categoria", fundo: pilhaTelas[0],
+        nome: nomeInicial,
+        origem: normalizar(nomeInicial) === "achadinhos da shopee" ? "achadinho"
+          : ehVistaEspecial(nomeInicial) ? "proprio" : "todas" });
       indiceTela = 1;
       gravarHistorico(false);
       aplicarTela(telaAtual(), "avancar");
@@ -3061,7 +3128,7 @@
              transicao quando sai de categoria/desejos. */
           var linkSecao = evento.target.closest(
             'a[href="#inicio"], a[href="#loja-propria"], ' +
-            'a[href="#achadinhos"], a[href="#sobre"]');
+            'a[href="#achadinhos"], a[href="#sobre"], a[href="#categorias"]');
           if (linkSecao && !linkSecao.hasAttribute("data-action") &&
               !linkSecao.hasAttribute("data-category-link")) {
             evento.preventDefault();
@@ -3075,7 +3142,7 @@
         var linkInternoCard = evento.target.closest("a,button,input");
         if (linkInternoCard) {
           var hrefInterno = linkInternoCard.getAttribute("href") || "";
-          if (["#inicio", "#loja-propria", "#achadinhos", "#sobre"]
+          if (["#inicio", "#loja-propria", "#achadinhos", "#sobre", "#categorias"]
               .indexOf(hrefInterno) !== -1) {
             evento.preventDefault();
             navegarSecao(hrefInterno);
@@ -3176,12 +3243,17 @@
             return;
           }
           case "limpar-filtros":
-            estado.origemCategoria = "todas";
+            estado.origemCategoria =
+              normalizar(estado.paginaCategoria) === "achadinhos da shopee"
+                ? "achadinho"
+                : ehVistaEspecial(estado.paginaCategoria) ? "proprio" : "todas";
             estado.filtroCores = {};
             estado.filtroTamanhos = {};
             estado.precoMin = null;
             estado.precoMax = null;
-            estado.ordenacao = normalizar(estado.paginaCategoria) === "novidades" ? "novidades" : "destaque";
+            estado.ordenacao = normalizar(estado.paginaCategoria) === "novidades" ? "novidades"
+              : normalizar(estado.paginaCategoria) === "mais vendidos da nossa loja"
+                ? "mais-vendidos" : "destaque";
             var limparMin = $("[data-preco-min]"), limparMax = $("[data-preco-max]");
             if (limparMin) limparMin.value = "";
             if (limparMax) limparMax.value = "";
@@ -3202,6 +3274,22 @@
             mostrarToast("Cadastro em breve. Por enquanto, " +
               "finalize seu pedido pelo WhatsApp. 💗");
             return;
+          case "ver-todos-proprios":
+            evento.preventDefault();
+            abrirPaginaCategoria("Mais Vendidos da Nossa Loja", "proprio");
+            return;
+          case "ver-produtos-proprios":
+            evento.preventDefault();
+            abrirPaginaCategoria("Loja Própria", "proprio");
+            return;
+          case "conheca-mais": {
+            evento.preventDefault();
+            var extra = $("#sobre-extra");
+            var aberto = extra && extra.hidden;
+            if (extra) extra.hidden = !aberto;
+            alvo.setAttribute("aria-expanded", aberto ? "true" : "false");
+            return;
+          }
           case "load-more-shopee":
             evento.preventDefault();
             mostrarToast("Todos os achadinhos já estão na tela. 🛍️");

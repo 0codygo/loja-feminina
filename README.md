@@ -13,7 +13,7 @@ Site de vitrine em HTML/CSS/JS puro, sem servidor e sem banco de dados, feito pa
 
 ## O que tem nesta versão
 
-- Página única com abertura, bloco **Loja Própria** e bloco **Achadinhos da Shopee**.
+- Home reorganizada de **Mais Vendidos da Nossa Loja** para baixo (imagem aprovada): 4 produtos + card **Loja Própria** ao lado, depois **Achadinhos da Shopee** + **Sobre a Sua Marca** lado a lado, newsletter/ajuda e rodapé. A grade de achadinhos **não** fica na home: só aparece ao clicar em **Ver achadinhos** (vista própria com filtros). "Por categoria" e animações inalterados.
 - Catálogo de produtos fictícios com busca/filtros no navegador.
 - Carrinho no navegador (sem cadastro e sem pagamento no site).
 - Finalização simulada pelo WhatsApp (número fictício) para produtos próprios.
@@ -84,8 +84,8 @@ site/
 
 ## Dados prontos para o painel administrador (em `produtos.js`)
 
-- **`BANNERS_HERO`** — banners da primeira imagem (carrossel que passa sozinho
-  a cada **6 segundos**, em loop infinito, arrastável, com setinhas e pontinhos, no celular e no
+- **`BANNERS_HERO`** — banners da primeira imagem (loop infinito, **sem autoplay**:
+  não passa sozinho; só se move com o dedo, nas setinhas ou nos pontinhos, arrastável, no celular e no
   PC). Cada item: `{ imagem, posicao, titulo, subtitulo, categoria, botao }`;
   clicar leva à página da categoria. No painel: trocar foto/textos, reordenar,
   adicionar/remover banners.
