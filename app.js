@@ -66,8 +66,8 @@
  *
  * CLASSES GERADAS (para o CSS): .produto-card, .achadinho-card, .produto-visual,
  *   .produto-emoji, .produto-info, .produto-nome, .produto-categoria,
- *   .produto-preco, .produto-preco-antigo, .produto-selo, .btn-favorito
- *   (.ativo quando favoritado), .btn-adicionar, .btn-ver-oferta,
+ *   .produto-preco, .produto-preco-antigo, .produto-selo,
+ *   .btn-adicionar, .btn-ver-oferta,
  *   .filtro-categoria (.ativo), .sem-resultados, .item-carrinho,
  *   .modal-produto-caixa, .opcao-tamanho/.opcao-cor (.selecionada),
  *   .seletor-quantidade, .toast-loja (.visivel, .erro).
@@ -641,7 +641,7 @@
         var cartoes = $$("[data-product-card]", raiz);
         var cartaoNovo = cartoes[Math.min(indiceCartao, cartoes.length - 1)];
         if (cartaoNovo) {
-          alvo = $("[data-acao='favoritar'], .produto-visual-button, button, a", cartaoNovo);
+          alvo = $(".produto-visual-button, button, a", cartaoNovo);
         }
       }
       if (alvo && alvo.focus && !alvo.disabled) alvo.focus();
@@ -756,22 +756,9 @@
       '<span class="produto-preco preco">' + formatarPreco(produto.preco) + "</span></div>";
   }
 
-  function botaoFavoritoHTML(produto) {
-    var ativo = ehFavorito(produto.tipo, produto.id);
-    return '<button type="button" class="btn-favorito produto-favorito' + (ativo ? " ativo" : "") + '"' +
-      ' data-acao="favoritar" data-action="toggle-favorite" data-tipo="' + produto.tipo + '"' +
-      ' data-id="' + escaparHTML(produto.id) + '"' +
-      ' aria-pressed="' + (ativo ? "true" : "false") + '"' +
-      ' aria-label="' + (ativo ? "Remover dos favoritos: " : "Favoritar: ") +
-      escaparHTML(produto.nome) + '"><span class="favorite-heart" aria-hidden="true">' +
-      '<span class="favorite-heart__glyph">' + (ativo ? "♥" : "♡") + "</span>" +
-      '<span class="favorite-burst" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>' +
-      "</span></button>";
-  }
-
   function cardProprioHTML(produto, indisponivel, indiceEntrada, variante) {
     return '<article class="produto-card product-card item-entrando' + (indisponivel ? " is-indisponivel" : "") + '"' + estiloEntrada(indiceEntrada) + ' data-product-card data-id="' + escaparHTML(produto.id) + '">' +
-      (indisponivel ? '<span class="produto-selo produto-selo--indisponivel">Indisponível</span>' : seloHTML(produto)) + botaoFavoritoHTML(produto) +
+      (indisponivel ? '<span class="produto-selo produto-selo--indisponivel">Indisponível</span>' : seloHTML(produto)) +
       '<button type="button" class="produto-visual-button" data-acao="abrir-modal" data-tipo="proprio" data-id="' +
         escaparHTML(produto.id) + '" aria-label="Ver detalhes de ' + escaparHTML(produto.nome) + '">' +
         visualHTML(produto) + "</button>" +
@@ -798,7 +785,7 @@
     var href = produto.url && /^https?:\/\//i.test(produto.url) ? produto.url : "#";
     return '<article class="produto-card product-card achadinho-card item-entrando' + (indisponivel ? " is-indisponivel" : "") + '"' + estiloEntrada(indiceEntrada) + ' data-product-card data-id="' +
       escaparHTML(produto.id) + '">' +
-      (indisponivel ? '<span class="produto-selo produto-selo--indisponivel">Indisponível</span>' : seloHTML(produto)) + botaoFavoritoHTML(produto) +
+      (indisponivel ? '<span class="produto-selo produto-selo--indisponivel">Indisponível</span>' : seloHTML(produto)) +
       '<button type="button" class="produto-visual-button" data-acao="abrir-modal" data-tipo="achadinho" data-id="' +
         escaparHTML(produto.id) + '" aria-label="Ver detalhes de ' + escaparHTML(produto.nome) + '">' +
         visualHTML(produto) + "</button>" +
@@ -840,7 +827,7 @@
 
   function mensagemVazia(rotulo) {
     if (estado.somenteFavoritos) {
-      return "Nenhum favorito por aqui ainda. Toque no coração de um produto para guardar. ♥";
+      return "Nenhum favorito por aqui ainda. Abra um produto e toque em Gostei para guardar. ♥";
     }
     if (estado.busca) {
       return 'Nada encontrado para "' + estado.busca + '" em ' + rotulo +

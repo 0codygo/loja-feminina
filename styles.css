@@ -51,8 +51,7 @@ img,svg{max-width:100%}.svg-sprite{display:none}.visually-hidden{position:absolu
 .produto-categoria{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#a52d52;font-weight:600}
 .produto-nome{margin:0;font-size:15px}.produto-preco{color:#8e1238;font-weight:700;font-size:18px}
 .produto-acoes{margin-top:auto}.btn-adicionar,.btn-ver-oferta,.button--order{width:100%;border:0;border-radius:10px;padding:11px;background:#7a1233;color:#fff;font-weight:600;cursor:pointer;text-decoration:none;display:block;text-align:center;font-family:inherit}
-.btn-ver-oferta{background:#ee4d2d}.btn-favorito{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:0;background:#fff;cursor:pointer;font-size:17px;color:#a52d52}
-.btn-favorito.ativo{background:#f4b8ca}.achadinho-aviso{font-size:11px;color:#7a5563}
+.btn-ver-oferta{background:#ee4d2d}.achadinho-aviso{font-size:11px;color:#7a5563}
 .filtros-categoria{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;margin:18px 0 4px}
 .filtro-categoria{border:1px solid #e3a9bc;background:#fff;border-radius:999px;padding:9px 17px;cursor:pointer;font-family:inherit;color:#5c0a24}
 .filtro-categoria.ativo{background:#7a1233;color:#fff}
@@ -345,9 +344,6 @@ body{touch-action:auto}
 @keyframes risquinhosCoracao{0%{opacity:0;transform:rotate(var(--r,0deg)) translateY(-7px) scaleY(.3)}30%{opacity:1}100%{opacity:0;transform:rotate(var(--r,0deg)) translateY(-19px) scaleY(1)}}
 .estourar .favorite-heart{animation:coracaoEstourar .5s ease}
 .estourar .favorite-burst i{animation:risquinhosCoracao .55s ease-out forwards}
-.btn-favorito{z-index:2;display:grid;place-items:center;box-shadow:0 4px 14px rgba(122,18,51,.16)}
-.btn-favorito.ativo{background:#ffe4ec;color:#e11d48}
-.btn-favorito .favorite-heart__glyph{font-size:19px}
 
 .product-modal{padding:0;background:#f7f1f3}
 .product-modal__layout{display:flex;flex-direction:column;width:100%;max-width:none;height:100dvh;max-height:none;border-radius:0;background:#f7f1f3;overflow:hidden}
@@ -1829,3 +1825,19 @@ body .categoria-pagina__origem{gap:8px}
   body .categoria-filtro-opcao--ordenar{min-height:68px}
   body .categoria-tamanho{height:44px}
 }
+
+/* ═══ Coração só dentro do produto (Gostei), sem efeito azul ═══
+   Cards/grades não têm coração: favoritar é só na tela do produto.
+   No botão Gostei, sem highlight azul de toque nem seleção de texto
+   na tela; o efeito é só o pulso/risquinhos vermelhos do coração.
+   Foco por teclado continua visível (:focus-visible). */
+body .product-modal__favorite{
+  -webkit-tap-highlight-color:transparent;
+  user-select:none;-webkit-user-select:none;
+  touch-action:manipulation}
+body .product-modal__favorite *{pointer-events:none}
+body .product-modal__favorite::selection,
+body .product-modal__favorite *::selection{background:transparent}
+body .product-modal__favorite:focus{outline:none}
+body .product-modal__favorite:focus-visible{
+  outline:3px solid #ee4d2d;outline-offset:2px}
