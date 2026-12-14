@@ -1712,3 +1712,84 @@ body .footer__disclaimer{max-width:560px;text-align:right}
   body .duo-card{padding:16px}
   body .footer__grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* ═══ Filtrar e ordenar: gaveta (celular) / painel central (PC),
+   mesma organização do print aprovado ═══ */
+body .categoria-filtros.filtros-gaveta{position:fixed;z-index:96;left:6px;right:6px;bottom:calc(6px + env(safe-area-inset-bottom));width:auto;max-height:min(92dvh,860px);display:flex;flex-direction:column;margin:0;padding:10px 14px 0;border:1px solid #f3d3de;border-radius:28px;background:linear-gradient(180deg,#fff5f8,#fff);box-shadow:0 -12px 44px rgba(74,7,29,.30);overflow:hidden}
+body .categoria-filtros.filtros-gaveta[hidden]{display:none}
+body .categoria-filtros.filtros-gaveta.is-entering,body .categoria-filtros.filtros-gaveta.is-closing{opacity:0;transform:translateY(105%)}
+body .categoria-filtros.filtros-gaveta{transition:opacity .28s ease,transform .28s cubic-bezier(.22,.8,.28,1)}
+.filtros-gaveta__alca{flex:none;width:44px;height:5px;margin:2px auto 8px;border-radius:999px;background:#d8a7b8}
+.filtros-gaveta__cabecalho{flex:none;display:flex;align-items:center;gap:10px;padding:2px 4px 12px}
+.filtros-gaveta__cabecalho h2{flex:1;min-width:0;margin:0;font-size:clamp(22px,6vw,27px);color:#5c0a24}
+.filtros-gaveta__funil{width:28px;height:28px;color:#c21847;flex:none}
+.filtros-gaveta__fechar{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:none;color:#5c0a24;display:grid;place-items:center;cursor:pointer}
+.filtros-gaveta__corpo{flex:1;min-height:0;overflow-y:auto;overflow-x:clip;overscroll-behavior:contain;display:grid;gap:12px;padding:2px 2px 12px}
+body .categoria-filtros__grupo{background:linear-gradient(180deg,#fdf0f4,#fdeef4);border:1px solid #f6d7e1;border-radius:20px;padding:14px;min-width:0}
+body .categoria-filtros__grupo--ordenar{background:#fffafc}
+.categoria-filtros__titulo-linha{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.categoria-filtros__titulo-linha .icon{width:24px;height:24px;color:#c21847;flex:none}
+body .categoria-filtros__grupo h3{margin:0;font-size:17px;color:#5c0a24}
+.categoria-filtros__encontrados{margin:0 0 0 auto;font-size:13px;color:#7a5563;display:flex;align-items:center;gap:6px}
+.categoria-filtros__encontrados strong{background:#fbdce7;color:#7a1233;border-radius:8px;padding:2px 8px;font-size:14px}
+.categoria-filtros__selecionar-todos{margin-left:auto;min-height:44px;border:0;background:none;font-family:inherit;font-size:13px;color:#3a1220;display:flex;align-items:center;gap:7px;cursor:pointer;padding:0 2px}
+.categoria-filtros__check{width:24px;height:24px;border-radius:50%;border:2px solid #d79aaf;color:transparent;display:grid;place-items:center;font-size:13px;font-weight:800;flex:none}
+.categoria-filtros__selecionar-todos.is-active .categoria-filtros__check{background:#c21847;border-color:#c21847;color:#fff}
+body .categoria-filtros__opcoes--ordenar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+body .categoria-filtro-opcao--ordenar{position:relative;min-height:80px;border:1.5px solid #efc3d2;border-radius:16px;background:#fff;color:#3a1220;font-family:inherit;font-size:clamp(10.5px,3vw,12.5px);font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px 3px;cursor:pointer;min-width:0}
+body .categoria-filtro-opcao--ordenar .icon{width:22px;height:22px;color:#7a1233}
+body .categoria-filtro-opcao--ordenar.is-active{background:linear-gradient(180deg,#7a1233,#5c0a24);color:#fff;border-color:#5c0a24;box-shadow:0 8px 18px rgba(122,18,51,.25)}
+body .categoria-filtro-opcao--ordenar.is-active .icon{color:#fff}
+.categoria-filtro-opcao__badge{position:absolute;top:5px;right:5px;width:20px;height:20px;border-radius:50%;background:#c21847;color:#fff;border:2px solid #fff;display:grid;place-items:center;font-size:11px;font-weight:800;z-index:1}
+body .categoria-filtros__opcoes--tamanhos{display:flex;flex-wrap:wrap;gap:8px}
+body .categoria-tamanho{position:relative;flex:1 1 52px;width:auto;height:50px;border-radius:999px;border:1.5px solid #e9b7c8;background:rgba(255,255,255,.75);color:#3a1220;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer}
+body .categoria-tamanho.is-active{background:linear-gradient(180deg,#7a1233,#5c0a24);color:#fff;border-color:#5c0a24}
+body .categoria-filtros__dica{margin:10px 0 0;font-size:12px}
+body .categoria-filtros__opcoes--cores{display:flex;flex-wrap:wrap;gap:10px}
+.categoria-filtro-cor{width:48px;height:48px;border:0;border-radius:50%;background:none;display:grid;place-items:center;cursor:pointer;padding:0}
+.categoria-filtro-cor__bolinha{width:42px;height:42px;border-radius:50%;border:2px solid #efc3d2;box-shadow:inset 0 0 0 3px #fff;display:grid;place-items:center;color:#fff;font-weight:800;font-size:17px}
+.categoria-filtro-cor.is-clara .categoria-filtro-cor__bolinha{color:#7a1233}
+.categoria-filtro-cor.is-active .categoria-filtro-cor__bolinha{border-color:#7a1233;box-shadow:inset 0 0 0 3px #fff,0 0 0 2px #7a1233}
+body .categoria-filtros__preco{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+body .categoria-filtros__preco label{display:grid;gap:5px;font-size:13px;color:#7a5563;font-weight:600;min-width:0}
+.categoria-filtros__campo{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #e9b7c8;border-radius:14px;padding:0 12px;min-height:50px;color:#7a5563;font-weight:700}
+body .categoria-filtros__preco input{flex:1;min-width:0;width:100%;min-height:48px;padding:0;border:0;background:none;font-size:16px}
+body .categoria-filtros__preco input:focus{outline:none}
+.categoria-filtros__campo:focus-within{border-color:#c21847;box-shadow:0 0 0 3px #fbdce7}
+.filtros-gaveta__rodape{flex:none;display:grid;gap:2px;padding:12px 2px calc(12px + env(safe-area-inset-bottom));border-top:1px solid #f3d3de;background:linear-gradient(180deg,#fff,#fff5f8)}
+.filtros-gaveta__ver{min-height:58px;border:0;border-radius:999px;background:linear-gradient(180deg,#7a1233,#5c0a24);color:#fff;font-family:inherit;font-size:17px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;box-shadow:0 10px 24px rgba(122,18,51,.28)}
+body .categoria-filtros__limpar{justify-self:center;min-height:44px;display:flex;align-items:center;gap:7px;color:#7a1233}
+@media (min-width:821px){
+  body .categoria-filtros.filtros-gaveta{left:50%;right:auto;bottom:auto;top:50%;width:min(880px,calc(100% - 48px));max-height:min(88dvh,860px);transform:translate(-50%,-50%);padding:14px 22px 0}
+  body .categoria-filtros.filtros-gaveta.is-entering,body .categoria-filtros.filtros-gaveta.is-closing{opacity:0;transform:translate(-50%,calc(-50% + 18px)) scale(.98)}
+  .filtros-gaveta__alca{display:none}
+  .filtros-gaveta__corpo{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .categoria-filtros__grupo--ordenar,.categoria-filtros__grupo--preco{grid-column:1/-1}
+  body .categoria-filtro-opcao--ordenar{min-height:92px;font-size:14px}
+  .filtros-gaveta__rodape{grid-template-columns:auto minmax(320px,560px);align-items:center;justify-content:space-between;gap:16px}
+  .filtros-gaveta__ver{order:2}
+  body .categoria-filtros__limpar{order:1;justify-self:start}
+}
+@media (max-width:380px){
+  body .categoria-filtro-opcao--ordenar{min-height:68px}
+  body .categoria-tamanho{height:46px}
+  .categoria-filtro-cor{width:44px;height:44px}
+  .categoria-filtro-cor__bolinha{width:38px;height:38px}
+  .filtros-gaveta__ver{min-height:52px}
+}
+@media (prefers-reduced-motion:reduce){
+  body .categoria-filtros.filtros-gaveta{transition:none}
+  body .categoria-filtros.filtros-gaveta.is-entering,body .categoria-filtros.filtros-gaveta.is-closing{opacity:1;transform:none}
+  @media (min-width:821px){
+    body .categoria-filtros.filtros-gaveta.is-entering,body .categoria-filtros.filtros-gaveta.is-closing{transform:translate(-50%,-50%)}
+  }
+}
+
+/* Ajustes finos do painel de filtros */
+body .categoria-filtro-opcao--ordenar{text-align:center}
+body .categoria-filtro-opcao--ordenar span{text-align:center;overflow-wrap:anywhere}
+.categoria-filtro-cor{width:42px;height:42px}
+.categoria-filtro-cor__bolinha{width:38px;height:38px}
+body .categoria-filtros__opcoes--cores{gap:7px}
+.categoria-filtros__encontrados{flex-wrap:nowrap;white-space:nowrap;font-size:12px}
+@media (max-width:360px){.categoria-filtros__encontrados{font-size:11px}.categoria-filtro-cor{width:38px;height:38px}.categoria-filtro-cor__bolinha{width:34px;height:34px}}
