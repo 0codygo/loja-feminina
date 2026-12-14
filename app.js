@@ -2884,7 +2884,7 @@
   function fecharDropdowns(exceto) {
     itensDropdown().forEach(function (item) {
       if (item === exceto) return;
-      item.classList.remove("is-open");
+      item.classList.remove("is-open", "is-hover");
       /* Fechado forçado: hover/focus-within do clique de navegação não
          mantêm o dropdown/mega aberto sobre a categoria/seção. O
          próximo hover/foco de verdade (sair e voltar) remove a marca
@@ -2902,7 +2902,7 @@
   }
   function fecharDropdownVisual(item) {
     if (!item) return;
-    item.classList.remove("is-open");
+    item.classList.remove("is-open", "is-hover");
     item.classList.add("is-fechado-forcado");
     var link = $("[data-dropdown-toggle]", item);
     if (link) link.setAttribute("aria-expanded", "false");
@@ -2947,33 +2947,36 @@
       var link = $("[data-dropdown-toggle]", item);
       item.addEventListener("pointerenter", function (ev) {
         if (ev.pointerType !== "mouse") return;
+        /* Fechado (escolha feita, toggle, fora ou Esc): hover nao
+           reabre; so clicar de novo no item abre. */
+        if (item.classList.contains("is-fechado-forcado")) return;
         item.classList.add("is-hover");
-        item.classList.remove("is-fechado-forcado");
         if (link) link.setAttribute("aria-expanded", "true");
         ajustarMega(item);
       });
       item.addEventListener("pointerleave", function (ev) {
         if (ev.pointerType !== "mouse") return;
-        item.classList.remove("is-open", "is-fechado-forcado", "is-hover");
+        item.classList.remove("is-open", "is-hover");
         if (link) link.setAttribute("aria-expanded", "false");
       });
       item.addEventListener("focusin", function (ev) {
         /* Mover o foco dentro do item (ex.: Esc devolvendo o foco ao
            link) nao reabre o que foi fechado de proposito. So entrar
            vindo de fora limpa o fechado forcado. */
-        if (ev.relatedTarget && item.contains(ev.relatedTarget)) {
-          if (!item.classList.contains("is-fechado-forcado") && link) {
-            link.setAttribute("aria-expanded", "true");
-          }
+        if (item.classList.contains("is-fechado-forcado")) {
+          if (link) link.setAttribute("aria-expanded", "false");
           return;
         }
-        item.classList.remove("is-fechado-forcado");
+        if (ev.relatedTarget && item.contains(ev.relatedTarget)) {
+          if (link) link.setAttribute("aria-expanded", "true");
+          return;
+        }
         if (link) link.setAttribute("aria-expanded", "true");
         ajustarMega(item);
       });
       item.addEventListener("focusout", function (ev) {
         if (!item.contains(ev.relatedTarget)) {
-          item.classList.remove("is-open", "is-fechado-forcado");
+          item.classList.remove("is-open", "is-hover");
           if (link) link.setAttribute("aria-expanded", "false");
         }
       });
@@ -3111,6 +3114,9 @@
           contextoOrigem = { tipo: "dropdown", secao: "#inicio",
             indiceItem: itensDropdown().indexOf(itemOrigem) };
         }
+        /* Escolheu a categoria: mega/dropdown some na hora e so
+           reaparece clicando de novo em Categorias/dropdown. */
+        fecharDropdowns();
         abrirPaginaCategoria(
           categoriaPorSlug(slug),
           normalizar(slug).indexOf("achadinhos-") === 0 ? "achadinho" : "todas");
