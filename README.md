@@ -13,12 +13,12 @@ Site de vitrine em HTML/CSS/JS puro, sem servidor e sem banco de dados, feito pa
 
 ## O que tem nesta versão
 
-- Home reorganizada de **Mais Vendidos da Nossa Loja** para baixo (imagem aprovada): 4 produtos + card **Loja Própria** ao lado, depois **Achadinhos da Shopee** + **Sobre a Sua Marca** lado a lado, newsletter/ajuda e rodapé. A grade de achadinhos **não** fica na home: só aparece ao clicar em **Ver achadinhos** (vista própria com filtros). "Por categoria" e animações inalterados.
-- Catálogo de produtos fictícios com busca/filtros no navegador.
-- Carrinho no navegador (sem cadastro e sem pagamento no site).
-- Finalização simulada pelo WhatsApp (número fictício) para produtos próprios.
-- Botões para a Shopee (links genéricos) nos achadinhos.
-- Recomendações de SEO e acessibilidade em [`parts/07-seo-acessibilidade.md`](parts/07-seo-acessibilidade.md) — inclusive o `noindex` que deve ficar ligado enquanto for teste.
+- Home com **hero único e explícito** (decisão de 2026-12-16, revoga o banner em loop aprovado antes) e **Destaques da loja** no começo (antes "Mais Vendidos", renomeado até haver venda real): produtos + card **Loja Própria**, depois **Achadinhos da Shopee** + **Sobre a Sua Marca**, newsletter/ajuda e rodapé. A grade de achadinhos **não** fica na home: só aparece ao clicar em **Ver achadinhos** (vista própria com filtros). "Por categoria" e animações leves mantidos.
+- Catálogo fictício completo: **48 produtos próprios** (8 por categoria: Lingerie, Calcinhas, Pijamas, Roupas, Bodies, Acessórios) + **18 achadinhos** (3 por categoria), com tamanhos P/M/G/GG/Único, disponibilidade por tamanho, preços de exemplo por categoria (com variação por tamanho/cor em alguns itens) e ilustrações vetoriais próprias em `assets/catalogo/` — trocar por fotos autorizadas quando os produtos forem reais.
+- Funções da pesquisa de lojas famosas (2026-12-16): guia de medidas por peça + como medir + fita para imprimir, calculadora "Descubra seu tamanho" com "meu tamanho" salvo no navegador, selo de origem Loja Própria × Achadinhos, barra de benefícios/selos de confiança, trocas/higiene + FAQ com perguntas prontas no WhatsApp, filtros de lingerie (bojo/aro/modelo/tecido/sustentação/plus/só disponíveis) com chips removíveis, "Complete o conjunto" e kits com preço por peça, "Pedir agora no WhatsApp" separado da sacola, barra fixa no produto, breadcrumb, ficha técnica, galeria com zoom, barra de frete grátis/brinde e cupom de primeira compra (**valores de exemplo, a confirmar pela dona** — centralizados no topo do `app.js`), busca completa com sugestões foto+nome sem preço e sinônimos, coleções por ocasião, menu em 2 níveis, "Avise-me" por tamanho, vistos recentemente, lista de desejos compartilhável, vale-presente manual, embalagem discreta/presente, guias educativos e bloco "Quem vende" (identidade de exemplo).
+- Sacola no navegador com grupos separados (achadinho nunca entra no total), persistente, e finalização simulada pelo WhatsApp (número fictício) só para produtos próprios. Benefício da loja própria nunca vale para Achadinhos/Shopee.
+- Sem avaliações (loja começando), coração só dentro do produto, preço exato por tamanho/cor (faixa exata no card quando varia), `noindex` ligado enquanto for teste.
+- Fora desta versão (fase backend, sem simular): checkout Pix/cartão, frete por CEP, login Google, banco/pedidos/estoque, painel da dona, avaliações verificadas e provador com IA.
 
 ## Como visualizar localmente
 
@@ -106,3 +106,18 @@ site/
 - **Achadinhos** sem `cores`/`tamanhos` informados aparecem como
   Indisponível quando um tamanho é escolhido (conferir no anúncio da Shopee);
   preencher os campos no painel quando os anúncios reais entrarem.
+
+
+## Design (comparativo de lojas famosas, 2026-12-16)
+
+Fundo off-white rosado em ~90% da página com vinho como acento e gradiente
+só como exceção (nunca atrás de produto); script só numa palavra, Playfair
+só em título grande, Poppins em preço/botão/texto; card 4:5 com bolinhas
+de cor, tamanhos disponíveis e preço forte (sem coração no card — coração
+só dentro do produto); produto com "por que você vai amar", regra de
+caimento, medidas em cm, políticas sob o botão e comparativo entre
+modelos; navegação por necessidade (com/sem bojo, com/sem aro, fio,
+cintura alta, kit); rodapé e políticas completos com identidade de
+exemplo a preencher. Aviso de **cookies e armazenamento do navegador**:
+sacola, favoritos, meu tamanho, vistos e buscas recentes ficam no
+aparelho da cliente (localStorage), sem rastreamento de terceiros.

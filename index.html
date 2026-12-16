@@ -6,11 +6,16 @@
 <title>SUA MARCA | Moda Feminina e Achadinhos da Shopee</title>
 <meta name="description" content="Lingerie, pijamas, bodies e moda feminina na Loja Própria, mais achadinhos selecionados da Shopee. Site de teste com produtos fictícios.">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#5c0a24">
+<meta name="theme-color" content="#fff9fa">
 <meta property="og:type" content="website"><meta property="og:locale" content="pt_BR">
 <meta property="og:site_name" content="SUA MARCA">
 <meta property="og:title" content="SUA MARCA | Seu estilo, sua essência">
 <meta property="og:description" content="Lingerie, moda feminina e achadinhos da Shopee.">
+<meta property="og:image" content="assets/hero.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="SUA MARCA | Seu estilo, sua essência">
+<meta name="twitter:description" content="Lingerie, moda feminina e achadinhos da Shopee.">
+<meta name="twitter:image" content="assets/hero.jpg">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌸</text></svg>">
 <style id="css-critico">
 /* CSS crítico embutido: a página nunca aparece crua, mesmo sem o styles.css */
@@ -24,13 +29,13 @@ img,svg,video{max-width:100%}
 .skip-link{position:absolute;left:12px;top:12px;transform:translateX(-200%);clip-path:inset(50%);background:#fff;color:#5c0a24;padding:10px 14px;border-radius:8px;z-index:400}
 .skip-link:focus{transform:none;clip-path:none}
 .container{max-width:1280px;margin:auto;padding:0 18px}
-.topbar{background:linear-gradient(90deg,#4a071d,#6b1233);color:#ffe9f0;font-size:13px}
+.topbar{background:#fbe7ee;color:#5c0a24;font-size:13px;border-bottom:1px solid #f3ccd8}
 .topbar__inner{display:flex;justify-content:space-between;align-items:center;gap:14px;padding-top:9px;padding-bottom:9px}
 .topbar__list{display:flex;gap:24px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
 .topbar__item{display:flex;gap:7px;align-items:center}
 .topbar .icon{width:17px;height:17px}
-.topbar__whatsapp{color:#fff;text-decoration:none;font-weight:600;display:flex;gap:7px;align-items:center;white-space:nowrap}
-.header{background:#fff0f4;border-bottom:1px solid #f3ccd8}
+.topbar__whatsapp{color:#5c0a24;text-decoration:none;font-weight:600;display:flex;gap:7px;align-items:center;white-space:nowrap}
+.header{background:#fff;border-bottom:1px solid #f3ccd8}
 .header__inner{display:flex;align-items:center;gap:20px;padding-top:14px;padding-bottom:14px;flex-wrap:wrap}
 .logo{display:flex;align-items:center;gap:12px;color:#5c0a24;text-decoration:none;white-space:nowrap}
 .logo__flor{width:52px;height:34px;color:#b23a5e}
@@ -39,14 +44,14 @@ img,svg,video{max-width:100%}
 .nav__link{color:#3a1220;text-decoration:none;font-weight:500}
 .header__actions{display:flex;gap:8px;margin-left:auto}
 .icon-button{border:0;background:transparent;width:42px;height:42px;border-radius:50%;cursor:pointer;color:#3a1220;display:grid;place-items:center}
-.hero{background:linear-gradient(100deg,#5c0a24,#8e2748 55%,#e8a7ba);color:#fff;overflow:hidden;padding:40px 0}
+.hero{background:#fff9fa;color:#3a1220;overflow:hidden;padding:40px 0}.hero__title-script{font-family:"Great Vibes",cursive;color:#a52d52;font-weight:400}
 .hero__title{font-family:"Playfair Display",Georgia,serif;font-size:clamp(34px,7vw,64px);line-height:1.08;margin:0 0 14px;font-weight:600}
 .categories__list{display:flex;gap:14px;list-style:none;margin:0;padding:18px 0;overflow-x:auto}
 .category-card{display:flex;flex-direction:column;align-items:center;gap:8px;background:#fbe7ee;border-radius:16px;padding:16px 12px;color:#5c0a24;text-decoration:none;font-weight:500;min-width:104px}
 .category-card__icon{width:44px;height:44px;color:#a52d52}
 button{font-family:inherit}
-.footer{background:#42061a;color:#f9dbe5;padding:36px 0}
-.footer a{color:#f9dbe5}
+.footer{background:#fff0f4;color:#3a1220;padding:36px 0}
+.footer a{color:#5c0a24}
 </style>
 <style id="css-carregando">
 /* Tela de carregamento: cobre tudo até o estilo completo chegar */
@@ -181,15 +186,15 @@ body.carregando-ativo{overflow:hidden}
     <ul class="topbar__list">
       <li class="topbar__item">
         <svg class="icon" aria-hidden="true"><use href="#icon-caminhao"/></svg>
-        <span>Frete Grátis em compras acima de R$ 199</span>
+        <span>Embalagem discreta na Loja Própria <small>(exemplo — confirmar)</small></span>
       </li>
       <li class="topbar__item topbar__item--desktop">
         <svg class="icon" aria-hidden="true"><use href="#icon-etiqueta"/></svg>
-        <span>Ofertas imperdíveis</span>
+        <span>Pix e troca de tamanho combinados no WhatsApp <small>(exemplo — confirmar)</small></span>
       </li>
       <li class="topbar__item topbar__item--desktop">
         <svg class="icon" aria-hidden="true"><use href="#icon-escudo"/></svg>
-        <span>Compra Segura</span>
+        <span>Atendimento humano no WhatsApp</span>
       </li>
     </ul>
     <a class="topbar__whatsapp" href="#" data-whatsapp data-whatsapp-context="geral"
@@ -241,16 +246,27 @@ body.carregando-ativo{overflow:hidden}
             <li><a href="#categoria-pijamas" data-category-link="achadinhos-pijamas">Pijamas</a></li>
             <li><a href="#categoria-bodies" data-category-link="achadinhos-bodies">Bodies</a></li>
             <li><a href="#categoria-acessorios" data-category-link="achadinhos-acessorios">Acessórios</a></li>
-            <li><a href="#categoria-ofertas" data-category-link="achadinhos-ofertas">Ofertas do dia</a></li>
+            <li><a href="#categoria-ofertas" data-category-link="achadinhos-ofertas">Ofertas (exemplo)</a></li>
           </ul>
         </li>
         <li class="nav__item--has-dropdown nav__item--mega">
           <a class="nav__link" href="#categorias" aria-haspopup="true" aria-expanded="false" data-dropdown-toggle="mega"><span class="nav__link-label">Categorias</span><span class="nav__chevron" data-dropdown-chevron aria-hidden="true"><svg class="icon icon--chevron" aria-hidden="true"><use href="#icon-chevron"/></svg></span></a>
           <div class="nav__mega" aria-label="Todas as categorias">
-            <p class="nav__mega-title">Compre por categoria</p>
+            <p class="nav__mega-title">Comprar por peça</p>
             <div class="menu-categorias" data-menu-categorias></div>
+            <div class="nav__mega-colunas">
+              <div>
+                <p class="nav__mega-title nav__mega-title--menor">Comprar por ocasião</p>
+                <div class="menu-atalhos" data-menu-ocasioes></div>
+              </div>
+              <div>
+                <p class="nav__mega-title nav__mega-title--menor">Atalhos</p>
+                <div class="menu-atalhos" data-menu-atalhos></div>
+              </div>
+            </div>
           </div>
         </li>
+        <li><a class="nav__link" href="#guia-de-medidas">Guia de tamanho</a></li>
         <li><a class="nav__link" href="#sobre">Sobre</a></li>
         <li><a class="nav__link" href="#contato" data-action="open-contact" aria-haspopup="dialog" aria-controls="contact-modal">Fale conosco</a></li>
       </ul>
@@ -328,8 +344,12 @@ body.carregando-ativo{overflow:hidden}
   </div>
 
   <nav class="mobile-menu__nav" aria-label="Menu">
-    <p class="mobile-menu__section">Compre por categoria</p>
+    <p class="mobile-menu__section">Comprar por peça</p>
     <div class="menu-categorias" data-menu-categorias></div>
+    <p class="mobile-menu__section">Comprar por ocasião</p>
+    <div class="menu-atalhos" data-menu-ocasioes></div>
+    <p class="mobile-menu__section">Atalhos</p>
+    <div class="menu-atalhos" data-menu-atalhos></div>
     <p class="mobile-menu__section">Navegar</p>
     <ul class="mobile-menu__list">
       <li><a class="mobile-menu__link" href="#inicio" data-menu-home>
@@ -341,40 +361,47 @@ body.carregando-ativo{overflow:hidden}
       <li><a class="mobile-menu__link" href="#achadinhos" data-menu-home>
         <svg class="icon" aria-hidden="true"><use href="#icon-etiqueta"/></svg><span>Achadinhos da Shopee</span>
         <svg class="icon mobile-menu__arrow" aria-hidden="true"><use href="#icon-seta"/></svg></a></li>
+      <li><a class="mobile-menu__link" href="#guia-de-medidas" data-menu-home>
+        <svg class="icon" aria-hidden="true"><use href="#icon-cabide"/></svg><span>Guia de tamanho</span>
+        <svg class="icon mobile-menu__arrow" aria-hidden="true"><use href="#icon-seta"/></svg></a></li>
       <li><a class="mobile-menu__link" href="#sobre" data-menu-home>
         <svg class="icon" aria-hidden="true"><use href="#icon-flor"/></svg><span>Sobre a loja</span>
         <svg class="icon mobile-menu__arrow" aria-hidden="true"><use href="#icon-seta"/></svg></a></li>
     </ul>
     <p class="mobile-menu__free">
       <svg class="icon" aria-hidden="true"><use href="#icon-caminhao"/></svg>
-      Frete grátis em compras acima de R$ 199
+      Benefícios da Loja Própria (embalagem discreta, Pix, troca combinada) são de exemplo, a confirmar pela dona — e não valem para os Achadinhos da Shopee.
     </p>
   </nav>
 </aside>
 
 <main id="conteudo">
-  <!-- ═══════════ HERO: banners em loop infinito, SEM autoplay (so dedo/setinhas/pontinhos), arrastavel ═══════════ -->
-  <section class="hero" id="inicio" aria-roledescription="carrossel" aria-label="Destaques da loja">
-    <div class="hero__viewport" data-hero-viewport>
-      <div class="hero__track" data-hero-track>
-        <!-- Reserva sem JS: primeiro banner -->
-        <article class="hero__slide is-active" data-hero-categoria="lingerie" title="Ver Lingerie">
-          <img class="hero__image" src="assets/hero.jpg" alt="Modelo vestindo lingerie de renda vinho" fetchpriority="high">
-          <div class="container hero__inner"><div class="hero__content">
-            <h1 class="hero__title">Seu estilo,<br><em class="hero__title-script">sua essência</em></h1>
-            <p class="hero__subtitle">Lingerie, moda feminina e muito mais para você se sentir ainda mais incrível!</p>
-            <a class="button button--primary hero__cta" href="#categoria-lingerie" data-category-link="lingerie">Explorar coleção</a>
-          </div></div>
-        </article>
+  <!-- ═══════════ HERO ÚNICO (decisão do Edvaldo na rodada do comparativo:
+       substitui o banner em loop; sem setinhas, sem pontinhos, sem autoplay) ═══════════ -->
+  <section class="hero hero-unico" id="inicio" aria-labelledby="hero-title">
+    <div class="container hero-unico__grade">
+      <div class="hero-unico__texto">
+        <p class="rotulo-secao">Loja Própria · pedido pelo WhatsApp</p>
+        <h1 class="hero__title" id="hero-title">Seu estilo,<br><em class="hero__title-script">sua essência</em></h1>
+        <p class="hero__subtitle">Lingerie, pijamas e bodies com <strong>preço exato no card</strong>, guia de medidas em centímetros e ajuda para acertar o tamanho. Vitrine de teste: produtos, preços e condições são de exemplo, a confirmar pela dona.</p>
+        <a class="button button--primary hero__cta hero-unico__cta" href="#loja-propria">Ver destaques da loja
+          <svg class="icon icon--arrow" aria-hidden="true"><use href="#icon-seta"/></svg></a>
+      </div>
+      <figure class="hero-unico__foto">
+        <img class="hero__image" src="assets/hero.jpg" width="800" height="1000"
+             alt="Foto de exemplo de modelo vestindo lingerie de renda vinho" fetchpriority="high">
+      </figure>
+    </div>
+    <div class="faixa-confianca">
+      <div class="container">
+        <ul class="faixa-confianca__lista">
+          <li>Preço exato, sem “a partir de”</li>
+          <li>Guia de tamanho em cm</li>
+          <li>Pedido pelo WhatsApp na Loja Própria</li>
+          <li>Embalagem discreta e troca combinada <small>(exemplo — confirmar)</small></li>
+        </ul>
       </div>
     </div>
-    <button class="hero__seta hero__seta--antes" type="button" data-hero-antes aria-label="Banner anterior">
-      <svg class="icon" aria-hidden="true"><use href="#icon-seta"/></svg>
-    </button>
-    <button class="hero__seta hero__seta--depois" type="button" data-hero-depois aria-label="Próximo banner">
-      <svg class="icon" aria-hidden="true"><use href="#icon-seta"/></svg>
-    </button>
-    <div class="hero__dots" data-hero-dots aria-label="Escolher destaque"></div>
   </section>
 
   <!-- ═══════════ CATEGORIAS ═══════════ -->
@@ -408,13 +435,32 @@ body.carregando-ativo{overflow:hidden}
   </section>
 
 
-  <!-- ═══════════ MAIS VENDIDOS DA NOSSA LOJA + LOJA PRÓPRIA ═══════════ -->
+  <!-- ═══════════ COMPRAR PELO QUE VOCÊ PRECISA (atalhos = filtros existentes) ═══════════ -->
+  <section class="necessidade" aria-labelledby="necessidade-title">
+    <div class="container">
+      <p class="rotulo-secao">Na língua da cliente</p>
+      <h2 class="necessidade__title" id="necessidade-title">Comprar pelo que você precisa</h2>
+      <div class="necessidade__chips">
+        <button type="button" class="necessidade__chip" data-acao="atalho-necessidade" data-necessidade="com-bojo">Com bojo</button>
+        <button type="button" class="necessidade__chip" data-acao="atalho-necessidade" data-necessidade="sem-bojo">Sem bojo</button>
+        <button type="button" class="necessidade__chip" data-acao="atalho-necessidade" data-necessidade="com-aro">Com aro</button>
+        <button type="button" class="necessidade__chip" data-acao="atalho-necessidade" data-necessidade="sem-aro">Sem aro</button>
+        <button type="button" class="necessidade__chip" data-acao="atalho-necessidade" data-necessidade="fio">Fio</button>
+        <button type="button" class="necessidade__chip" data-acao="atalho-necessidade" data-necessidade="cintura-alta">Cintura alta</button>
+        <button type="button" class="necessidade__chip" data-acao="atalho-necessidade" data-necessidade="kit">Kit</button>
+        <a class="necessidade__chip necessidade__chip--guia" href="#guia-de-medidas">Guia de tamanho</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ DESTAQUES DA NOSSA LOJA + LOJA PRÓPRIA ═══════════ -->
   <section class="products-section" id="loja-propria" aria-labelledby="best-sellers-title">
     <div class="container">
       <div class="best-sellers__layout">
         <header class="best-sellers__cabecalho">
-          <h2 class="best-sellers__title" id="best-sellers-title">Mais Vendidos da Nossa Loja</h2>
-          <a class="best-sellers__ver-todos" href="#categoria-mais-vendidos" data-action="ver-todos-proprios">Ver todos
+          <p class="rotulo-secao">Loja Própria</p>
+          <h2 class="best-sellers__title" id="best-sellers-title">Destaques da loja</h2>
+          <a class="best-sellers__ver-todos" href="#categoria-destaques-da-loja" data-action="ver-todos-proprios">Ver todos
             <svg class="icon icon--arrow" aria-hidden="true"><use href="#icon-seta"/></svg></a>
         </header>
 
@@ -425,7 +471,7 @@ body.carregando-ativo{overflow:hidden}
 
         <!-- Grade preenchida via JS (vitrine: 4 produtos da Loja Própria) -->
         <div class="products-grid" id="best-sellers-grid" data-products-grid="propria"
-             aria-live="polite" aria-label="Produtos mais vendidos da Loja Própria"></div>
+             aria-live="polite" aria-label="Produtos em destaque da Loja Própria"></div>
 
         <aside class="loja-propria-card" data-action="ver-produtos-proprios" aria-labelledby="loja-propria-card-title">
           <div class="loja-propria-card__icones" aria-hidden="true">
@@ -481,6 +527,101 @@ body.carregando-ativo{overflow:hidden}
         </div>
         <svg class="duo-card__coracao" aria-hidden="true"><use href="#icon-coracao"/></svg>
       </article>
+    </div>
+  </section>
+
+  <!-- ═══════════ BENEFÍCIOS E CONFIANÇA (Loja Própria; exemplo a confirmar) ═══════════ -->
+  <section class="beneficios" id="beneficios" aria-labelledby="beneficios-title">
+    <div class="container">
+      <h2 class="secao-titulo" id="beneficios-title">Comprando na nossa loja</h2>
+      <p class="secao-subtitulo">Benefícios da <strong>Loja Própria</strong> — valores e regras de <strong>exemplo, a confirmar pela dona</strong>. Nos Achadinhos da Shopee, quem define preço, frete, prazo e troca é a Shopee.</p>
+      <ul class="beneficios__grade">
+        <li class="beneficio-card"><h3>Embalagem discreta</h3><p>Pacote sem nome da loja por fora, para a sua privacidade. <em>(exemplo — confirmar)</em></p></li>
+        <li class="beneficio-card"><h3>Troca de tamanho combinada</h3><p>Não serviu? A troca é combinada no WhatsApp, seguindo as regras de higiene abaixo. <em>(exemplo — confirmar)</em></p></li>
+        <li class="beneficio-card"><h3>Pix</h3><p>Pagamento combinado no WhatsApp, com Pix como opção. <em>(exemplo — confirmar)</em></p></li>
+        <li class="beneficio-card"><h3>Atendimento humano</h3><p>Você fala com uma pessoa de verdade no WhatsApp, sem robô enrolando. Horário de exemplo: seg a sáb, 9h às 18h.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ═══════════ COLEÇÕES POR OCASIÃO ═══════════ -->
+  <section class="colecoes" id="colecoes" aria-labelledby="colecoes-title">
+    <div class="container">
+      <h2 class="secao-titulo" id="colecoes-title">Comprar por ocasião</h2>
+      <p class="secao-subtitulo">Coleções montadas a partir das peças do catálogo.</p>
+      <div class="colecoes__grade" data-colecoes></div>
+    </div>
+  </section>
+
+  <!-- ═══════════ DESCOBRA SEU TAMANHO + GUIA DE MEDIDAS ═══════════ -->
+  <section class="tamanho-secao" id="descubra-seu-tamanho" aria-labelledby="tamanho-title">
+    <div class="container tamanho-secao__grade">
+      <div class="tamanho-card">
+        <h2 class="secao-titulo" id="tamanho-title">Descubra seu tamanho</h2>
+        <p class="secao-subtitulo">Meça em centímetros, com a fita justa sem apertar. A sugestão é uma ajuda — a tabela de cada peça (de exemplo, a confirmar com o fornecedor) é quem manda.</p>
+        <form class="quiz-tamanho" data-quiz-tamanho novalidate>
+          <label>Abaixo do busto (cm)<input type="number" inputmode="decimal" min="40" max="160" step="0.5" name="abaixoBusto" placeholder="Ex.: 78"></label>
+          <label>Busto, na parte mais cheia (cm)<input type="number" inputmode="decimal" min="50" max="180" step="0.5" name="busto" placeholder="Ex.: 94"></label>
+          <label>Cintura (cm)<input type="number" inputmode="decimal" min="40" max="180" step="0.5" name="cintura" placeholder="Ex.: 74"></label>
+          <label>Quadril (cm)<input type="number" inputmode="decimal" min="60" max="200" step="0.5" name="quadril" placeholder="Ex.: 102"></label>
+          <button type="submit" class="button button--primary">Descobrir meu tamanho</button>
+        </form>
+        <div class="quiz-resultado" data-quiz-resultado aria-live="polite"></div>
+        <div data-meu-tamanho></div>
+      </div>
+      <div class="tamanho-card" id="guia-de-medidas">
+        <h2 class="secao-titulo">Guia de medidas</h2>
+        <div data-guia-medidas-geral></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ VISTOS RECENTEMENTE ═══════════ -->
+  <section class="vistos" id="vistos-recentemente" aria-labelledby="vistos-title" hidden>
+    <div class="container">
+      <h2 class="secao-titulo" id="vistos-title">Vistos recentemente</h2>
+      <div class="products-grid vistos__grade" data-vistos-grade></div>
+    </div>
+  </section>
+
+  <!-- ═══════════ VALE-PRESENTE + GUIAS EDUCATIVOS ═══════════ -->
+  <section class="vale-guias" id="vale-presente" aria-labelledby="vale-title">
+    <div class="container vale-guias__grade">
+      <div class="tamanho-card">
+        <h2 class="secao-titulo" id="vale-title">Vale-presente</h2>
+        <p class="secao-subtitulo">Para presentear sem errar o tamanho: você pede pelo WhatsApp, a dona anota o código e quem recebe escolhe a peça. Valores de <strong>exemplo — a confirmar pela dona</strong>; vale só para a Loja Própria.</p>
+        <div class="vale-valores" data-vale-valores></div>
+      </div>
+      <div class="tamanho-card" id="guias">
+        <h2 class="secao-titulo">Guias rapidinhos</h2>
+        <details class="guia-item"><summary>Como descobrir seu tamanho</summary><p>Meça abaixo do busto, o busto na parte mais cheia, a cintura e o quadril, sempre com a fita justa sem apertar. Compare com a tabela da peça — P/M/G muda de marca para marca, então o centímetro manda. Na dúvida entre dois tamanhos, fale com a loja no WhatsApp antes de fechar.</p></details>
+        <details class="guia-item"><summary>Com bojo ou sem bojo?</summary><p>Com bojo dá mais sustentação e modela; sem bojo é mais leve, fresco e natural. Para o dia a dia corrido, muita gente prefere bojo leve ou removível; para dormir e ficar em casa, sem bojo costuma ser mais confortável.</p></details>
+        <details class="guia-item"><summary>Como lavar renda</summary><p>Lave à mão, com água fria e sabão neutro, sem torcer. Se for na máquina, use saquinho de lavagem e ciclo delicado. Seque à sombra, longe do sol direto, para a renda e o elástico durarem mais.</p></details>
+        <details class="guia-item"><summary>Que calcinha para cada roupa</summary><p>Roupa justa ou clara pede calcinha sem costura em tom próximo ao da pele. Calça de cintura alta combina com modelo de cintura alta, que não enrola. Vestido fluido aceita renda e fio sem marcar.</p></details>
+        <details class="guia-item"><summary>Como presentear sem saber o tamanho</summary><p>O vale-presente resolve: quem recebe escolhe peça, cor e tamanho. Se preferir a peça pronta, pijama, robe e camisola perdoam mais o tamanho do que sutiã e calcinha — e a troca combinada ajuda se precisar.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ QUEM VENDE + TROCAS/FAQ ═══════════ -->
+  <section class="quem-ajuda" id="ajuda" aria-labelledby="ajuda-title">
+    <div class="container quem-ajuda__grade">
+      <div class="tamanho-card quem-vende">
+        <h2 class="secao-titulo">Quem vende</h2>
+        <p class="quem-vende__foto" aria-hidden="true"><svg class="icon"><use href="#icon-flor"/></svg></p>
+        <p><strong>Nome da dona</strong> <em>(exemplo — preencher)</em><br>
+        Cidade/UF <em>(exemplo — preencher)</em><br>
+        E-mail: <em>contato@suamarca.exemplo (exemplo — preencher)</em><br>
+        CNPJ/MEI <em>(preencher quando houver)</em></p>
+        <p>Atendimento humano pelo WhatsApp. Horário de exemplo: seg a sáb, 9h às 18h — <em>a confirmar pela dona</em>.</p>
+        <a class="button button--primary" href="#" data-whatsapp data-whatsapp-context="geral">Falar com a loja</a>
+      </div>
+      <div class="tamanho-card">
+        <h2 class="secao-titulo" id="ajuda-title">Trocas, higiene e dúvidas</h2>
+        <p class="secao-subtitulo">Regras de <strong>exemplo, a confirmar pela dona</strong> antes de valerem. Valem para a Loja Própria; nos Achadinhos, a troca é com a Shopee/vendedor.</p>
+        <details class="guia-item"><summary>Troca de tamanho e higiene da peça íntima</summary><p>Por higiene, peça íntima só pode ser trocada sem uso, com etiqueta e lacre intactos — <em>regra de exemplo, a confirmar</em>. Experimente por cima da sua roupa íntima, sem tirar o lacre. Para compras fora da loja física, o Código de Defesa do Consumidor prevê o direito de arrependimento em 7 dias; como a loja vai operar prazos e quem paga o envio da troca precisa ser confirmado pela dona e combinado no WhatsApp.</p></details>
+        <div data-faq></div>
+      </div>
     </div>
   </section>
 
@@ -580,6 +721,7 @@ body.carregando-ativo{overflow:hidden}
             </div>
             <div class="categoria-filtros__opcoes categoria-filtros__opcoes--cores" data-filtro-cores></div>
           </section>
+          <div data-filtros-lingerie></div>
           <section class="categoria-filtros__grupo categoria-filtros__grupo--preco">
             <div class="categoria-filtros__titulo-linha">
               <svg class="icon" aria-hidden="true"><use href="#icon-etiqueta"/></svg>
@@ -603,6 +745,7 @@ body.carregando-ativo{overflow:hidden}
         </footer>
       </div>
 
+      <div class="filtros-ativos" data-filtros-ativos-chips hidden></div>
       <div class="products-grid categoria-pagina__grade" id="categoria-pagina-grade" aria-live="polite"></div>
       <div class="categoria-pagina__vazio" id="categoria-pagina-vazio" hidden>
         <svg class="icon" aria-hidden="true"><use href="#icon-flor"/></svg>
@@ -628,6 +771,10 @@ body.carregando-ativo{overflow:hidden}
         </span>
       </div>
 
+      <div class="desejos-acoes" data-desejos-acoes hidden>
+        <button type="button" class="button button--primary" data-acao="compartilhar-desejos-whatsapp">Compartilhar lista no WhatsApp</button>
+        <button type="button" class="button button--ghost" data-acao="copiar-link-desejos">Copiar link da lista</button>
+      </div>
       <div class="products-grid categoria-pagina__grade favoritos-pagina__grade" id="favoritos-pagina-grade" aria-live="polite" aria-label="Produtos favoritados"></div>
       <div class="categoria-pagina__vazio favoritos-pagina__vazio" id="favoritos-pagina-vazio" hidden>
         <svg class="icon" aria-hidden="true"><use href="#icon-coracao"/></svg>
@@ -666,10 +813,11 @@ body.carregando-ativo{overflow:hidden}
     <nav class="footer__column" aria-labelledby="footer-help-title">
       <h3 class="footer__title" id="footer-help-title">Ajuda</h3>
       <ul class="footer__list">
-        <li><a href="#contato" data-info-link="perguntas-frequentes">Perguntas Frequentes</a></li>
-        <li><a href="#contato" data-info-link="trocas-e-devolucoes">Trocas e Devoluções</a></li>
-        <li><a href="#contato" data-info-link="politica-de-privacidade">Política de Privacidade</a></li>
-        <li><a href="#contato" data-info-link="termos-de-uso">Termos de Uso</a></li>
+        <li><a href="#ajuda">Perguntas Frequentes</a></li>
+        <li><a href="#ajuda">Trocas e Devoluções</a></li>
+        <li><a href="#guia-de-medidas">Guia de tamanho</a></li>
+        <li><a href="#descubra-seu-tamanho">Descubra seu tamanho</a></li>
+        <li><button type="button" class="footer__link-botao aviso-cookies-reabrir" id="aviso-cookies-reabrir">Cookies e privacidade</button></li>
       </ul>
     </nav>
 
@@ -703,7 +851,29 @@ body.carregando-ativo{overflow:hidden}
           </a>
         </li>
       </ul>
-      <p class="footer__pagamento">Pagamento combinado pelo WhatsApp.</p>
+      <p class="footer__pagamento">Pagamento combinado pelo WhatsApp (Pix é exemplo — a confirmar pela dona). Horário de atendimento de exemplo: seg a sáb, 9h às 18h.</p>
+    </div>
+  </div>
+
+  <div class="container footer__identidade-politicas">
+    <div class="footer__identidade">
+      <h3 class="footer__title">Quem vende</h3>
+      <ul class="footer__list">
+        <li>Responsável: <em>nome da dona (exemplo — preencher)</em></li>
+        <li>Cidade/UF: <em>(exemplo — preencher)</em></li>
+        <li>E-mail: <em>contato@suamarca.exemplo (exemplo — preencher)</em></li>
+        <li>WhatsApp: <a href="#" data-whatsapp data-whatsapp-context="geral">falar com a loja</a> <em>(número de exemplo)</em></li>
+        <li>Horário: seg a sáb, 9h às 18h <em>(exemplo — confirmar)</em></li>
+        <li>CNPJ/MEI: <em>preencher quando existir</em></li>
+      </ul>
+      <p class="footer__origem"><strong>Loja Própria × Achadinhos:</strong> na Loja Própria o pedido é pelo WhatsApp e valem as regras desta loja. Nos Achadinhos da Shopee, a compra é na Shopee, que define preço, frete, prazo e troca — benefícios da Loja Própria não valem lá.</p>
+    </div>
+    <div class="footer__politicas" aria-label="Políticas da loja">
+      <h3 class="footer__title">Políticas</h3>
+      <details class="guia-item"><summary>Troca e devolução</summary><p>Regras de <strong>exemplo, a confirmar pela dona</strong>. Em compra feita fora da loja física, o Código de Defesa do Consumidor garante o arrependimento em até 7 dias do recebimento. Por higiene, peça íntima só é trocada/devolvida sem uso, com etiqueta e lacre intactos. Como pedir, prazos de análise e quem paga o envio da troca são combinados no WhatsApp antes de valerem.</p></details>
+      <details class="guia-item"><summary>Envio e embalagem</summary><p>Prazo e frete são combinados no WhatsApp pelo seu CEP — sem prazo inventado aqui. Embalagem discreta, sem nome da loja por fora, é <em>exemplo a confirmar</em>. Frete grátis acima de R$ 199,00 também é exemplo. Nos Achadinhos, quem envia é a Shopee/vendedor.</p></details>
+      <details class="guia-item"><summary>Pagamento</summary><p>Pagamento combinado pelo WhatsApp; Pix e parcelas mostrados no site são <em>exemplo a confirmar pela dona</em>. Abrir o WhatsApp não confirma a venda: ela vale depois do envio da mensagem e da resposta da loja.</p></details>
+      <details class="guia-item"><summary>Privacidade e cookies</summary><p>Guardamos no seu aparelho (armazenamento do navegador, parecido com cookies) a sacola, favoritos, seu tamanho, vistos recentes e buscas recentes — só para a loja funcionar, sem rastreamento de terceiros nem cookies de publicidade. <button type="button" class="footer__link-botao aviso-cookies-reabrir">Ver o aviso de cookies</button></p></details>
     </div>
   </div>
   <div class="footer__bottom">
@@ -739,14 +909,40 @@ body.carregando-ativo{overflow:hidden}
 
   <div class="cart-drawer__body">
     <p class="cart-drawer__free-shipping" data-free-shipping-message>
-      Frete Grátis em compras acima de R$ 199
+      Faltam R$ 199,00 para frete grátis (exemplo — confirmar)
     </p>
     <div class="cart-drawer__progress" aria-hidden="true">
       <span class="cart-drawer__progress-bar" data-free-shipping-bar></span>
     </div>
 
-    <!-- Itens preenchidos via JS -->
-    <ul class="cart-items" id="cart-items" aria-label="Itens do pedido"></ul>
+    <!-- Itens preenchidos via JS: grupo Loja Propria + grupo Achadinhos salvos -->
+    <div id="cart-items" aria-label="Itens do pedido"></div>
+    <div class="sacola-extras" data-sacola-extras hidden>
+      <div class="sacola-cupom">
+        <label for="cupom-campo">Cupom de primeira compra <small>(exemplo — confirmar)</small></label>
+        <div class="sacola-cupom__linha">
+          <input id="cupom-campo" type="text" placeholder="Ex.: BEMVINDA10" autocomplete="off" data-cupom-campo>
+          <button type="button" class="button button--primary" data-acao="aplicar-cupom">Aplicar</button>
+        </div>
+        <p class="sacola-cupom__regras">Exemplo: 10% OFF em pedidos da Loja Própria a partir de R$ 99,00, um cupom por pedido, não acumula com outras promoções. O código vai escrito na mensagem do WhatsApp para a dona conferir. Não vale para Achadinhos da Shopee.</p>
+        <p class="sacola-cupom__feedback" data-cupom-feedback role="status" aria-live="polite"></p>
+      </div>
+      <fieldset class="sacola-embalagem">
+        <legend>Embalagem</legend>
+        <label><input type="checkbox" data-embalagem-discreta> Embalagem discreta, sem nome da loja por fora <small>(exemplo — confirmar)</small></label>
+        <label><input type="checkbox" data-embalagem-presente> É presente: esconder o preço e caprichar no embrulho <small>(exemplo — confirmar)</small></label>
+        <label class="sacola-cartao" data-cartao-presente hidden>Mensagem do cartão
+          <textarea rows="2" maxlength="180" placeholder="Escreva a mensagem que vai no cartãozinho…" data-mensagem-cartao></textarea>
+        </label>
+      </fieldset>
+      <ul class="selos-confianca" aria-label="Benefícios da Loja Própria">
+        <li>Embalagem discreta <small>(exemplo)</small></li>
+        <li>Troca de tamanho combinada <small>(exemplo)</small></li>
+        <li>Pix <small>(exemplo)</small></li>
+        <li>Atendimento humano no WhatsApp</li>
+      </ul>
+      <p class="sacola-aviso-origem">Esses benefícios valem só para a Loja Própria. Nos Achadinhos, quem define preço, frete, prazo e troca é a Shopee.</p>
+    </div>
 
     <div class="cart-empty" id="cart-empty">
       <svg class="cart-empty__icon" aria-hidden="true"><use href="#icon-sacola"/></svg>
@@ -761,6 +957,10 @@ body.carregando-ativo{overflow:hidden}
       <div class="cart-summary__row">
         <dt>Subtotal</dt>
         <dd data-cart-subtotal>R$ 0,00</dd>
+      </div>
+      <div class="cart-summary__row cart-summary__row--desconto" data-linha-desconto hidden>
+        <dt>Desconto do cupom <span data-cupom-nome></span></dt>
+        <dd data-cart-desconto>− R$ 0,00</dd>
       </div>
       <div class="cart-summary__row">
         <dt>Frete</dt>
@@ -820,9 +1020,11 @@ body.carregando-ativo{overflow:hidden}
         <span class="product-card__badge product-gallery__badge" id="product-modal-badge" hidden></span>
         <span class="product-gallery__counter" id="product-gallery-counter" aria-live="polite" hidden></span>
         <div class="product-gallery__dots" id="product-gallery-dots" role="group" aria-label="Escolher foto do produto"></div>
+        <button class="product-gallery__zoom" type="button" data-acao="ampliar-foto" aria-label="Ampliar foto do produto">Ampliar foto</button>
       </section>
 
       <div class="product-modal__details">
+        <nav class="produto-breadcrumb" data-breadcrumb aria-label="Você está aqui"></nav>
         <section class="product-modal__card product-modal__summary">
           <div class="product-modal__price-row">
             <p class="product-modal__prices">
@@ -830,6 +1032,7 @@ body.carregando-ativo{overflow:hidden}
               <span class="product-modal__old-price" id="product-modal-old-price" hidden></span>
               <span class="product-modal__discount" id="product-modal-discount" hidden></span>
             </p>
+            <p class="product-modal__preco-extra" id="product-modal-preco-extra"></p>
             <button class="product-modal__favorite" type="button" data-action="toggle-favorite"
                     aria-label="Adicionar aos favoritos" aria-pressed="false">
               <span class="favorite-heart" aria-hidden="true">
@@ -844,11 +1047,11 @@ body.carregando-ativo{overflow:hidden}
           <ul class="product-modal__assurances">
             <li>
               <svg class="icon" aria-hidden="true"><use href="#icon-caminhao"/></svg>
-              <span id="product-modal-shipping">Frete Grátis em compras acima de R$ 199</span>
+              <span id="product-modal-shipping">Frete grátis acima de R$ 199 (exemplo — confirmar)</span>
             </li>
             <li>
               <svg class="icon" aria-hidden="true"><use href="#icon-escudo"/></svg>
-              Compra Segura
+              <span id="product-modal-assurance">Embalagem discreta e atendimento humano (exemplo — confirmar)</span>
             </li>
           </ul>
         </section>
@@ -859,8 +1062,10 @@ body.carregando-ativo{overflow:hidden}
             <div class="color-options" data-color-options role="radiogroup" aria-label="Escolha a cor"></div>
           </fieldset>
           <fieldset class="product-modal__sizes" id="product-modal-sizes">
-            <legend>Tamanho</legend>
+            <legend>Tamanho <button type="button" class="guia-medidas-link" data-acao="abrir-guia-medidas">Guia de tamanho (cm)</button></legend>
             <div class="size-options" data-size-options role="radiogroup" aria-label="Escolha o tamanho"></div>
+            <p class="regra-caimento" data-regra-caimento></p>
+            <div data-avise-me></div>
           </fieldset>
           <div class="product-modal__quantity-row" id="product-modal-quantity-row">
             <span class="product-modal__quantity-label">Quantidade</span>
@@ -878,6 +1083,7 @@ body.carregando-ativo{overflow:hidden}
           <h3 class="product-modal__section-title">Descrição do produto</h3>
           <p class="product-modal__description" id="product-modal-description"></p>
         </section>
+        <div data-produto-extras></div>
 
       </div>
     </div>
@@ -888,9 +1094,13 @@ body.carregando-ativo{overflow:hidden}
           <span>Total</span>
           <strong id="product-modal-total"></strong>
         </div>
-        <button class="button button--primary product-modal__add" type="button" data-action="add-to-cart-from-modal">
+        <button class="button button--ghost product-modal__add" type="button" data-action="add-to-cart-from-modal">
           <svg class="icon" aria-hidden="true"><use href="#icon-sacola"/></svg>
-          Adicionar ao pedido
+          Adicionar à sacola
+        </button>
+        <button class="button button--whatsapp product-modal__pedir-agora" type="button" data-acao="pedir-agora-whatsapp">
+          <svg class="icon" aria-hidden="true"><use href="#icon-whatsapp"/></svg>
+          Pedir agora no WhatsApp
         </button>
       </div>
       <a class="button button--shopee button--block product-modal__shopee" id="product-modal-shopee-link" href="#"
@@ -931,10 +1141,11 @@ body.carregando-ativo{overflow:hidden}
       <li><button class="search-chip" type="button" aria-pressed="false" data-search-term="camisola">Camisola Sexy</button></li>
     </ul>
   </div>
-  <!-- Resultados preenchidos via JS -->
-  <div class="search-results" id="search-results" aria-live="polite" aria-label="Resultados da busca"></div>
+  <div data-busca-inicio></div>
+  <!-- Resultados preenchidos via JS: sugestões com foto e nome, sem preço -->
   <p class="search-results__status" id="search-results-status" role="status" aria-live="polite"></p>
-  <p class="search-empty" id="search-empty" hidden>Nenhum produto encontrado. Tente outra busca ou fale conosco pelo WhatsApp.</p>
+  <div class="search-results" id="search-results" aria-live="polite" aria-label="Resultados da busca"></div>
+  <div class="search-empty" id="search-empty" hidden></div>
   </div>
 </div>
 
@@ -950,6 +1161,8 @@ body.carregando-ativo{overflow:hidden}
     </div>
     <div class="product-card__body">
       <h3 class="product-card__name" data-product-name></h3>
+      <p class="produto-cores" data-product-cores></p>
+      <p class="produto-tamanhos" data-product-tamanhos></p>
       <p class="product-card__prices">
         <span class="product-card__old-price" data-product-old-price hidden></span>
         <span class="product-card__price" data-product-price></span>
@@ -1021,6 +1234,30 @@ body.carregando-ativo{overflow:hidden}
   <button class="icon-button toast__close" type="button" data-action="close-toast" aria-label="Fechar aviso">
     <svg class="icon" aria-hidden="true"><use href="#icon-fechar"/></svg>
   </button>
+</div>
+
+<!-- Aviso de cookies e armazenamento do navegador: a loja guarda
+     sacola, favoritos, meu tamanho, vistos recentes e buscas recentes
+     no aparelho da cliente (localStorage). Sem rastreamento de terceiros. -->
+<div class="aviso-cookies" id="aviso-cookies" role="region"
+     aria-label="Aviso de cookies e privacidade" hidden>
+  <p class="aviso-cookies__texto">
+    <strong>Cookies e armazenamento do navegador:</strong> para a loja
+    funcionar do seu jeitinho, guardamos <em>no seu aparelho</em> a sua
+    sacola, seus favoritos, seu tamanho, os produtos que você viu e suas
+    buscas recentes. Nada disso é enviado para rastreamento de terceiros.
+    <button type="button" class="aviso-cookies__detalhes" id="aviso-cookies-detalhes"
+      aria-expanded="false" aria-controls="aviso-cookies-texto">Saiba mais</button>
+  </p>
+  <p class="aviso-cookies__extra" id="aviso-cookies-texto" hidden>
+    Usamos o armazenamento do navegador (parecido com cookies) só para
+    lembrar dessas escolhas quando você voltar. Não usamos cookies de
+    publicidade nem de outras empresas. Se você limpar os dados do
+    navegador, a sacola, os favoritos e o tamanho salvo somem — e está
+    tudo bem, é só escolher de novo.
+  </p>
+  <button type="button" class="button button--primary aviso-cookies__ok"
+    id="aviso-cookies-ok">Entendi</button>
 </div>
 
 <script src="produtos.js"></script>
