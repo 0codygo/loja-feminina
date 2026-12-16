@@ -98,7 +98,6 @@
   var META_FRETE_GRATIS = 19900;   // exemplo
   var META_BRINDE = 24900;         // exemplo
   var CUPOM_EXEMPLO = { codigo: "BEMVINDA10", percentual: 10, minimo: 9900 };
-  var VALES_PRESENTE = [5000, 10000, 15000, 20000]; // exemplo
   var HORARIO_ATENDIMENTO = "seg a sáb, 9h às 18h (exemplo — confirmar)";
 
   /* --------------------------- Acesso aos dados --------------------------- */
@@ -2641,7 +2640,7 @@
     renda: ["renda"], cetim: ["cetim", "acetinado"], acetinado: ["acetinado", "cetim"],
     plus: ["plus size"], grande: ["plus size", "gg"],
     sembojo: ["sem bojo"], semaro: ["sem aro"],
-    presente: ["presente", "vale-presente"], kit: ["kit"]
+    presente: ["presente", "presentear"], kit: ["kit"]
   };
   function distanciaEdicao(a, b) {
     var i, j, anterior, atual;
@@ -2882,17 +2881,132 @@
   }
 
 
-  /* ------- Hero unico (decisao nova do Edvaldo, rodada do comparativo):
-     uma promessa + um botao + faixa de confianca, direto no HTML.
-     Sem loop, sem setinhas/pontinhos, sem autoplay. As funcoes
-     abaixo ficam como no-op para o resto da navegacao. ------- */
+  /* ------- Hero de destaques arrastavel (pedido do Edvaldo: a
+     primeira imagem que arrasta, como toda loja tem): loop circular
+     com dedo/mouse, setinhas e pontinhos, SEM autoplay. ------- */
   function slugCategoria(nome) {
     return normalizar(nome).replace(/\s+/g, "-");
   }
-  function renderizarHero() {}
+  var heroEstado = { indice: 1, total: 0, arrastando: false };
+  function slideHeroHTML(banner, clone) {
+    return '<article class="hero__slide"' + (clone ? ' aria-hidden="true"' : "") + ">" +
+      '<img class="hero__image" src="' + escaparHTML(banner.imagem) + '" alt=""' +
+      ' style="object-position:' + escaparHTML(banner.posicao) + '"' +
+      (clone ? ' loading="lazy"' : ' fetchpriority="high"') + ">" +
+      '<div class="container hero__inner"><div class="hero__content">' +
+      '<h1 class="hero__title">' + escaparHTML(banner.titulo) + "</h1>" +
+      (banner.subtitulo ? '<p class="hero__subtitle">' +
+        escaparHTML(banner.subtitulo) + "</p>" : "") +
+      '<a class="button button--primary hero__cta" href="#categoria-' +
+      slugCategoria(banner.categoria) + '" data-category-link="' +
+      slugCategoria(banner.categoria) + '"' + (clone ? ' tabindex="-1"' : "") + ">" +
+      escaparHTML(banner.botao) +
+      ' <svg class="icon icon--arrow" aria-hidden="true"><use href="#icon-seta"/></svg></a>' +
+      "</div></div></article>";
+  }
+  function renderizarHero() {
+    var track = $("[data-hero-track]");
+    if (!track || !banners.length) return;
+    heroEstado.total = banners.length;
+    heroEstado.indice = 1;
+    track.innerHTML = slideHeroHTML(banners[banners.length - 1], true) +
+      banners.map(function (b) { return slideHeroHTML(b, false); }).join("") +
+      slideHeroHTML(banners[0], true);
+    var dots = $("[data-hero-dots]");
+    if (dots) {
+      dots.innerHTML = banners.map(function (b, i) {
+        return '<button type="button" class="hero__dot" data-hero-ir="' + i +
+          '" aria-label="Destaque ' + (i + 1) + ": " +
+          escaparHTML(b.titulo) + '"></button>';
+      }).join("");
+    }
+    posicionarHero(false);
+  }
+  function posicionarHero(animar) {
+    var track = $("[data-hero-track]");
+    if (!track) return;
+    track.style.transition = animar && !semAnimacao()
+      ? "transform .38s cubic-bezier(.22,.9,.3,1)" : "none";
+    track.style.transform = "translateX(" + (-heroEstado.indice * 100) + "%)";
+    var ativo = ((heroEstado.indice - 1) % heroEstado.total + heroEstado.total) %
+      heroEstado.total;
+    $$("[data-hero-ir]").forEach(function (dot, i) {
+      dot.classList.toggle("is-active", i === ativo);
+      if (i === ativo) dot.setAttribute("aria-current", "true");
+      else dot.removeAttribute("aria-current");
+    });
+  }
+  function irHero(destino) {
+    if (!heroEstado.total) return;
+    heroEstado.indice = destino;
+    posicionarHero(true);
+    window.setTimeout(function () {
+      if (heroEstado.indice === 0) {
+        heroEstado.indice = heroEstado.total; posicionarHero(false);
+      } else if (heroEstado.indice === heroEstado.total + 1) {
+        heroEstado.indice = 1; posicionarHero(false);
+      }
+    }, semAnimacao() ? 0 : 400);
+  }
   function pararHero() {}
-  function iniciarHero() {}
-  function ligarHero() {}
+  function iniciarHero() {} /* sem autoplay: so dedo, setinhas e pontinhos */
+  function ligarHero() {
+    var viewport = $("[data-hero-viewport]");
+    if (!viewport || viewport.getAttribute("data-ligado")) return;
+    viewport.setAttribute("data-ligado", "1");
+    var antes = $("[data-hero-antes]"), depois = $("[data-hero-depois]");
+    if (antes) antes.addEventListener("click", function () {
+      irHero(heroEstado.indice - 1);
+    });
+    if (depois) depois.addEventListener("click", function () {
+      irHero(heroEstado.indice + 1);
+    });
+    $$("[data-hero-ir]").forEach(function (dot) {
+      dot.addEventListener("click", function () {
+        irHero(Number(dot.getAttribute("data-hero-ir")) + 1);
+      });
+    });
+    var inicioX = 0, inicioY = 0, deltaX = 0, moveu = false, ponteiro = null;
+    viewport.addEventListener("pointerdown", function (ev) {
+      heroEstado.arrastando = true; moveu = false; deltaX = 0;
+      inicioX = ev.clientX; inicioY = ev.clientY; ponteiro = ev.pointerId;
+    });
+    viewport.addEventListener("pointermove", function (ev) {
+      if (!heroEstado.arrastando || ev.pointerId !== ponteiro) return;
+      deltaX = ev.clientX - inicioX;
+      if (Math.abs(deltaX) > 8 &&
+          Math.abs(deltaX) > Math.abs(ev.clientY - inicioY)) {
+        moveu = true;
+        if (viewport.setPointerCapture) {
+          try { viewport.setPointerCapture(ponteiro); } catch (e) {}
+        }
+      }
+      if (!moveu) return;
+      var track = $("[data-hero-track]");
+      if (track) {
+        track.style.transition = "none";
+        track.style.transform = "translateX(calc(" +
+          (-heroEstado.indice * 100) + "% + " + deltaX + "px))";
+      }
+    });
+    function soltarHero(ev) {
+      if (!heroEstado.arrastando || (ev && ev.pointerId !== ponteiro)) return;
+      heroEstado.arrastando = false;
+      if (moveu && Math.abs(deltaX) > 40) {
+        irHero(heroEstado.indice + (deltaX < 0 ? 1 : -1));
+      } else {
+        posicionarHero(true);
+      }
+    }
+    viewport.addEventListener("pointerup", soltarHero);
+    viewport.addEventListener("pointercancel", soltarHero);
+    viewport.addEventListener("click", function (ev) {
+      if (moveu) { ev.preventDefault(); ev.stopPropagation(); moveu = false; }
+    }, true);
+    viewport.addEventListener("dragstart", function (ev) {
+      ev.preventDefault();
+    });
+  }
 
   /* ---------------- Menu: cartoes de categoria com foto ---------------- */
 
@@ -3469,6 +3583,7 @@
     if (!pagina) { aplicarCategoria(nome, true); return; }
     snapshot = snapshot || {};
     estado.paginaFavoritos = false;
+    estado.paginaAjuda = false;
     estado.paginaCategoria = nome;
     estado.origemCategoria = snapshot.origem || "todas";
     estado.ordenacao = snapshot.ordenacao ||
@@ -3533,14 +3648,32 @@
     definirPainelFiltros(false, false);
     estado.paginaCategoria = null;
     estado.paginaFavoritos = false;
+    estado.paginaAjuda = false;
     $$("main > section").forEach(function (secao) {
       secao.hidden = secao.id === "pagina-categoria" ||
-        secao.id === "pagina-favoritos";
+        secao.id === "pagina-favoritos" || secao.id === "pagina-ajuda";
     });
     document.body.classList.remove("em-categoria", "em-favoritos");
+    renderizarVistos();
     iniciarHero();
     atualizarContadores();
     atualizarNavAtiva();
+  }
+  function mostrarAjudaVisual() {
+    estado.paginaCategoria = null;
+    estado.paginaFavoritos = false;
+    estado.paginaAjuda = true;
+    $$("main > section").forEach(function (secao) {
+      secao.hidden = secao.id !== "pagina-ajuda";
+    });
+    document.body.classList.remove("em-categoria", "em-favoritos");
+    window.scrollTo(0, 0);
+    atualizarContadores();
+    atualizarNavAtiva();
+  }
+  function abrirPaginaAjuda() {
+    if (telaAtualEh("ajuda")) return;
+    empurrarTela({ tipo: "ajuda" });
   }
   function abrirPaginaCategoria(nome, origem, preset) {
     if (telaAtualEh("categoria") &&
@@ -3550,6 +3683,10 @@
       if (origem && origem !== estado.origemCategoria) {
         estado.origemCategoria = origem;
         pilhaTelas[indiceTela].origem = origem;
+      }
+      if (preset && preset.tamanhos) {
+        estado.filtroTamanhos = Object.assign({}, preset.tamanhos);
+        pilhaTelas[indiceTela].tamanhos = Object.assign({}, preset.tamanhos);
       }
       if (preset && preset.lingerie) {
         estado.filtroLingerie = JSON.parse(JSON.stringify(preset.lingerie));
@@ -3797,6 +3934,7 @@
           ? "#achadinhos" : "#categoria-" + slugCategoria(tela.nome);
       case "desejos": return "#lista-de-desejos";
       case "produto": return "#produto-" + tela.produtoTipo + "-" + tela.produtoId;
+      case "ajuda": return "#ajuda";
       case "secao": return tela.secao || "#inicio";
       case "busca": case "carrinho": case "contato":
         return hashDaTela(tela.fundo);
@@ -3813,7 +3951,8 @@
   }
   function paginaDaTela(tela) {
     if (!tela) return "home";
-    if (tela.tipo === "categoria" || tela.tipo === "desejos") return tela.tipo;
+    if (tela.tipo === "categoria" || tela.tipo === "desejos" ||
+        tela.tipo === "ajuda") return tela.tipo;
     if (tela.tipo === "busca" || tela.tipo === "carrinho" ||
         tela.tipo === "contato" || tela.tipo === "produto") {
       return paginaDaTela(tela.fundo);
@@ -3847,13 +3986,16 @@
     if (!tela) return;
     var paginaDestino = paginaDaTela(tela);
     var paginaAtual = estado.paginaCategoria ? "categoria"
-      : estado.paginaFavoritos ? "desejos" : "home";
+      : estado.paginaFavoritos ? "desejos"
+      : estado.paginaAjuda ? "ajuda" : "home";
     var trocaPagina = paginaDestino !== paginaAtual;
     function executar() {
       aplicandoTela = true;
       if (paginaDestino === "categoria") {
         var telaCategoria = tela.tipo === "categoria" ? tela : tela.fundo;
         mostrarPaginaCategoriaVisual(telaCategoria.nome, telaCategoria);
+      } else if (paginaDestino === "ajuda") {
+        mostrarAjudaVisual();
       } else if (paginaDestino === "desejos") {
         var telaDesejos = tela.tipo === "desejos" ? tela : tela.fundo;
         mostrarPaginaFavoritosVisual(telaDesejos ? telaDesejos.scrollY : 0);
@@ -3986,6 +4128,10 @@
     return true;
   }
   function navegarSecao(hash) {
+    if (hash === "#ajuda" || hash === "#sobre" || hash === "#beneficios") {
+      abrirPaginaAjuda();
+      return;
+    }
     if (hash === "#achadinhos") {
       abrirPaginaCategoria("Achadinhos da Shopee", "achadinho");
       return;
@@ -4059,6 +4205,15 @@
         gravarHistorico(false);
         aplicarTela(telaAtual(), "avancar");
       }
+    } else if (hashInicial === "#ajuda" || hashInicial === "#sobre" ||
+               hashInicial === "#beneficios") {
+      pilhaTelas.push({ tipo: "ajuda", fundo: pilhaTelas[0] });
+      indiceTela = 1;
+      gravarHistorico(false);
+      aplicarTela(telaAtual(), "avancar");
+    } else if (hashInicial === "#guia-de-medidas" ||
+               hashInicial === "#descubra-seu-tamanho") {
+      abrirMoldeTamanho();
     } else if (hashInicial && hashInicial !== "#inicio" && $(hashInicial)) {
       pilhaTelas[0].secao = hashInicial;
       gravarHistorico(true);
@@ -4221,7 +4376,7 @@
     return false;
   }
 
-  /* ------- Home: colecoes, guia, quiz, vistos, vale, FAQ ------- */
+  /* ------- Home: colecoes, guia, quiz, vistos, FAQ ------- */
   var ATALHOS_MENU = [
     { rotulo: "Novidades", categoria: "Novidades" },
     { rotulo: "Ofertas", categoria: "Ofertas" },
@@ -4234,9 +4389,7 @@
     { rotulo: "Cintura alta", necessidade: "cintura-alta" },
     { rotulo: "Kit", necessidade: "kit" },
     { rotulo: "Achadinhos da Shopee", categoria: "Achadinhos da Shopee" },
-    { rotulo: "Descubra seu tamanho", secao: "#descubra-seu-tamanho" },
-    { rotulo: "Guia de tamanho", secao: "#guia-de-medidas" },
-    { rotulo: "Vale-presente", secao: "#vale-presente" },
+    { rotulo: "Descubra seu tamanho", moldeTamanho: true },
     { rotulo: "Ajuda e trocas", secao: "#ajuda" }
   ];
   /* Atalhos por necessidade (item 8): abrem a pagina da categoria
@@ -4284,6 +4437,10 @@
         return '<button type="button" class="menu-atalho" data-acao="atalho-necessidade" data-necessidade="' +
           atalho.necessidade + '">' + escaparHTML(atalho.rotulo) + "</button>";
       }
+      if (atalho.moldeTamanho) {
+        return '<button type="button" class="menu-atalho" data-acao="abrir-molde-tamanho">' +
+          escaparHTML(atalho.rotulo) + "</button>";
+      }
       return atalho.categoria
         ? '<button type="button" class="menu-atalho" data-acao="abrir-colecao" data-categoria="' +
           escaparHTML(atalho.categoria) + '">' + escaparHTML(atalho.rotulo) + "</button>"
@@ -4330,7 +4487,7 @@
         (salvo.calcinha ? " · calcinha " + escaparHTML(salvo.calcinha) : "") +
         '. As peças com esse tamanho ganham o selo "Tem no seu tamanho".</p>' +
         '<div class="quiz-acoes">' +
-        '<button type="button" class="button button--primary" data-acao="ver-meu-tamanho">Ver peças no meu tamanho</button>' +
+        '<button type="button" class="button button--primary" data-acao="ver-meu-tamanho-categoria">Ver itens no meu tamanho</button>' +
         '<button type="button" class="button button--ghost" data-acao="apagar-meu-tamanho">Apagar meu tamanho</button>' +
         "</div>"
       : "";
@@ -4345,17 +4502,6 @@
       return produto.tipo === "achadinho"
         ? cardAchadinhoHTML(produto, false, i)
         : cardProprioHTML(produto, false, i);
-    }).join("");
-  }
-  function renderizarValePresente() {
-    var caixa = $("[data-vale-valores]");
-    if (!caixa) return;
-    caixa.innerHTML = VALES_PRESENTE.map(function (valor) {
-      return '<a class="vale-valor" target="_blank" rel="noopener" href="' +
-        escaparHTML(linkWhatsApp("Olá! Quero um vale-presente de " +
-          formatarPreco(valor) + " da Loja Própria. Como funciona?")) +
-        '"><strong>' + formatarPreco(valor) +
-        "</strong><span>Pedir no WhatsApp</span></a>";
     }).join("");
   }
   var FAQ_CATEGORIAS = [
@@ -4390,6 +4536,69 @@
             '">Perguntar isso no WhatsApp</a></p></details>';
         }).join("");
     }).join("");
+  }
+
+  /* ------- Molde de tamanho: abre sobre a tela, sem rolar a pagina.
+     Mesma animacao leve das trocas de tela (paginaEntrando). ------- */
+  var moldeCategoria = "Loja Própria";
+  var moldeFocoRetorno = null;
+  function renderizarMoldeCategorias() {
+    var caixa = $("[data-molde-categorias]");
+    if (!caixa) return;
+    var opcoes = ["Loja Própria"].concat(categorias
+      .filter(function (c) { return !c.virtual; })
+      .map(function (c) { return c.nome; }));
+    caixa.innerHTML = opcoes.map(function (nome) {
+      var ativa = nome === moldeCategoria;
+      return '<button type="button" class="molde-tamanho__categoria' +
+        (ativa ? " selecionada" : "") + '" data-acao="molde-categoria" ' +
+        'data-categoria="' + escaparHTML(nome) + '" aria-pressed="' + ativa +
+        '">' + escaparHTML(nome) + "</button>";
+    }).join("");
+  }
+  function abrirMoldeTamanho() {
+    var molde = $("#molde-tamanho");
+    if (!molde) return;
+    fecharDropdowns();
+    if (estado.paginaCategoria || estado.paginaFavoritos) {
+      /* veio de outra tela: fecha a pagina e volta para a home antes */
+    }
+    moldeFocoRetorno = document.activeElement;
+    renderizarMoldeCategorias();
+    renderizarMeuTamanho();
+    molde.hidden = false;
+    document.body.classList.add("molde-aberto");
+    var caixa = $(".molde-tamanho__caixa", molde);
+    if (caixa && !semAnimacao()) {
+      caixa.classList.remove("molde-entrando");
+      void caixa.offsetWidth;
+      caixa.classList.add("molde-entrando");
+    }
+    var primeiro = $("input", molde) || $(".molde-tamanho__fechar", molde);
+    if (primeiro) primeiro.focus({ preventScroll: true });
+  }
+  function fecharMoldeTamanho() {
+    var molde = $("#molde-tamanho");
+    if (!molde || molde.hidden) return;
+    molde.hidden = true;
+    document.body.classList.remove("molde-aberto");
+    if (moldeFocoRetorno && moldeFocoRetorno.focus) {
+      moldeFocoRetorno.focus({ preventScroll: true });
+    }
+  }
+  function verPecasMeuTamanho(categoria) {
+    var salvo = meuTamanhoSalvo();
+    if (!salvo) {
+      mostrarToast("Descubra seu tamanho primeiro, aqui no molde.", true);
+      abrirMoldeTamanho();
+      return;
+    }
+    fecharMoldeTamanho();
+    var preset = { tamanhos: {} };
+    preset.tamanhos[normalizar(salvo.geral)] = true;
+    var nome = categoria || moldeCategoria || "Loja Própria";
+    abrirPaginaCategoria(nome, nome === "Loja Própria" ? "proprio" : "todas",
+      preset);
   }
   function ligarQuizTamanho() {
     var form = $("[data-quiz-tamanho]");
@@ -4450,7 +4659,7 @@
             sugestao.geral + " (" + partesMedidas.join(", ") +
             "). Pode me ajudar a escolher uma peça?")) +
           '">Mandar meu tamanho no WhatsApp</a>' +
-          '<button type="button" class="button button--primary" data-acao="ver-meu-tamanho">Ver peças no meu tamanho</button>' +
+          '<button type="button" class="button button--primary" data-acao="ver-meu-tamanho-categoria">Ver itens no meu tamanho</button>' +
           "</div>";
       }
       renderizarMeuTamanho();
@@ -4513,6 +4722,9 @@
   /* --------------------------------- Eventos -------------------------------- */
 
   function ligarEventos() {
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape") fecharMoldeTamanho();
+    });
     // Delegação geral: cards, filtros, modal e drawer são re-renderizados.
     document.addEventListener("click", function (evento) {
       /* Dropdown/mega PC: Categorias alterna sem navegar; nos
@@ -4546,12 +4758,18 @@
           /* Navegacao para secao: handler unico (menu, nav PC, logo,
              rodape, showcase). preventDefault + pilha + rola apos a
              transicao quando sai de categoria/desejos. */
+          var linkGuia = evento.target.closest(
+            'a[href="#guia-de-medidas"], a[href="#descubra-seu-tamanho"]');
+          if (linkGuia) {
+            evento.preventDefault();
+            abrirMoldeTamanho();
+            return;
+          }
           var linkSecao = evento.target.closest(
             'a[href="#inicio"], a[href="#loja-propria"], ' +
             'a[href="#achadinhos"], a[href="#sobre"], a[href="#categorias"], ' +
             'a[href="#beneficios"], a[href="#colecoes"], ' +
-            'a[href="#descubra-seu-tamanho"], a[href="#guia-de-medidas"], ' +
-            'a[href="#vale-presente"], a[href="#guias"], a[href="#ajuda"]');
+            'a[href="#ajuda"]');
           if (linkSecao && !linkSecao.hasAttribute("data-action") &&
               !linkSecao.hasAttribute("data-category-link")) {
             evento.preventDefault();
@@ -4647,6 +4865,7 @@
             evento.preventDefault(); abrirContato(); return;
           case "close-contact": fecharContato(); return;
           case "voltar-categoria": fecharPaginaCategoria(); return;
+          case "voltar-ajuda": voltarTela(); return;
           case "alternar-filtros": {
             var painelFiltros = $("#categoria-filtros");
             if (painelFiltros) {
@@ -4938,14 +5157,21 @@
           });
           return;
         }
-        case "ver-meu-tamanho": {
-          var salvoTam = meuTamanhoSalvo();
-          if (!salvoTam) return;
-          var presetTam = { tamanhos: {} };
-          presetTam.tamanhos[normalizar(salvoTam.geral)] = true;
-          abrirPaginaCategoria("Loja Própria", "proprio", presetTam);
+        case "abrir-molde-tamanho":
+          evento.preventDefault();
+          abrirMoldeTamanho();
           return;
-        }
+        case "fechar-molde-tamanho":
+          fecharMoldeTamanho();
+          return;
+        case "molde-categoria":
+          moldeCategoria = alvo.getAttribute("data-categoria");
+          renderizarMoldeCategorias();
+          return;
+        case "ver-meu-tamanho":
+        case "ver-meu-tamanho-categoria":
+          verPecasMeuTamanho(moldeCategoria);
+          return;
         case "apagar-meu-tamanho":
           try { window.localStorage.removeItem(CHAVE_MEU_TAMANHO); } catch (e) {}
           renderizarMeuTamanho();
@@ -5140,7 +5366,6 @@
     renderizarGuiaGeral();
     renderizarMeuTamanho();
     renderizarVistos();
-    renderizarValePresente();
     renderizarFaq();
     ligarQuizTamanho();
     ligarSacolaExtras();

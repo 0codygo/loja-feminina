@@ -152,7 +152,6 @@ body.carregando-ativo{overflow:hidden}
   <symbol id="icon-inicio" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="m4 11 8-7 8 7v9h-6v-6h-4v6H4z"/></symbol>
   <symbol id="icon-grade" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></g></symbol>
   <symbol id="icon-email" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></g></symbol>
-  <symbol id="icon-presente" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="4"/><path d="M6 14v7h12v-7M12 10v11M12 10a3 3 0 1 1 3-3c0 2-3 3-3 3Zm0 0a3 3 0 1 0-3-3c0 2 3 3 3 3Z"/></g></symbol>
   <symbol id="icon-instagram" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/><circle cx="17" cy="7" r="1" fill="currentColor" stroke="none"/></g></symbol>
   <symbol id="icon-facebook" viewBox="0 0 24 24"><path fill="currentColor" d="M14 8h2.5V4.5H14A4.5 4.5 0 0 0 9.5 9v2H7v3.5h2.5V21H13v-6.5h2.6l.4-3.5h-3V9c0-.6.4-1 1-1Z"/></symbol>
   <symbol id="icon-telegram" viewBox="0 0 24 24"><path fill="currentColor" d="M21.9 4.4 18.8 19c-.2 1-.8 1.3-1.7.8l-4.7-3.5-2.3 2.2c-.3.3-.5.5-1 .5l.4-4.8L18 6.3c.4-.3-.1-.5-.6-.2L6.7 12.8 2 11.3c-1-.3-1-1 .2-1.5L20.5 3c.9-.3 1.6.2 1.4 1.4Z"/></symbol>
@@ -370,41 +369,36 @@ body.carregando-ativo{overflow:hidden}
     </ul>
     <p class="mobile-menu__free">
       <svg class="icon" aria-hidden="true"><use href="#icon-caminhao"/></svg>
-      Benefícios da Loja Própria (embalagem discreta, Pix, troca combinada) são de exemplo, a confirmar pela dona — e não valem para os Achadinhos da Shopee.
+      Benefícios da Loja Própria são de exemplo, a confirmar — e não valem para os Achadinhos.
     </p>
   </nav>
 </aside>
 
 <main id="conteudo">
-  <!-- ═══════════ HERO ÚNICO (decisão do Edvaldo na rodada do comparativo:
-       substitui o banner em loop; sem setinhas, sem pontinhos, sem autoplay) ═══════════ -->
-  <section class="hero hero-unico" id="inicio" aria-labelledby="hero-title">
-    <div class="container hero-unico__grade">
-      <div class="hero-unico__texto">
-        <p class="rotulo-secao">Loja Própria · pedido pelo WhatsApp</p>
-        <h1 class="hero__title" id="hero-title">Seu estilo,<br><em class="hero__title-script">sua essência</em></h1>
-        <p class="hero__subtitle">Lingerie, pijamas e bodies com <strong>preço exato no card</strong>, guia de medidas em centímetros e ajuda para acertar o tamanho. Vitrine de teste: produtos, preços e condições são de exemplo, a confirmar pela dona.</p>
-        <a class="button button--primary hero__cta hero-unico__cta" href="#loja-propria">Ver destaques da loja
-          <svg class="icon icon--arrow" aria-hidden="true"><use href="#icon-seta"/></svg></a>
-      </div>
-      <figure class="hero-unico__foto">
-        <img class="hero__image" src="assets/hero.jpg" width="800" height="1000"
-             alt="Foto de exemplo de modelo vestindo lingerie de renda vinho" fetchpriority="high">
-      </figure>
+  <!-- ═══ 1. DESTAQUES ARRASTAVEIS (banner principal em loop circular,
+       dedo/setinhas/pontinhos, SEM autoplay — pedido do Edvaldo) ═══ -->
+  <section class="hero" id="inicio" aria-label="Destaques da loja">
+    <div class="hero__viewport" data-hero-viewport>
+      <div class="hero__track" data-hero-track></div>
     </div>
+    <button type="button" class="hero__seta hero__seta--antes" data-hero-antes aria-label="Destaque anterior">
+      <svg class="icon" aria-hidden="true"><use href="#icon-seta"/></svg></button>
+    <button type="button" class="hero__seta hero__seta--depois" data-hero-depois aria-label="Próximo destaque">
+      <svg class="icon" aria-hidden="true"><use href="#icon-seta"/></svg></button>
+    <div class="hero__dots" data-hero-dots role="group" aria-label="Escolher destaque"></div>
     <div class="faixa-confianca">
       <div class="container">
         <ul class="faixa-confianca__lista">
-          <li>Preço exato, sem “a partir de”</li>
-          <li>Guia de tamanho em cm</li>
-          <li>Pedido pelo WhatsApp na Loja Própria</li>
-          <li>Embalagem discreta e troca combinada <small>(exemplo — confirmar)</small></li>
+          <li>Preço exato no card</li>
+          <li><button type="button" class="faixa-confianca__link" data-acao="abrir-molde-tamanho">Guia de tamanho em cm</button></li>
+          <li>Pedido pelo WhatsApp</li>
+          <li>Embalagem discreta <small>(exemplo)</small></li>
         </ul>
       </div>
     </div>
   </section>
 
-  <!-- ═══════════ CATEGORIAS ═══════════ -->
+  <!-- ═══ 2. POR CATEGORIA (loop) ═══ -->
   <section class="categories" id="categorias" aria-labelledby="categories-title">
     <div class="container">
       <h2 class="categories__title" id="categories-title">Por categoria</h2>
@@ -434,12 +428,29 @@ body.carregando-ativo{overflow:hidden}
     </div>
   </section>
 
+  <!-- ═══ 3. DESTAQUES DA LOJA (produtos logo cedo) ═══ -->
+  <section class="products-section" id="loja-propria" aria-labelledby="best-sellers-title">
+    <div class="container">
+      <header class="best-sellers__cabecalho">
+        <p class="rotulo-secao">Loja Própria · pedido no WhatsApp</p>
+        <h2 class="best-sellers__title" id="best-sellers-title">Destaques da loja</h2>
+        <a class="best-sellers__ver-todos" href="#categoria-destaques-da-loja" data-action="ver-todos-proprios">Ver todos
+          <svg class="icon icon--arrow" aria-hidden="true"><use href="#icon-seta"/></svg></a>
+      </header>
+      <button type="button" class="button button--primary destaques-tamanho" data-acao="abrir-molde-tamanho">Descobrir meu tamanho</button>
+      <p class="filtro-ativo" id="filtro-ativo" hidden>
+        <span id="filtro-ativo-texto"></span>
+        <button type="button" class="filtro-limpar" data-categoria="todas">Limpar filtro</button>
+      </p>
+      <div class="products-grid" id="best-sellers-grid" data-products-grid="propria"
+           aria-live="polite" aria-label="Produtos em destaque da Loja Própria"></div>
+    </div>
+  </section>
 
-  <!-- ═══════════ COMPRAR PELO QUE VOCÊ PRECISA (atalhos = filtros existentes) ═══════════ -->
+  <!-- ═══ 4. O QUE VOCE PROCURA (atalhos certeiros + guia) ═══ -->
   <section class="necessidade" aria-labelledby="necessidade-title">
     <div class="container">
-      <p class="rotulo-secao">Na língua da cliente</p>
-      <h2 class="necessidade__title" id="necessidade-title">Comprar pelo que você precisa</h2>
+      <h2 class="necessidade__title" id="necessidade-title">O que você procura?</h2>
       <div class="necessidade__chips">
         <button type="button" class="necessidade__chip" data-acao="atalho-necessidade" data-necessidade="com-bojo">Com bojo</button>
         <button type="button" class="necessidade__chip" data-acao="atalho-necessidade" data-necessidade="sem-bojo">Sem bojo</button>
@@ -448,49 +459,29 @@ body.carregando-ativo{overflow:hidden}
         <button type="button" class="necessidade__chip" data-acao="atalho-necessidade" data-necessidade="fio">Fio</button>
         <button type="button" class="necessidade__chip" data-acao="atalho-necessidade" data-necessidade="cintura-alta">Cintura alta</button>
         <button type="button" class="necessidade__chip" data-acao="atalho-necessidade" data-necessidade="kit">Kit</button>
-        <a class="necessidade__chip necessidade__chip--guia" href="#guia-de-medidas">Guia de tamanho</a>
+        <button type="button" class="necessidade__chip necessidade__chip--guia" data-acao="abrir-molde-tamanho">Descubra seu tamanho</button>
       </div>
     </div>
   </section>
 
-  <!-- ═══════════ DESTAQUES DA NOSSA LOJA + LOJA PRÓPRIA ═══════════ -->
-  <section class="products-section" id="loja-propria" aria-labelledby="best-sellers-title">
+  <!-- ═══ 5. COLECOES POR OCASIAO ═══ -->
+  <section class="colecoes" id="colecoes" aria-labelledby="colecoes-title">
     <div class="container">
-      <div class="best-sellers__layout">
-        <header class="best-sellers__cabecalho">
-          <p class="rotulo-secao">Loja Própria</p>
-          <h2 class="best-sellers__title" id="best-sellers-title">Destaques da loja</h2>
-          <a class="best-sellers__ver-todos" href="#categoria-destaques-da-loja" data-action="ver-todos-proprios">Ver todos
-            <svg class="icon icon--arrow" aria-hidden="true"><use href="#icon-seta"/></svg></a>
-        </header>
-
-        <p class="filtro-ativo" id="filtro-ativo" hidden>
-          <span id="filtro-ativo-texto"></span>
-          <button type="button" class="filtro-limpar" data-categoria="todas">Limpar filtro</button>
-        </p>
-
-        <!-- Grade preenchida via JS (vitrine: 4 produtos da Loja Própria) -->
-        <div class="products-grid" id="best-sellers-grid" data-products-grid="propria"
-             aria-live="polite" aria-label="Produtos em destaque da Loja Própria"></div>
-
-        <aside class="loja-propria-card" data-action="ver-produtos-proprios" aria-labelledby="loja-propria-card-title">
-          <div class="loja-propria-card__icones" aria-hidden="true">
-            <svg class="loja-propria-card__sacola"><use href="#icon-sacola"/></svg>
-            <svg class="loja-propria-card__coracao"><use href="#icon-coracao"/></svg>
-          </div>
-          <div class="loja-propria-card__content">
-            <h3 class="loja-propria-card__title" id="loja-propria-card-title">Loja Própria</h3>
-            <p class="loja-propria-card__text">Produtos selecionados com todo carinho para você!</p>
-            <a class="button button--light" href="#categoria-loja-propria" data-action="ver-produtos-proprios">Ver produtos
-              <svg class="icon icon--arrow" aria-hidden="true"><use href="#icon-seta"/></svg></a>
-          </div>
-        </aside>
-      </div>
+      <h2 class="secao-titulo" id="colecoes-title">Comprar por ocasião</h2>
+      <div class="colecoes__grade" data-colecoes></div>
     </div>
   </section>
 
-  <!-- ═══════════ ACHADINHOS + SOBRE (sem grade na home) ═══════════ -->
-  <section class="duo-cards" aria-label="Achadinhos da Shopee e Sobre a Sua Marca">
+  <!-- ═══ VISTOS RECENTEMENTE (so aparece se houver) ═══ -->
+  <section class="vistos" id="vistos-recentemente" aria-labelledby="vistos-title" hidden>
+    <div class="container">
+      <h2 class="secao-titulo" id="vistos-title">Vistos recentemente</h2>
+      <div class="products-grid vistos__grade" data-vistos-grade></div>
+    </div>
+  </section>
+
+  <!-- ═══ 6. ACHADINHOS + AJUDA (cards de entrada) ═══ -->
+  <section class="duo-cards" aria-label="Achadinhos da Shopee e ajuda">
     <div class="container duo-cards__grid">
       <article class="duo-card duo-card--achadinhos" data-card-destino="#achadinhos">
         <div class="duo-card__media" aria-hidden="true">
@@ -504,134 +495,72 @@ body.carregando-ativo{overflow:hidden}
         </div>
         <div class="duo-card__content">
           <h2 class="duo-card__title">Achadinhos da Shopee</h2>
-          <p class="duo-card__text">Os melhores achados,<br>com preços incríveis!</p>
+          <p class="duo-card__text">Indicados pela loja, comprados na Shopee.</p>
           <a class="button button--light duo-card__button" href="#achadinhos">Ver achadinhos
             <svg class="icon icon--arrow" aria-hidden="true"><use href="#icon-seta"/></svg></a>
         </div>
-        <div class="duo-card__decor" aria-hidden="true">
-          <svg class="duo-card__presente"><use href="#icon-presente"/></svg>
-          <span class="duo-card__percent">%</span>
-        </div>
       </article>
-
-      <article class="duo-card duo-card--sobre about" id="sobre" aria-labelledby="about-title">
-        <svg class="duo-card__flor" aria-hidden="true"><use href="#icon-flor"/></svg>
+      <article class="duo-card duo-card--ajuda">
         <div class="duo-card__content">
-          <h2 class="duo-card__title" id="about-title">Sobre a Sua Marca</h2>
-          <p class="duo-card__text">Lingerie, moda feminina e muito mais, escolhidos com todo carinho para você se sentir ainda mais incrível!</p>
-          <div class="duo-card__extra" id="sobre-extra" hidden>
-            <p>Na nossa Loja Própria você pede pelo WhatsApp, com atendimento próximo. Nos Achadinhos da Shopee, a compra é feita direto na Shopee, que define preço, frete e entrega.</p>
-          </div>
-          <button class="button button--light duo-card__button" type="button" data-action="conheca-mais" aria-expanded="false" aria-controls="sobre-extra">Conheça mais
-            <svg class="icon icon--arrow" aria-hidden="true"><use href="#icon-seta"/></svg></button>
+          <h2 class="duo-card__title">Ajuda e trocas</h2>
+          <p class="duo-card__text">Tamanho, troca, Pix e quem vende.</p>
+          <a class="button button--light duo-card__button" href="#ajuda">Ver ajuda
+            <svg class="icon icon--arrow" aria-hidden="true"><use href="#icon-seta"/></svg></a>
         </div>
-        <svg class="duo-card__coracao" aria-hidden="true"><use href="#icon-coracao"/></svg>
+        <svg class="duo-card__coracao" aria-hidden="true"><use href="#icon-escudo"/></svg>
       </article>
     </div>
   </section>
 
-  <!-- ═══════════ BENEFÍCIOS E CONFIANÇA (Loja Própria; exemplo a confirmar) ═══════════ -->
+  <!-- ═══ TELA AJUDA E SOBRE (separada da home, animacao de troca) ═══ -->
+  <section class="pagina-ajuda" id="pagina-ajuda" hidden aria-labelledby="pagina-ajuda-titulo">
+    <div class="container">
+      <button class="categoria-pagina__voltar" type="button" data-action="voltar-ajuda">
+        <svg class="icon" aria-hidden="true"><use href="#icon-seta"/></svg> Voltar</button>
+      <h2 class="secao-titulo pagina-ajuda__titulo" id="pagina-ajuda-titulo">Ajuda e sobre a loja</h2>
+    </div>
+  <!-- ═══ 7. CONFIANCA (curto; detalhe nas politicas/ajuda) ═══ -->
   <section class="beneficios" id="beneficios" aria-labelledby="beneficios-title">
     <div class="container">
       <h2 class="secao-titulo" id="beneficios-title">Comprando na nossa loja</h2>
-      <p class="secao-subtitulo">Benefícios da <strong>Loja Própria</strong> — valores e regras de <strong>exemplo, a confirmar pela dona</strong>. Nos Achadinhos da Shopee, quem define preço, frete, prazo e troca é a Shopee.</p>
+      <p class="secao-subtitulo">Só Loja Própria · regras de <strong>exemplo, a confirmar</strong></p>
       <ul class="beneficios__grade">
-        <li class="beneficio-card"><h3>Embalagem discreta</h3><p>Pacote sem nome da loja por fora, para a sua privacidade. <em>(exemplo — confirmar)</em></p></li>
-        <li class="beneficio-card"><h3>Troca de tamanho combinada</h3><p>Não serviu? A troca é combinada no WhatsApp, seguindo as regras de higiene abaixo. <em>(exemplo — confirmar)</em></p></li>
-        <li class="beneficio-card"><h3>Pix</h3><p>Pagamento combinado no WhatsApp, com Pix como opção. <em>(exemplo — confirmar)</em></p></li>
-        <li class="beneficio-card"><h3>Atendimento humano</h3><p>Você fala com uma pessoa de verdade no WhatsApp, sem robô enrolando. Horário de exemplo: seg a sáb, 9h às 18h.</p></li>
+        <li class="beneficio-card"><h3>Embalagem discreta</h3><p>Sem nome da loja por fora.</p></li>
+        <li class="beneficio-card"><h3>Troca de tamanho</h3><p>Combinada no WhatsApp.</p></li>
+        <li class="beneficio-card"><h3>Pix</h3><p>Pagamento combinado no WhatsApp.</p></li>
+        <li class="beneficio-card"><h3>Atendimento humano</h3><p>Seg a sáb, 9h às 18h <small>(exemplo)</small>.</p></li>
       </ul>
     </div>
   </section>
 
-  <!-- ═══════════ COLEÇÕES POR OCASIÃO ═══════════ -->
-  <section class="colecoes" id="colecoes" aria-labelledby="colecoes-title">
-    <div class="container">
-      <h2 class="secao-titulo" id="colecoes-title">Comprar por ocasião</h2>
-      <p class="secao-subtitulo">Coleções montadas a partir das peças do catálogo.</p>
-      <div class="colecoes__grade" data-colecoes></div>
-    </div>
-  </section>
-
-  <!-- ═══════════ DESCOBRA SEU TAMANHO + GUIA DE MEDIDAS ═══════════ -->
-  <section class="tamanho-secao" id="descubra-seu-tamanho" aria-labelledby="tamanho-title">
-    <div class="container tamanho-secao__grade">
-      <div class="tamanho-card">
-        <h2 class="secao-titulo" id="tamanho-title">Descubra seu tamanho</h2>
-        <p class="secao-subtitulo">Meça em centímetros, com a fita justa sem apertar. A sugestão é uma ajuda — a tabela de cada peça (de exemplo, a confirmar com o fornecedor) é quem manda.</p>
-        <form class="quiz-tamanho" data-quiz-tamanho novalidate>
-          <label>Abaixo do busto (cm)<input type="number" inputmode="decimal" min="40" max="160" step="0.5" name="abaixoBusto" placeholder="Ex.: 78"></label>
-          <label>Busto, na parte mais cheia (cm)<input type="number" inputmode="decimal" min="50" max="180" step="0.5" name="busto" placeholder="Ex.: 94"></label>
-          <label>Cintura (cm)<input type="number" inputmode="decimal" min="40" max="180" step="0.5" name="cintura" placeholder="Ex.: 74"></label>
-          <label>Quadril (cm)<input type="number" inputmode="decimal" min="60" max="200" step="0.5" name="quadril" placeholder="Ex.: 102"></label>
-          <button type="submit" class="button button--primary">Descobrir meu tamanho</button>
-        </form>
-        <div class="quiz-resultado" data-quiz-resultado aria-live="polite"></div>
-        <div data-meu-tamanho></div>
-      </div>
-      <div class="tamanho-card" id="guia-de-medidas">
-        <h2 class="secao-titulo">Guia de medidas</h2>
-        <div data-guia-medidas-geral></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ═══════════ VISTOS RECENTEMENTE ═══════════ -->
-  <section class="vistos" id="vistos-recentemente" aria-labelledby="vistos-title" hidden>
-    <div class="container">
-      <h2 class="secao-titulo" id="vistos-title">Vistos recentemente</h2>
-      <div class="products-grid vistos__grade" data-vistos-grade></div>
-    </div>
-  </section>
-
-  <!-- ═══════════ VALE-PRESENTE + GUIAS EDUCATIVOS ═══════════ -->
-  <section class="vale-guias" id="vale-presente" aria-labelledby="vale-title">
-    <div class="container vale-guias__grade">
-      <div class="tamanho-card">
-        <h2 class="secao-titulo" id="vale-title">Vale-presente</h2>
-        <p class="secao-subtitulo">Para presentear sem errar o tamanho: você pede pelo WhatsApp, a dona anota o código e quem recebe escolhe a peça. Valores de <strong>exemplo — a confirmar pela dona</strong>; vale só para a Loja Própria.</p>
-        <div class="vale-valores" data-vale-valores></div>
-      </div>
-      <div class="tamanho-card" id="guias">
-        <h2 class="secao-titulo">Guias rapidinhos</h2>
-        <details class="guia-item"><summary>Como descobrir seu tamanho</summary><p>Meça abaixo do busto, o busto na parte mais cheia, a cintura e o quadril, sempre com a fita justa sem apertar. Compare com a tabela da peça — P/M/G muda de marca para marca, então o centímetro manda. Na dúvida entre dois tamanhos, fale com a loja no WhatsApp antes de fechar.</p></details>
-        <details class="guia-item"><summary>Com bojo ou sem bojo?</summary><p>Com bojo dá mais sustentação e modela; sem bojo é mais leve, fresco e natural. Para o dia a dia corrido, muita gente prefere bojo leve ou removível; para dormir e ficar em casa, sem bojo costuma ser mais confortável.</p></details>
-        <details class="guia-item"><summary>Como lavar renda</summary><p>Lave à mão, com água fria e sabão neutro, sem torcer. Se for na máquina, use saquinho de lavagem e ciclo delicado. Seque à sombra, longe do sol direto, para a renda e o elástico durarem mais.</p></details>
-        <details class="guia-item"><summary>Que calcinha para cada roupa</summary><p>Roupa justa ou clara pede calcinha sem costura em tom próximo ao da pele. Calça de cintura alta combina com modelo de cintura alta, que não enrola. Vestido fluido aceita renda e fio sem marcar.</p></details>
-        <details class="guia-item"><summary>Como presentear sem saber o tamanho</summary><p>O vale-presente resolve: quem recebe escolhe peça, cor e tamanho. Se preferir a peça pronta, pijama, robe e camisola perdoam mais o tamanho do que sutiã e calcinha — e a troca combinada ajuda se precisar.</p></details>
-      </div>
-    </div>
-  </section>
-
-  <!-- ═══════════ QUEM VENDE + TROCAS/FAQ ═══════════ -->
+  <!-- ═══ 8. AJUDA / SOBRE (detalhe dentro dos itens) ═══ -->
   <section class="quem-ajuda" id="ajuda" aria-labelledby="ajuda-title">
     <div class="container quem-ajuda__grade">
-      <div class="tamanho-card quem-vende">
+      <div class="tamanho-card quem-vende" id="sobre">
         <h2 class="secao-titulo">Quem vende</h2>
-        <p class="quem-vende__foto" aria-hidden="true"><svg class="icon"><use href="#icon-flor"/></svg></p>
-        <p><strong>Nome da dona</strong> <em>(exemplo — preencher)</em><br>
-        Cidade/UF <em>(exemplo — preencher)</em><br>
-        E-mail: <em>contato@suamarca.exemplo (exemplo — preencher)</em><br>
+        <p><strong>Nome da dona</strong> <em>(exemplo — preencher)</em> · Cidade/UF <em>(exemplo)</em><br>
         CNPJ/MEI <em>(preencher quando houver)</em></p>
-        <p>Atendimento humano pelo WhatsApp. Horário de exemplo: seg a sáb, 9h às 18h — <em>a confirmar pela dona</em>.</p>
-        <a class="button button--primary" href="#" data-whatsapp data-whatsapp-context="geral">Falar com a loja</a>
+        <a class="button button--primary" href="#" data-whatsapp data-whatsapp-context="geral">Falar com a loja no WhatsApp</a>
       </div>
       <div class="tamanho-card">
-        <h2 class="secao-titulo" id="ajuda-title">Trocas, higiene e dúvidas</h2>
-        <p class="secao-subtitulo">Regras de <strong>exemplo, a confirmar pela dona</strong> antes de valerem. Valem para a Loja Própria; nos Achadinhos, a troca é com a Shopee/vendedor.</p>
-        <details class="guia-item"><summary>Troca de tamanho e higiene da peça íntima</summary><p>Por higiene, peça íntima só pode ser trocada sem uso, com etiqueta e lacre intactos — <em>regra de exemplo, a confirmar</em>. Experimente por cima da sua roupa íntima, sem tirar o lacre. Para compras fora da loja física, o Código de Defesa do Consumidor prevê o direito de arrependimento em 7 dias; como a loja vai operar prazos e quem paga o envio da troca precisa ser confirmado pela dona e combinado no WhatsApp.</p></details>
+        <h2 class="secao-titulo" id="ajuda-title">Trocas e dúvidas</h2>
+        <p class="secao-subtitulo">Regras de <strong>exemplo, a confirmar</strong> · só Loja Própria</p>
+        <details class="guia-item"><summary>Troca de tamanho e higiene</summary><p>Peça íntima só troca sem uso, com etiqueta e lacre intactos — <em>exemplo, a confirmar</em>. Experimente por cima da sua roupa íntima. Compra online tem direito de arrependimento em 7 dias (CDC); prazos e envio da troca a dona confirma e combina no WhatsApp.</p></details>
         <div data-faq></div>
+        <details class="guia-item"><summary>Com bojo ou sem bojo?</summary><p>Com bojo sustenta e modela; sem bojo é mais leve e natural. Bojo removível resolve os dois.</p></details>
+        <details class="guia-item"><summary>Como lavar renda</summary><p>À mão, água fria e sabão neutro, sem torcer. Seque à sombra.</p></details>
+        <details class="guia-item"><summary>Que calcinha para cada roupa</summary><p>Roupa justa/clara: sem costura, tom da pele. Cintura alta: modelo de cintura alta. Vestido fluido: renda e fio.</p></details>
       </div>
     </div>
   </section>
 
-  <!-- ═══════════ NEWSLETTER + AJUDA WHATSAPP ═══════════ -->
+  <!-- ═══ 9. NOVIDADES + AJUDA WHATSAPP ═══ -->
   <section class="support-strip" aria-label="Novidades e ajuda">
     <div class="container support-strip__grid">
       <form class="newsletter" id="newsletter-form" novalidate>
         <svg class="newsletter__icon" aria-hidden="true"><use href="#icon-email"/></svg>
         <div class="newsletter__fields">
-          <label class="newsletter__label" for="newsletter-email">Receba novidades e ofertas exclusivas!</label>
+          <label class="newsletter__label" for="newsletter-email">Receba novidades e ofertas!</label>
           <input class="newsletter__input" type="email" id="newsletter-email" name="email"
                  placeholder="Seu e-mail aqui..." autocomplete="email" required
                  aria-describedby="newsletter-feedback">
@@ -639,7 +568,6 @@ body.carregando-ativo{overflow:hidden}
         <button class="button button--dark" type="submit">Cadastrar</button>
         <p class="newsletter__feedback" id="newsletter-feedback" role="status" aria-live="polite"></p>
       </form>
-
       <div class="help-whatsapp">
         <span class="help-whatsapp__icon" aria-hidden="true">
           <svg class="icon"><use href="#icon-whatsapp"/></svg>
@@ -655,6 +583,7 @@ body.carregando-ativo{overflow:hidden}
         </a>
       </div>
     </div>
+  </section>
   </section>
   <!-- ═══════════ PAGINA DA CATEGORIA (filtrar e ordenar) ═══════════ -->
   <section class="categoria-pagina" id="pagina-categoria" hidden aria-labelledby="categoria-pagina-titulo">
@@ -1262,5 +1191,35 @@ body.carregando-ativo{overflow:hidden}
 
 <script src="produtos.js"></script>
 <script src="app.js"></script>
+
+<!-- ═══ MOLDE DE TAMANHO: abre sobre a tela, sem rolar a pagina ═══ -->
+<div class="molde-tamanho" id="molde-tamanho" role="dialog" aria-modal="true"
+     aria-labelledby="molde-tamanho-titulo" hidden>
+  <div class="molde-tamanho__fundo" data-acao="fechar-molde-tamanho"></div>
+  <div class="molde-tamanho__caixa">
+    <button type="button" class="molde-tamanho__fechar" data-acao="fechar-molde-tamanho" aria-label="Fechar guia de tamanho">
+      <svg class="icon" aria-hidden="true"><use href="#icon-fechar"/></svg></button>
+    <h2 class="molde-tamanho__titulo" id="molde-tamanho-titulo">Descubra seu tamanho</h2>
+    <p class="molde-tamanho__ajuda">Meça em cm, fita justa sem apertar. Tabela de exemplo — a de cada peça manda.</p>
+    <form class="quiz-tamanho molde-tamanho__form" data-quiz-tamanho novalidate>
+      <label>Abaixo do busto<input type="number" inputmode="decimal" min="40" max="160" step="0.5" name="abaixoBusto" placeholder="Ex.: 78 cm"></label>
+      <label>Busto<input type="number" inputmode="decimal" min="50" max="180" step="0.5" name="busto" placeholder="Ex.: 94 cm"></label>
+      <label>Cintura<input type="number" inputmode="decimal" min="40" max="180" step="0.5" name="cintura" placeholder="Ex.: 74 cm"></label>
+      <label>Quadril<input type="number" inputmode="decimal" min="60" max="200" step="0.5" name="quadril" placeholder="Ex.: 102 cm"></label>
+      <button type="submit" class="button button--primary molde-tamanho__descobrir">Descobrir meu tamanho</button>
+    </form>
+    <div class="quiz-resultado" data-quiz-resultado aria-live="polite"></div>
+    <div data-meu-tamanho></div>
+    <div class="molde-tamanho__ver">
+      <p class="molde-tamanho__ver-rotulo" id="molde-categoria-rotulo">Ver peças no meu tamanho em:</p>
+      <div class="molde-tamanho__categorias" role="group" aria-labelledby="molde-categoria-rotulo" data-molde-categorias></div>
+      <button type="button" class="button button--primary molde-tamanho__ver-botao" data-acao="ver-meu-tamanho-categoria">Ver itens no meu tamanho</button>
+    </div>
+    <details class="guia-item molde-tamanho__tabela">
+      <summary>Ver tabela de medidas (cm)</summary>
+      <div id="guia-de-medidas"><div data-guia-medidas-geral></div></div>
+    </details>
+  </div>
+</div>
 </body>
 </html>
