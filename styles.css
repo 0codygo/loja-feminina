@@ -5741,3 +5741,16 @@ body .molde-videos__seta{display:grid!important;place-items:center;z-index:6;
   box-shadow:none;-webkit-tap-highlight-color:transparent}
 body .molde-videos--shopee .molde-videos__seta{background:rgba(154,52,18,.62)}
 body .molde-videos__seta:focus-visible{outline:3px solid #fff;outline-offset:2px}
+
+/* Videos prontos primeiro, "em breve" por ultimo (Edvaldo
+   2026-12-17 03:37): selo chapado vinho na loja e laranja nos
+   Achadinhos; play do card na mesma cor da origem. Sem degrade,
+   sem faixa: foto cover ponta a ponta (regra critica vigente). */
+body .video-card__em-breve{background:#5c0a24;background-image:none}
+body .videos--achadinhos .video-card__em-breve,
+body.em-achadinhos .video-card__em-breve{background:#c2410c;background-image:none}
+body .video-card--em-breve .video-card__play::after{
+  border-left-color:rgba(92,10,36,.85)}
+body .videos--achadinhos .video-card__play::after,
+body.em-achadinhos .video-card__play::after{
+  border-left-color:rgba(190,60,20,.85)}

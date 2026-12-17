@@ -3559,35 +3559,63 @@
       return { dados: v, produto: produto };
     }).filter(Boolean);
   }
+  /* Ordem dos carrosseis de videos (Edvaldo 2026-12-17 03:37):
+     primeiro TODOS os videos ja prontos daquela origem, na ordem
+     atual deles; depois, por ultimo, todos os itens ainda sem
+     video, com selo "em breve" -- rolam no carrossel como os
+     outros, mas clicar neles NAO abre molde nem video. */
+  function listaVideosCarrossel(tipo, permitidos) {
+    function permitido(produto) {
+      return !permitidos || permitidos.some(function (p) {
+        return p.id === produto.id;
+      });
+    }
+    var prontos = listaVideosValidos().filter(function (item) {
+      return (item.dados.tipo === "achadinho") ===
+        (tipo === "achadinho") && permitido(item.produto);
+    });
+    var idsProntos = {};
+    prontos.forEach(function (item) { idsProntos[item.produto.id] = true; });
+    var catalogo = tipo === "achadinho" ? achadinhos : produtosProprios;
+    var emBreve = catalogo.filter(function (produto) {
+      return !idsProntos[produto.id] && permitido(produto);
+    }).map(function (produto) {
+      return {
+        dados: {
+          id: "video-em-breve-" + produto.id, produtoId: produto.id,
+          tipo: tipo, titulo: produto.nome,
+          poster: produto.imagem || "", video: "", sequencias: []
+        },
+        produto: produto, emBreve: true
+      };
+    });
+    return prontos.concat(emBreve);
+  }
   function renderizarVideos() {
     var trilho = $("[data-videos-trilho]");
     if (!trilho) return;
-    var itens = listaVideosValidos().filter(function (item) {
-      return item.dados.tipo !== "achadinho";
-    });
+    var itens = listaVideosCarrossel("proprio");
     var secao = $("#videos");
     if (!itens.length) { if (secao) secao.hidden = true; return; }
     trilho.innerHTML = itens.map(function (item) {
-      return cartaoVideoHTML(item);
+      return cartaoVideoHTML(item, { emBreve: !!item.emBreve });
     }).join("");
     iniciarVideosAutomatico(trilho, itens.length, videosEstado,
       { autoAvancar: false });
     /* Sem bolinhas sob os vídeos (pedido do Edvaldo, print AMARO). */
   }
   /* Home: replica do comeco da loja em laranja Shopee. Videos
-     dos Achadinhos com selo "em breve" (ainda nao abrem tela
-     cheia) e, abaixo, Destaques dos Achadinhos em fileira. */
+     dos Achadinhos prontos primeiro e os "em breve" por ultimo
+     (sem abrir tela cheia), e abaixo Destaques em fileira. */
   function renderizarAchadinhosHome() {
     var trilho = $("[data-videos-achadinhos-home-trilho]");
     if (trilho) {
-      var itens = listaVideosValidos().filter(function (item) {
-        return item.dados.tipo === "achadinho";
-      });
+      var itens = listaVideosCarrossel("achadinho");
       var secao = $("#videos-achadinhos-home");
       if (!itens.length) { if (secao) secao.hidden = true; }
       else {
         trilho.innerHTML = itens.map(function (item) {
-          return cartaoVideoHTML(item);
+          return cartaoVideoHTML(item, { emBreve: !!item.emBreve });
         }).join("");
         iniciarVideosAutomatico(trilho, itens.length,
           videosAchadinhosHomeEstado, { autoAvancar: true });
@@ -6033,10 +6061,7 @@
         if (destaquesAch.length < 3) {
           destaquesAch = disponiveis.slice(0, 6);
         }
-        var videosAch = listaVideosValidos().filter(function (item) {
-          return item.dados.tipo === "achadinho" &&
-            disponiveis.some(function (p) { return p.id === item.produto.id; });
-        });
+        var videosAch = listaVideosCarrossel("achadinho", disponiveis);
         var topoAchadinhos =
           '<section class="achadinhos-topo" aria-label="Destaques dos Achadinhos">' +
           '<h3 class="fileira-achadinhos__titulo">Destaques dos Achadinhos</h3>' +
@@ -6049,7 +6074,9 @@
               '<p class="videos__olho">Veja a peça de pertinho</p>' +
               '<h3 class="videos__titulo-achadinhos">Vídeos dos Achadinhos</h3>' +
               '<div class="videos__palco"><div class="videos__trilho" data-videos-achadinhos-trilho>' +
-              videosAch.map(cartaoVideoHTML).join("") +
+              videosAch.map(function (item) {
+                return cartaoVideoHTML(item, { emBreve: !!item.emBreve });
+              }).join("") +
               "</div></div></section>"
             : "");
         grade.innerHTML = topoAchadinhos + nomesFileiras.map(function (categoria) {
