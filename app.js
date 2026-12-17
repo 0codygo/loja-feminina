@@ -144,6 +144,97 @@
       .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
 
+  /* Fundo proprio de cada foto (Edvaldo 02:11): a peca fica
+     inteira (contain) e o fundo DELA preenche todo o campo da
+     foto -- largura e altura -- sem faixa no meio e sem emenda,
+     em vez de um fundo unico igual para todas. Cada campo recebe
+     a propria imagem como --foto-fundo (camada ampliada e
+     desfocada atras, ver .foto-campo no CSS) e a cor amostrada
+     das bordas da imagem como base. Vale para cards, Quick View,
+     galeria, miniaturas, videos (poster), carrinho, favoritos,
+     busca, Achadinhos e loja propria, celular e PC. Hero e
+     banners, que ja ocupam a area inteira, ficam de fora. */
+  var CAMPOS_FOTO = ".produto-visual,.product-card__media," +
+    ".quickview__slide,.quickview__miniatura," +
+    ".product-gallery__slide,.zoom-foto__slide," +
+    ".molde-videos__placeholder,.video-card__placeholder," +
+    ".lista-lateral__foto,.item-visual,.resultado-busca__foto," +
+    ".complete-conjunto__foto,.menu-categoria__foto";
+  var FOTOS_ELEMENTO = "img.video-card__mini," +
+    "img.molde-videos__produto-mini,img.categoria-pagina__foto," +
+    "img.category-card__foto,img.cart-item__image," +
+    "img.product-card__image";
+  function amostrarFundoFoto(img, alvo) {
+    function pintar() {
+      try {
+        var c = document.createElement("canvas");
+        c.width = 16; c.height = 20;
+        var ctx = c.getContext("2d");
+        ctx.drawImage(img, 0, 0, 16, 20);
+        var d = ctx.getImageData(0, 0, 16, 20).data;
+        var pontos = [[0, 0], [8, 0], [15, 0], [0, 10], [15, 10],
+          [0, 19], [8, 19], [15, 19]];
+        var canais = [[], [], []];
+        pontos.forEach(function (p) {
+          var i = (p[1] * 16 + p[0]) * 4;
+          canais[0].push(d[i]); canais[1].push(d[i + 1]);
+          canais[2].push(d[i + 2]);
+        });
+        var cor = canais.map(function (lista) {
+          lista.sort(function (a, b) { return a - b; });
+          return lista[Math.floor(lista.length / 2)];
+        });
+        alvo.style.backgroundColor =
+          "rgb(" + cor[0] + "," + cor[1] + "," + cor[2] + ")";
+      } catch (e) { /* sem amostra: fica a camada desfocada */ }
+    }
+    if (img.complete && img.naturalWidth) pintar();
+    else img.addEventListener("load", pintar, { once: true });
+  }
+  function aplicarFundoProprio(raiz) {
+    if (!raiz || !raiz.querySelectorAll) return;
+    raiz.querySelectorAll(CAMPOS_FOTO).forEach(function (campo) {
+      var img = campo.querySelector(":scope > img");
+      if (!img || !img.getAttribute("src")) return;
+      if (campo.dataset.fundoFoto === img.getAttribute("src")) return;
+      campo.dataset.fundoFoto = img.getAttribute("src");
+      campo.classList.add("foto-campo");
+      campo.style.setProperty("--foto-fundo",
+        'url("' + img.getAttribute("src").replace(/"/g, "%22") + '")');
+      amostrarFundoFoto(img, campo);
+    });
+    raiz.querySelectorAll(FOTOS_ELEMENTO).forEach(function (img) {
+      if (!img.getAttribute("src")) return;
+      if (img.dataset.fundoFoto === img.getAttribute("src")) return;
+      img.dataset.fundoFoto = img.getAttribute("src");
+      img.classList.add("foto-propria");
+      amostrarFundoFoto(img, img);
+    });
+    raiz.querySelectorAll("video.molde-videos__midia[poster]")
+      .forEach(function (vd) {
+        var item = vd.closest(".molde-videos__item");
+        if (!item || item.dataset.fundoFoto === vd.getAttribute("poster")) {
+          return;
+        }
+        item.dataset.fundoFoto = vd.getAttribute("poster");
+        item.classList.add("foto-campo");
+        item.style.setProperty("--foto-fundo",
+          'url("' + vd.getAttribute("poster").replace(/"/g, "%22") + '")');
+      });
+  }
+  if (document.body && window.MutationObserver) {
+    aplicarFundoProprio(document.body);
+    var fundoTimer = null;
+    new MutationObserver(function () {
+      window.clearTimeout(fundoTimer);
+      fundoTimer = window.setTimeout(function () {
+        aplicarFundoProprio(document.body);
+      }, 30);
+    }).observe(document.body, { childList: true, subtree: true });
+  } else if (document.body) {
+    aplicarFundoProprio(document.body);
+  }
+
   function normalizar(texto) {
     return String(texto == null ? "" : texto)
       .toLowerCase()
