@@ -5636,3 +5636,45 @@ body .video-card__faixa .fundo-unico-mini{width:46px;height:46px;
 body .molde-videos__produto .fundo-unico-mini,
 body [data-molde-videos-produto] .fundo-unico-mini{width:52px;height:52px;
   border-radius:12px}
+
+/* Banners de ponta a ponta, sem branco lateral (Edvaldo 02:44,
+   print do simulador PC): Achadinhos, Destaques e o fundo de
+   cada categoria (loja e Shopee) cobrem toda a largura da
+   tela, sem teto de 900px e sem margem branca dos lados --
+   fundo de verdade, nao PNG colado no meio. Nos banners
+   grandes, a imagem usa versao larga com as laterais
+   estendidas a partir do proprio banner (espelho suavizado
+   das bordas), texto/peca centrais preservados, sem achatar
+   e sem cortar o importante. Banner continua sem clique.
+   Celular e PC. */
+body.pagina-achadinhos-shopee .categoria-pagina__banner-achadinhos,
+body.pagina-destaques-loja .categoria-pagina__banner-destaques{
+  width:100vw;max-width:none;margin-inline:calc(50% - 50vw);
+  border-radius:0}
+body.pagina-achadinhos-shopee .categoria-pagina__banner-achadinhos{
+  background-image:url("assets/novo/banner-achadinhos-shopee-largo.webp");
+  background-size:cover;background-position:center}
+body.pagina-destaques-loja .categoria-pagina__banner-destaques{
+  background-image:url("assets/novo/banner-destaques-loja-largo.webp");
+  background-size:cover;background-position:center}
+body.pagina-achadinhos-shopee .categoria-pagina__cabecalho-texto,
+body.pagina-destaques-loja .categoria-pagina__cabecalho-texto{
+  width:100%;max-width:none;margin-inline:0}
+@media(min-width:821px){
+  body.pagina-achadinhos-shopee .categoria-pagina__banner-achadinhos,
+  body.pagina-destaques-loja .categoria-pagina__banner-destaques{
+    aspect-ratio:auto;height:clamp(380px,40vw,540px)}}
+@media(max-width:820px){
+  body.pagina-achadinhos-shopee .categoria-pagina__banner-achadinhos,
+  body.pagina-destaques-loja .categoria-pagina__banner-destaques{
+    border-radius:0}}
+/* Fundo de cada categoria tambem de ponta a ponta */
+body.categoria-shopee-fundo .categoria-pagina__cabecalho,
+body.categoria-loja-fundo .categoria-pagina__cabecalho{
+  width:100vw;max-width:none;margin-inline:calc(50% - 50vw);
+  border-radius:0;border-left:none;border-right:none;
+  padding-inline:max(24px,calc((100vw - 1280px)/2 + 24px))}
+@media(max-width:820px){
+  body.categoria-shopee-fundo .categoria-pagina__cabecalho,
+  body.categoria-loja-fundo .categoria-pagina__cabecalho{
+    padding-inline:16px;border-radius:0}}
