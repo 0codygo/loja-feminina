@@ -5703,3 +5703,22 @@ body .molde-videos--shopee .molde-videos__ponto.ativo{
 body .video-card__progresso{box-shadow:none}
 body .videos-achadinhos-home__ver{background:#c2410c;
   background-image:none;box-shadow:none}
+
+/* Videos SEM faixa separada (Edvaldo 03:00, print Achadinhos):
+   atras do selo EM BREVE aparecia faixa cinza/azulada no topo
+   do card (e outra embaixo). Causa: poster 4/5 em contain num
+   quadro 9/14.6 -- sobrava area em cima/embaixo pintada com
+   --fundo-video-peca, diferente do fundo da foto.
+   Agora foto/video preenche o card/molde inteiro, de ponta a
+   ponta (cover), sem sobra e sem emenda: selo EM BREVE, play
+   e faixa do produto ficam por cima da foto. Vale Videos da
+   loja e Achadinhos, celular e PC, card e molde/tela cheia.
+   Sem degrade, sem blur, sem sombra nova. */
+body .video-card__placeholder{overflow:hidden;padding:0}
+body .video-card__placeholder>img,
+body .molde-videos__placeholder>img{
+  position:absolute;inset:0;width:100%;height:100%;
+  display:block;object-fit:cover!important;object-position:center}
+body .molde-videos__placeholder{overflow:hidden}
+body .molde-videos__midia{object-fit:cover!important;object-position:center}
+body .video-card__midia{object-fit:cover;object-position:center}
