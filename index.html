@@ -6,7 +6,7 @@
 <title>SUA MARCA | Moda Feminina e Achadinhos da Shopee</title>
 <meta name="description" content="Lingerie, pijamas, bodies e moda feminina na Loja Própria, mais achadinhos selecionados da Shopee. Site de teste com produtos fictícios.">
 <meta name="robots" content="noindex, nofollow">
-<meta name="loja-versao" content="20261217-012100">
+<meta name="loja-versao" content="20261217-012200">
 <meta name="theme-color" content="#ffffff">
 <meta property="og:type" content="website"><meta property="og:locale" content="pt_BR">
 <meta property="og:site_name" content="SUA MARCA">
@@ -70,7 +70,7 @@ body.carregando-ativo{overflow:hidden}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Great+Vibes&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Great+Vibes&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="styles.css?v=20261217-012100" id="css-principal" onload="window.__cssPrincipalOk=true" onerror="window.__cssPrincipalErro=true">
+<link rel="stylesheet" href="styles.css?v=20261217-012200" id="css-principal" onload="window.__cssPrincipalOk=true" onerror="window.__cssPrincipalErro=true">
 </head>
 <body class="carregando-ativo">
 <div id="carregando" role="status" aria-live="polite" aria-label="Carregando a loja">
@@ -296,7 +296,7 @@ body.carregando-ativo{overflow:hidden}
   </nav>
 </aside>
 
-<main id="conteudo">
+<main id="conteudo" tabindex="-1">
   <!-- ═══ 1. DESTAQUES ARRASTAVEIS (banner principal em loop circular,
        dedo/setinhas/pontinhos, SEM autoplay — pedido do Edvaldo) ═══ -->
   <section class="hero" id="inicio" aria-label="Destaques da loja">
@@ -1095,7 +1095,7 @@ body.carregando-ativo{overflow:hidden}
           Pedir agora no WhatsApp
         </button>
       </div>
-      <a class="button button--shopee button--block product-modal__shopee" id="product-modal-shopee-link" href="#"
+      <a class="button button--shopee button--block product-modal__shopee" id="product-modal-shopee-link" href="https://shopee.com.br"
          target="_blank" rel="noopener sponsored" hidden>
         <svg class="icon btn-shopee-icone" aria-hidden="true"><use href="#icon-shopee"/></svg>
         Ver na Shopee
@@ -1176,7 +1176,7 @@ body.carregando-ativo{overflow:hidden}
         Adicionar ao pedido
       </button>
       <!-- Achadinhos (afiliado) -->
-      <a class="button button--shopee" data-product-shopee-link href="#"
+      <a class="button button--shopee" data-product-shopee-link href="https://shopee.com.br"
          target="_blank" rel="noopener sponsored" hidden>
         <svg class="icon btn-shopee-icone" aria-hidden="true"><use href="#icon-shopee"/></svg>
         Ver na Shopee
@@ -1264,8 +1264,8 @@ body.carregando-ativo{overflow:hidden}
     id="aviso-cookies-ok">Entendi</button>
 </div>
 
-<script src="produtos.js?v=20261217-012100"></script>
-<script src="app.js?v=20261217-012100"></script>
+<script src="produtos.js?v=20261217-012200"></script>
+<script src="app.js?v=20261217-012200"></script>
 
 <!-- ═══ MOLDE DE TAMANHO: abre sobre a tela, sem rolar a pagina ═══ -->
 <div class="molde-tamanho" id="molde-tamanho" role="dialog" aria-modal="true"
@@ -1345,11 +1345,27 @@ body.carregando-ativo{overflow:hidden}
   ["pointerdown","keydown","touchstart","wheel"].forEach(function(ev){
     window.addEventListener(ev, function(){ ultimaInteracao = Date.now(); }, {passive:true});
   });
+  function decodificarSeguro(texto){
+    try { return decodeURIComponent(texto); } catch (e) { return texto; }
+  }
+  /* Extrai e normaliza o alvo interno do htmlpreview
+     (github.com/dono/repo/blob/ramo/.../arquivo.html), tolerando
+     maiusculas no esquema/host/blob, barra final e parametros
+     extras depois do alvo (&foo, ?v= antigo). Percent malformado
+     nao lanca erro: devolve null e a URL atual fica intacta. */
+  function extrairAlvo(search){
+    var bruto = decodificarSeguro(String(search || "").replace(/^\?/, ""));
+    var m = bruto.match(/https:\/\/github\.com\/[^/?#&\s]+\/[^/?#&\s]+\/blob\/[^/?#&\s]+\/[^\s?#&]*?\.html\/?/i);
+    if (!m) return null;
+    return m[0].replace(/\/$/, "")
+      .replace(/^https:\/\/github\.com\//i, "https://github.com/")
+      .replace(/\/blob\//i, "/blob/");
+  }
   function urlVersao(){
     var bust = "?t=" + Date.now();
     if (location.hostname === "htmlpreview.github.io") {
-      var alvo = decodeURIComponent(location.search.slice(1));
-      var m = alvo.match(/github\.com\/([^/]+)\/([^/]+)\/blob\/([^/]+)\//);
+      var alvo = decodificarSeguro(location.search.slice(1));
+      var m = alvo.match(/github\.com\/([^/?#&]+)\/([^/?#&]+)\/blob\/([^/?#&]+)\//i);
       if (m) return "https://raw.githubusercontent.com/" + m[1] + "/" + m[2] + "/" + m[3] + "/versao.json" + bust;
     }
     return "versao.json" + bust;
@@ -1406,8 +1422,8 @@ body.carregando-ativo{overflow:hidden}
          uma <base> apontando para o GitHub, entao caminho relativo
          (location.pathname + "?...") resolvia para github.com e a
          pessoa caia no dashboard do GitHub em vez de voltar a loja. */
-      var alvo = decodeURIComponent(location.search.slice(1)).split("#")[0].split("?")[0];
-      if (/^https:\/\/github\.com\/[^/]+\/[^/]+\/blob\/[^/]+\/.+\.html$/.test(alvo)) {
+      var alvo = extrairAlvo(location.search);
+      if (alvo) {
         destino.search = "?" + alvo + "?v=" + pendente + "-" + Date.now();
       }
       /* alvo estranho: mantem a URL atual como esta, so troca a ancora */
@@ -1419,10 +1435,29 @@ body.carregando-ativo{overflow:hidden}
        sendo esta mesma pagina da loja (mesma origem e mesmo caminho,
        nunca github.com). Qualquer duvida: NAO navega — avisa e a
        versao nova entra na proxima abertura da loja. */
+    /* A trava compara tambem o ALVO na search: no htmlpreview outro
+       repo/arquivo tem o mesmo pathname "/", entao origem+caminho
+       sozinhos nao bastam — o destino tem de apontar para o mesmo
+       alvo interno atual (ou manter a search intacta se o alvo for
+       estranho). Fora do htmlpreview, os parametros (menos o ?v=)
+       tem de ser os mesmos. */
+    var searchOk;
+    if (location.hostname === "htmlpreview.github.io") {
+      var alvoAtual = extrairAlvo(location.search);
+      searchOk = alvoAtual
+        ? extrairAlvo(destino.search) === alvoAtual
+        : destino.search === location.search;
+    } else {
+      var paramsAtual = new URLSearchParams(location.search);
+      var paramsDestino = new URLSearchParams(destino.search);
+      paramsAtual.delete("v"); paramsDestino.delete("v");
+      searchOk = paramsAtual.toString() === paramsDestino.toString();
+    }
     var seguro = destino.origin === location.origin &&
       destino.pathname === location.pathname &&
       destino.hostname !== "github.com" &&
-      destino.hostname !== "raw.githubusercontent.com";
+      destino.hostname !== "raw.githubusercontent.com" &&
+      searchOk;
     if (!seguro) {
       mostrarPilula("Nova versão da loja — feche e abra de novo para atualizar", false);
       return;

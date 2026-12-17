@@ -1089,7 +1089,7 @@
   }
 
   function cardAchadinhoHTML(produto, indisponivel, indiceEntrada) {
-    var href = produto.url && /^https?:\/\//i.test(produto.url) ? produto.url : "#";
+    var href = produto.url && /^https?:\/\//i.test(produto.url) ? produto.url : "https://shopee.com.br";
     return '<article class="produto-card product-card achadinho-card item-entrando' + (indisponivel ? " is-indisponivel" : "") + '"' + estiloEntrada(indiceEntrada) + ' data-product-card data-id="' +
       escaparHTML(produto.id) + '">' +
       (indisponivel ? '<span class="produto-selo produto-selo--indisponivel">Indisponível</span>' : seloHTML(produto)) +
@@ -1121,7 +1121,7 @@
      botão para a Shopee e nunca entra na sacola daqui. */
   function listaLateralHTML(produto, indisponivel, indiceEntrada, contexto) {
     var ehAchadinho = produto.tipo === "achadinho";
-    var href = produto.url && /^https?:\/\//i.test(produto.url) ? produto.url : "#";
+    var href = produto.url && /^https?:\/\//i.test(produto.url) ? produto.url : "https://shopee.com.br";
     var acao = indisponivel || produto.esgotado
       ? '<span class="lista-lateral__botao is-disabled" aria-disabled="true">' +
         (indisponivel ? "Indisponível" : "Esgotado") + "</span>"
@@ -4223,7 +4223,7 @@
         "prazo e troca.</p>" +
         '<ul class="cart-items">' +
         estado.carrinhoAchadinhos.map(function (item) {
-          var href = item.url && /^https?:\/\//i.test(item.url) ? item.url : "#";
+          var href = item.url && /^https?:\/\//i.test(item.url) ? item.url : "https://shopee.com.br";
           var visual = item.imagem
             ? '<img src="' + escaparHTML(item.imagem) + '" alt="">'
             : '<span aria-hidden="true">' + escaparHTML(item.emoji || "🛍️") + "</span>";
@@ -6895,6 +6895,19 @@
           /* Navegacao para secao: handler unico (menu, nav PC, logo,
              rodape, showcase). preventDefault + pilha + rola apos a
              transicao quando sai de categoria/desejos. */
+          /* Skip-link: interceptar para nao resolver "#conteudo"
+             contra a <base> do htmlpreview e sair da loja. */
+          var linkPular = evento.target.closest(
+            'a.skip-link, a[href="#conteudo"]');
+          if (linkPular) {
+            evento.preventDefault();
+            var conteudo = document.getElementById("conteudo");
+            if (conteudo) {
+              conteudo.focus({preventScroll: true});
+              conteudo.scrollIntoView();
+            }
+            return;
+          }
           var linkGuia = evento.target.closest(
             'a[href="#guia-de-medidas"], a[href="#guia-de-tamanho"], ' +
             'a[href="#descubra-seu-tamanho"]');
