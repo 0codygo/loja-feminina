@@ -5667,6 +5667,141 @@
     });
   }
 
+
+  /* Banner/fundo UNICO de cada categoria (Edvaldo 02:41): cada
+     categoria tem o seu desenho no topo, um so da loja e um so
+     da Shopee, diferentes entre si. Desenho leve gerado por
+     codigo (SVG na hora, sem arquivo novo), preenchendo o
+     branco do cabecalho atras do nome, da frase, da contagem e
+     da foto, sem aumentar a altura do topo. Categoria aberta
+     em "Todas" usa o desenho da loja; filtrando Achadinhos,
+     troca para o desenho Shopee daquela categoria. */
+  var FUNDO_CATEGORIA = {
+    "lingerie":   { motivo: "renda",    matizLoja: 340, matizShopee: 16 },
+    "calcinhas":  { motivo: "lacos",    matizLoja: 326, matizShopee: 24 },
+    "pijamas":    { motivo: "lua",      matizLoja: 292, matizShopee: 30 },
+    "roupas":     { motivo: "ondas",    matizLoja: 352, matizShopee: 12 },
+    "bodies":     { motivo: "brilhos",  matizLoja: 314, matizShopee: 20 },
+    "acessorios": { motivo: "gemas",    matizLoja: 32,  matizShopee: 36 },
+    "ofertas":    { motivo: "etiquetas",matizLoja: 356, matizShopee: 8 },
+    "novidades":  { motivo: "flores",   matizLoja: 332, matizShopee: 27 }
+  };
+  var fundoCategoriaCache = {};
+  function fundoCategoria(nomeNorm, shopee) {
+    var chave = nomeNorm + "|" + (shopee ? "shopee" : "loja");
+    if (fundoCategoriaCache[chave]) return fundoCategoriaCache[chave];
+    var info = FUNDO_CATEGORIA[nomeNorm] ||
+      { motivo: "brilhos", matizLoja: 338, matizShopee: 18 };
+    var matiz = shopee ? info.matizShopee : info.matizLoja;
+    var sat = shopee ? 78 : 52;
+    var base = "hsl(" + matiz + "," + sat + "%,94%)";
+    var forma = "hsl(" + matiz + "," + (sat + 6) + "%,78%)";
+    var forma2 = "hsl(" + ((matiz + 22) % 360) + "," + sat + "%,85%)";
+    var semente = shopee ? 987654321 : 123456789;
+    for (var k = 0; k < nomeNorm.length; k++) {
+      semente = (semente ^ nomeNorm.charCodeAt(k)) * 16777619;
+    }
+    var estadoRng = semente >>> 0;
+    function rng() {
+      estadoRng = (estadoRng + 0x6D2B79F5) >>> 0;
+      var t = estadoRng;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    }
+    function motivo(x, y, r, cor, op, giro) {
+      var m = info.motivo;
+      if (m === "renda") {
+        return '<path d="M' + (x - r * 2) + " " + y + " a" + r + " " + r +
+          " 0 0 1 " + (r * 2) + ' 0 a' + r + " " + r + " 0 0 1 " +
+          (r * 2) + ' 0" fill="none" stroke="' + cor +
+          '" stroke-width="3" stroke-linecap="round" opacity="' + op + '"/>' +
+          '<circle cx="' + x + '" cy="' + (y + r * 0.9) + '" r="2.6" fill="' +
+          cor + '" opacity="' + op + '"/>';
+      }
+      if (m === "lacos") {
+        return '<g transform="translate(' + x + " " + y + ") rotate(" + giro +
+          ')" opacity="' + op + '" fill="' + cor + '">' +
+          '<ellipse cx="' + (-r) + '" cy="0" rx="' + r + '" ry="' +
+          (r * 0.62) + '" transform="rotate(-24)"/>' +
+          '<ellipse cx="' + r + '" cy="0" rx="' + r + '" ry="' +
+          (r * 0.62) + '" transform="rotate(24)"/>' +
+          '<circle r="' + (r * 0.34) + '"/></g>';
+      }
+      if (m === "lua") {
+        return '<path d="M' + (x + r) + " " + (y - r * 1.4) + " A" +
+          (r * 1.5) + " " + (r * 1.5) + " 0 1 0 " + (x + r) + " " +
+          (y + r * 1.4) + " A" + (r * 1.15) + " " + (r * 1.15) +
+          ' 0 1 1 ' + (x + r) + " " + (y - r * 1.4) + ' Z" fill="' + cor +
+          '" opacity="' + op + '"/>' +
+          '<circle cx="' + (x + r * 2.1) + '" cy="' + (y - r) +
+          '" r="2.8" fill="' + cor + '" opacity="' + op + '"/>';
+      }
+      if (m === "ondas") {
+        return '<path d="M' + (x - r * 3) + " " + y + " q" + (r * 1.5) +
+          " " + (-r * 1.6) + " " + (r * 3) + ' 0 t' + (r * 3) + " 0 t" +
+          (r * 3) + ' 0" fill="none" stroke="' + cor +
+          '" stroke-width="3.2" stroke-linecap="round" opacity="' + op + '"/>';
+      }
+      if (m === "gemas") {
+        return '<path d="M' + x + " " + (y - r * 1.5) + " L" + (x + r * 1.2) +
+          " " + (y - r * 0.4) + " L" + x + " " + (y + r * 1.6) + " L" +
+          (x - r * 1.2) + " " + (y - r * 0.4) + ' Z" fill="' + cor +
+          '" opacity="' + op + '"/><path d="M' + (x - r * 1.2) + " " +
+          (y - r * 0.4) + " L" + (x + r * 1.2) + " " + (y - r * 0.4) +
+          '" stroke="#ffffff" stroke-width="2" opacity="' + op + '"/>';
+      }
+      if (m === "etiquetas") {
+        return '<g transform="translate(' + x + " " + y + ") rotate(" + giro +
+          ')" opacity="' + op + '">' +
+          '<path d="M' + (-r * 1.7) + " " + (-r) + " L" + (r * 0.6) + " " +
+          (-r) + " L" + (r * 1.8) + " 0 L" + (r * 0.6) + " " + r + " L" +
+          (-r * 1.7) + " " + r + ' Z" fill="' + cor + '"/>' +
+          '<circle cx="' + (-r * 1.15) + '" cy="0" r="' + (r * 0.3) +
+          '" fill="#ffffff"/></g>';
+      }
+      if (m === "flores") {
+        var flor = "";
+        for (var p = 0; p < 5; p++) {
+          var ang = (p / 5) * Math.PI * 2 + giro * Math.PI / 180;
+          flor += '<circle cx="' + (x + Math.cos(ang) * r).toFixed(1) +
+            '" cy="' + (y + Math.sin(ang) * r).toFixed(1) + '" r="' +
+            (r * 0.66).toFixed(1) + '" fill="' + cor + '" opacity="' +
+            op + '"/>';
+        }
+        return flor + '<circle cx="' + x + '" cy="' + y + '" r="' +
+          (r * 0.4) + '" fill="#ffffff" opacity="' + op + '"/>';
+      }
+      /* brilhos */
+      return '<path d="M' + x + " " + (y - r * 1.9) + " L" +
+        (x + r * 0.48) + " " + (y - r * 0.48) + " L" + (x + r * 1.9) +
+        " " + y + " L" + (x + r * 0.48) + " " + (y + r * 0.48) +
+        " L" + x + " " + (y + r * 1.9) + " L" + (x - r * 0.48) + " " +
+        (y + r * 0.48) + " L" + (x - r * 1.9) + " " + y + " L" +
+        (x - r * 0.48) + " " + (y - r * 0.48) + ' Z" fill="' + cor +
+        '" opacity="' + op + '"/>';
+    }
+    var pecas = ['<rect width="1200" height="360" fill="' + base + '"/>',
+      '<circle cx="' + (shopee ? 90 : 1110) + '" cy="-40" r="190" fill="' +
+        forma2 + '" opacity="0.55"/>',
+      '<circle cx="' + (shopee ? 1140 : 60) + '" cy="400" r="160" fill="' +
+        forma2 + '" opacity="0.45"/>'];
+    for (var n = 0; n < 26; n++) {
+      var x = Math.round(30 + rng() * 1140);
+      var y = Math.round(24 + rng() * 312);
+      var r = 9 + rng() * 13;
+      var cor = n % 3 === 2 ? forma2 : forma;
+      var op = (0.30 + rng() * 0.28).toFixed(2);
+      var giro = Math.round(rng() * 50 - 25);
+      pecas.push(motivo(x, y, r, cor, op, giro));
+    }
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="1200" ' +
+      'height="360" viewBox="0 0 1200 360">' + pecas.join("") + "</svg>";
+    var fundo = 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
+    fundoCategoriaCache[chave] = fundo;
+    return fundo;
+  }
+
   function atualizarTemaAchadinhos() {
     var nome = normalizar(estado.paginaCategoria || "");
     var ehAchadinhos = nome === "achadinhos da shopee" ||
@@ -5687,18 +5822,28 @@
        Ofertas nao ganham esse fundo. Ao trocar o filtro para
        Loja Propria/Todos, o fundo sai junto. */
     var paginasSemFundoShopee = ["achadinhos da shopee",
-      "destaques da loja", "loja propria", "ofertas"];
-    document.body.classList.toggle("categoria-shopee-fundo",
-      estado.origemCategoria === "achadinho" &&
-      paginasSemFundoShopee.indexOf(nome) === -1);
+      "destaques da loja", "loja propria"];
+    var ehCategoriaComFundo = !!estado.paginaCategoria &&
+      paginasSemFundoShopee.indexOf(nome) === -1;
+    var fundoShopee = ehCategoriaComFundo &&
+      estado.origemCategoria === "achadinho";
+    document.body.classList.toggle("categoria-shopee-fundo", fundoShopee);
+    if (ehCategoriaComFundo) {
+      document.body.style.setProperty("--fundo-categoria",
+        fundoCategoria(nome, fundoShopee));
+      document.body.setAttribute("data-fundo-categoria",
+        nome + "|" + (fundoShopee ? "shopee" : "loja"));
+    } else {
+      document.body.style.removeProperty("--fundo-categoria");
+      document.body.removeAttribute("data-fundo-categoria");
+    }
     /* Fundo leve da loja (Edvaldo 02:19/02:26): espelho do fundo
        Shopee para toda categoria comum da loja propria, fundo
        rosa clarinho com ondas vinho/rosa suaves, lotus
        translucidos e brilhinhos, so de fundo. Destaques, Loja
        Propria geral, Achadinhos, Ofertas e Todos sem esse fundo. */
     document.body.classList.toggle("categoria-loja-fundo",
-      estado.origemCategoria === "proprio" &&
-      paginasSemFundoShopee.indexOf(nome) === -1);
+      ehCategoriaComFundo && !fundoShopee);
     var troca = $("[data-loja-switch]");
     if (troca) {
       var mostrar = ["ofertas", "achadinhos da shopee", "loja propria"]

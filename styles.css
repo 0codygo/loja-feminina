@@ -5521,7 +5521,10 @@ body .foto-campo .produto-selo{z-index:2}
 body img.foto-propria{object-fit:contain!important;
   object-position:center;background-color:#e8e1da}
 
-/* Fundo leve da Shopee nas categorias Achadinhos (Edvaldo
+/* Banner/fundo UNICO de cada categoria, lado Shopee (Edvaldo 02:41):
+   desenho proprio de cada categoria gerado no app.js
+   (--fundo-categoria), diferente do desenho da loja.
+   Fundo leve da Shopee nas categorias Achadinhos (Edvaldo
    02:19, imagem enviada por ele): toda categoria comum
    filtrada em Achadinhos (Pijamas, Lingerie etc.) ganha o
    fundo clarinho rosado/laranja suave atras do cabecalho --
@@ -5537,9 +5540,9 @@ body img.foto-propria{object-fit:contain!important;
    com o banner dela; loja propria e Todos sem esse fundo. */
 body.categoria-shopee-fundo .categoria-pagina__cabecalho{
   position:relative;isolation:isolate;overflow:hidden;
-  margin:10px 0 14px;padding:22px 24px;min-height:196px;
+  margin:10px 0 14px;padding:18px 24px;min-height:176px;
   border-radius:22px;border:1px solid #f6c9b8;
-  background:url("assets/novo/fundo-categoria-shopee-pc.webp")
+  background:var(--fundo-categoria)
     center/100% 100% no-repeat #fde7da;
   box-shadow:0 10px 26px rgba(231,51,16,.10)}
 body.categoria-shopee-fundo .categoria-pagina__cabecalho-texto,
@@ -5552,27 +5555,29 @@ body.categoria-shopee-fundo .categoria-pagina__descricao{
 body.categoria-shopee-fundo .categoria-pagina__contagem{
   color:#a3270d}
 body.categoria-shopee-fundo .categoria-pagina__foto{
-  box-shadow:0 12px 28px rgba(194,42,12,.20)}
+  width:196px;box-shadow:0 12px 28px rgba(194,42,12,.20)}
 @media(max-width:820px){
   body.categoria-shopee-fundo .categoria-pagina__cabecalho{
-    margin:8px 0 12px;padding:16px;gap:12px;
-    min-height:clamp(168px,52vw,224px);border-radius:18px;
-    background-image:url("assets/novo/fundo-categoria-shopee.webp")}}
+    margin:8px 0 12px;padding:14px 16px;gap:12px;
+    min-height:128px;border-radius:18px}
+  body.categoria-shopee-fundo .categoria-pagina__foto{width:80px}}
 @media(max-width:360px){
   body.categoria-shopee-fundo .categoria-pagina__cabecalho{
     padding:14px;gap:10px}
-  body.categoria-shopee-fundo .categoria-pagina__foto{width:76px}}
+  body.categoria-shopee-fundo .categoria-pagina__foto{width:72px}}
 
-/* Fundo leve da loja nas categorias proprias (Edvaldo 02:19,
+/* Banner/fundo UNICO de cada categoria, lado loja (Edvaldo 02:41):
+   desenho proprio de cada categoria gerado no app.js.
+   Fundo leve da loja nas categorias proprias (Edvaldo 02:19,
    aprovado 02:26): espelho do fundo Shopee, rosa clarinho com
    ondas vinho/rosa suaves, lotus translucidos e brilhinhos,
    so de fundo, sem atrapalhar titulo/subtitulo/contagem/foto.
    background-size 100% 100%: nada cortado; PC usa versao larga. */
 body.categoria-loja-fundo .categoria-pagina__cabecalho{
   position:relative;isolation:isolate;overflow:hidden;
-  margin:10px 0 14px;padding:22px 24px;min-height:196px;
+  margin:10px 0 14px;padding:18px 24px;min-height:176px;
   border-radius:22px;border:1px solid #f3cdd8;
-  background:url("assets/novo/fundo-categoria-loja-pc.webp")
+  background:var(--fundo-categoria)
     center/100% 100% no-repeat #fdeef2;
   box-shadow:0 10px 26px rgba(92,10,36,.10)}
 body.categoria-loja-fundo .categoria-pagina__cabecalho-texto,
@@ -5585,16 +5590,16 @@ body.categoria-loja-fundo .categoria-pagina__descricao{
 body.categoria-loja-fundo .categoria-pagina__contagem{
   color:#7a1233}
 body.categoria-loja-fundo .categoria-pagina__foto{
-  box-shadow:0 12px 28px rgba(92,10,36,.20)}
+  width:196px;box-shadow:0 12px 28px rgba(92,10,36,.20)}
 @media(max-width:820px){
   body.categoria-loja-fundo .categoria-pagina__cabecalho{
-    margin:8px 0 12px;padding:16px;gap:12px;
-    min-height:clamp(168px,52vw,224px);border-radius:18px;
-    background-image:url("assets/novo/fundo-categoria-loja.webp")}}
+    margin:8px 0 12px;padding:14px 16px;gap:12px;
+    min-height:128px;border-radius:18px}
+  body.categoria-loja-fundo .categoria-pagina__foto{width:80px}}
 @media(max-width:360px){
   body.categoria-loja-fundo .categoria-pagina__cabecalho{
     padding:14px;gap:10px}
-  body.categoria-loja-fundo .categoria-pagina__foto{width:76px}}
+  body.categoria-loja-fundo .categoria-pagina__foto{width:72px}}
 
 /* Play translucido no centro de todo card de video (com video e
    em breve), acima da foto e sem cobrir a faixa do produto. */
