@@ -493,6 +493,64 @@ body.carregando-ativo{overflow:hidden}
     </div>
   </section>
   </section>
+  <!-- ═══════════ PAGINA GUIA DE TAMANHO (tela propria) ═══════════ -->
+  <section class="pagina-guia" id="pagina-guia" hidden aria-labelledby="pagina-guia-titulo">
+    <div class="container">
+      <button class="categoria-pagina__voltar" type="button" data-action="voltar-ajuda">
+        <svg class="icon" aria-hidden="true"><use href="#icon-seta"/></svg> Voltar
+      </button>
+      <h2 class="secao-titulo pagina-guia__titulo" id="pagina-guia-titulo">Guia de tamanho</h2>
+      <p class="pagina-guia__sub">Três medidas e você acha seu tamanho.</p>
+
+      <ol class="guia-passos">
+        <li class="guia-passo">
+          <span class="guia-passo__numero" aria-hidden="true">1</span>
+          <svg class="guia-passo__desenho" viewBox="0 0 120 150" role="img" aria-label="Fita métrica ao redor do busto">
+            <path d="M42 12h36l6 26 10 34-8 66H34l-8-66 10-34z" fill="#fff5f8" stroke="#b23a5e" stroke-width="2.5"/>
+            <path d="M30 52h60" stroke="#c21847" stroke-width="4" stroke-dasharray="6 4" stroke-linecap="round"/>
+          </svg>
+          <h3>Busto</h3>
+          <p>Fita na parte mais cheia, sem apertar.</p>
+        </li>
+        <li class="guia-passo">
+          <span class="guia-passo__numero" aria-hidden="true">2</span>
+          <svg class="guia-passo__desenho" viewBox="0 0 120 150" role="img" aria-label="Fita métrica ao redor da cintura">
+            <path d="M42 12h36l6 26 10 34-8 66H34l-8-66 10-34z" fill="#fff5f8" stroke="#b23a5e" stroke-width="2.5"/>
+            <path d="M32 78h56" stroke="#c21847" stroke-width="4" stroke-dasharray="6 4" stroke-linecap="round"/>
+          </svg>
+          <h3>Cintura</h3>
+          <p>Fita na parte mais fina, acima do umbigo.</p>
+        </li>
+        <li class="guia-passo">
+          <span class="guia-passo__numero" aria-hidden="true">3</span>
+          <svg class="guia-passo__desenho" viewBox="0 0 120 150" role="img" aria-label="Fita métrica ao redor do quadril">
+            <path d="M42 12h36l6 26 10 34-8 66H34l-8-66 10-34z" fill="#fff5f8" stroke="#b23a5e" stroke-width="2.5"/>
+            <path d="M28 104h64" stroke="#c21847" stroke-width="4" stroke-dasharray="6 4" stroke-linecap="round"/>
+          </svg>
+          <h3>Quadril</h3>
+          <p>Fita na parte mais larga do bumbum.</p>
+        </li>
+      </ol>
+      <p class="pagina-guia__dica">Sem fita? Use um cordão e meça numa régua.</p>
+
+      <div class="guia-tabela-wrap pagina-guia__tabela">
+        <table class="guia-tabela">
+          <caption>Ache seu tamanho (medidas em cm)</caption>
+          <thead><tr><th scope="col">Tamanho</th><th scope="col">Busto</th><th scope="col">Cintura</th><th scope="col">Quadril</th></tr></thead>
+          <tbody>
+            <tr data-guia-linha="P"><th scope="row">P</th><td>82–88</td><td>64–70</td><td>88–94</td></tr>
+            <tr data-guia-linha="M"><th scope="row">M</th><td>89–95</td><td>71–77</td><td>95–101</td></tr>
+            <tr data-guia-linha="G"><th scope="row">G</th><td>96–102</td><td>78–84</td><td>102–108</td></tr>
+            <tr data-guia-linha="GG"><th scope="row">GG</th><td>103–110</td><td>85–93</td><td>109–116</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="pagina-guia__dica">Entre dois tamanhos? Pegue o maior.</p>
+      <p class="exemplo-aviso">Medidas de exemplo em cm — a de cada peça manda.</p>
+      <button type="button" class="button button--primary pagina-guia__descobrir" data-acao="abrir-molde-tamanho">Descobrir meu tamanho</button>
+    </div>
+  </section>
+
   <!-- ═══════════ PAGINA DA CATEGORIA (filtrar e ordenar) ═══════════ -->
   <section class="categoria-pagina" id="pagina-categoria" hidden aria-labelledby="categoria-pagina-titulo">
     <div class="container">
@@ -514,19 +572,33 @@ body.carregando-ativo{overflow:hidden}
           <button type="button" data-origem="proprio" aria-pressed="false">Loja Própria</button>
           <button type="button" data-origem="achadinho" aria-pressed="false">Achadinhos</button>
         </div>
-        <button class="categoria-pagina__filtrar" type="button" data-action="alternar-filtros"
-                aria-expanded="false" aria-controls="categoria-filtros" aria-haspopup="dialog">
-          <svg class="icon" aria-hidden="true"><use href="#icon-funil"/></svg>
-          Filtrar e ordenar
-          <span class="categoria-pagina__badge" data-filtros-ativos hidden>0</span>
-        </button>
+        <div class="categoria-pagina__acoes-filtro">
+          <button class="categoria-pagina__filtrar categoria-pagina__filtrar--combinado" type="button" data-action="alternar-filtros" data-modo-painel="combinado"
+                  aria-expanded="false" aria-controls="categoria-filtros" aria-haspopup="dialog">
+            <svg class="icon" aria-hidden="true"><use href="#icon-funil"/></svg>
+            Filtrar e ordenar
+            <span class="categoria-pagina__badge" data-filtros-ativos data-badge="combinado" hidden>0</span>
+          </button>
+          <button class="categoria-pagina__filtrar categoria-pagina__filtrar--so-mobile" type="button" data-action="alternar-filtros" data-modo-painel="filtrar"
+                  aria-expanded="false" aria-controls="categoria-filtros" aria-haspopup="dialog">
+            <svg class="icon" aria-hidden="true"><use href="#icon-funil"/></svg>
+            Filtrar
+            <span class="categoria-pagina__badge" data-filtros-ativos data-badge="filtrar" hidden>0</span>
+          </button>
+          <button class="categoria-pagina__filtrar categoria-pagina__filtrar--so-mobile" type="button" data-action="alternar-filtros" data-modo-painel="ordenar"
+                  aria-expanded="false" aria-controls="categoria-filtros" aria-haspopup="dialog">
+            <svg class="icon" aria-hidden="true"><use href="#icon-ordenar"/></svg>
+            Ordenar
+            <span class="categoria-pagina__badge" data-ordenacao-ativa hidden>1</span>
+          </button>
+        </div>
       </div>
 
-      <div class="categoria-filtros filtros-gaveta" id="categoria-filtros" role="dialog"
+      <div class="categoria-filtros filtros-gaveta" id="categoria-filtros" data-modo="combinado" role="dialog"
            aria-modal="true" aria-labelledby="categoria-filtros-titulo" aria-hidden="true" hidden>
         <span class="filtros-gaveta__alca" aria-hidden="true"></span>
         <header class="filtros-gaveta__cabecalho">
-          <svg class="icon filtros-gaveta__funil" aria-hidden="true"><use href="#icon-funil"/></svg>
+          <svg class="icon filtros-gaveta__funil" aria-hidden="true"><use href="#icon-funil" data-painel-icone/></svg>
           <h2 id="categoria-filtros-titulo">Filtrar e ordenar</h2>
           <button class="filtros-gaveta__fechar" type="button" data-action="fechar-filtros" aria-label="Fechar filtros">
             <svg class="icon" aria-hidden="true"><use href="#icon-fechar"/></svg>
@@ -570,6 +642,7 @@ body.carregando-ativo{overflow:hidden}
             </div>
           </section>
         </div>
+        <div class="filtros-ativos filtros-ativos--gaveta" data-filtros-ativos-chips hidden></div>
         <footer class="filtros-gaveta__rodape">
           <button type="button" class="filtros-gaveta__ver" data-action="ver-produtos-filtros">
             <svg class="icon" aria-hidden="true"><use href="#icon-funil"/></svg>
