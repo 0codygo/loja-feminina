@@ -5352,6 +5352,10 @@
     var ehAchadinhos = nome === "achadinhos da shopee" ||
       estado.origemCategoria === "achadinho";
     document.body.classList.toggle("em-achadinhos", ehAchadinhos);
+    /* Banner de fundo do topo: so na pagina Achadinhos da Shopee,
+       nao numa categoria comum filtrada por origem achadinho. */
+    document.body.classList.toggle("pagina-achadinhos-shopee",
+      nome === "achadinhos da shopee");
     var troca = $("[data-loja-switch]");
     if (troca) {
       var mostrar = ["ofertas", "achadinhos da shopee", "loja propria"]
@@ -5751,7 +5755,8 @@
         secao.id === "pagina-favoritos" || secao.id === "pagina-ajuda" ||
         secao.id === "pagina-guia";
     });
-    document.body.classList.remove("em-categoria", "em-favoritos", "em-achadinhos");
+    document.body.classList.remove("em-categoria", "em-favoritos", "em-achadinhos",
+      "pagina-achadinhos-shopee");
     renderizarVistos();
     iniciarHero();
     atualizarContadores();
@@ -5796,7 +5801,8 @@
     $$("main > section").forEach(function (secao) {
       secao.hidden = secao.id !== "pagina-ajuda";
     });
-    document.body.classList.remove("em-categoria", "em-favoritos", "em-achadinhos");
+    document.body.classList.remove("em-categoria", "em-favoritos", "em-achadinhos",
+      "pagina-achadinhos-shopee");
     $$("[data-ajuda-topico]").forEach(function (b) {
       b.setAttribute("aria-expanded", "false");
       b.classList.remove("is-ativo");
@@ -5821,7 +5827,8 @@
     $$("main > section").forEach(function (secao) {
       secao.hidden = secao.id !== "pagina-guia";
     });
-    document.body.classList.remove("em-categoria", "em-favoritos", "em-achadinhos");
+    document.body.classList.remove("em-categoria", "em-favoritos", "em-achadinhos",
+      "pagina-achadinhos-shopee");
     var salvo = meuTamanhoSalvo();
     $$("[data-guia-linha]").forEach(function (linha) {
       linha.classList.toggle("is-meu-tamanho",
