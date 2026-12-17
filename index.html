@@ -339,6 +339,21 @@ body.carregando-ativo{overflow:hidden}
     </div>
   </section>
 
+<!-- ═══ VÍDEOS DA LOJA (carrossel central estilo stories; avança sozinho a cada 4-5s) ═══ -->
+  <section class="videos" id="videos" aria-labelledby="videos-title">
+    <div class="container">
+      <header class="videos__cabecalho">
+        <p class="rotulo-secao">Veja a peça de pertinho</p>
+        <h2 class="secao-titulo videos__title" id="videos-title">Vídeos da loja</h2>
+      </header>
+      <div class="videos__palco">
+        <div class="videos__trilho" data-videos-trilho aria-label="Vídeos curtos dos produtos"></div>
+        <button type="button" class="videos__seta videos__seta--antes" data-acao="videos-antes" aria-label="Vídeo anterior">‹</button>
+        <button type="button" class="videos__seta videos__seta--depois" data-acao="videos-depois" aria-label="Próximo vídeo">›</button>
+      </div>
+    </div>
+  </section>
+
   <!-- ═══ 3. DESTAQUES DA LOJA (produtos logo cedo) ═══ -->
   <section class="products-section" id="loja-propria" aria-labelledby="best-sellers-title">
     <div class="container">
@@ -358,17 +373,6 @@ body.carregando-ativo{overflow:hidden}
     </div>
   </section>
 
-  <!-- ═══ VÍDEOS CURTOS (sistema criado, PARADO: sem autoplay) ═══ -->
-  <section class="videos" id="videos" aria-labelledby="videos-title">
-    <div class="container">
-      <header class="videos__cabecalho">
-        <p class="rotulo-secao">Veja a peça de pertinho</p>
-        <h2 class="secao-titulo videos__title" id="videos-title">Vídeos da loja</h2>
-      </header>
-      <div class="videos__trilho" data-videos-trilho aria-label="Vídeos curtos dos produtos"></div>
-      <p class="videos__nota">Vídeos em breve — por enquanto, toque numa peça para ver as fotos.</p>
-    </div>
-  </section>
 
   <!-- ═══ 4. O QUE VOCE PROCURA (atalhos certeiros + guia) ═══ -->
   <section class="necessidade" aria-labelledby="necessidade-title">
@@ -388,13 +392,6 @@ body.carregando-ativo{overflow:hidden}
   </section>
 
 
-  <!-- ═══ VISTOS RECENTEMENTE (so aparece se houver) ═══ -->
-  <section class="vistos" id="vistos-recentemente" aria-labelledby="vistos-title" hidden>
-    <div class="container">
-      <h2 class="secao-titulo" id="vistos-title">Vistos recentemente</h2>
-      <div class="lista-lateral vistos__lista" data-vistos-grade></div>
-    </div>
-  </section>
 
   <!-- ═══ 6. ACHADINHOS + AJUDA (cards de entrada) ═══ -->
   <section class="duo-cards" aria-label="Achadinhos da Shopee e ajuda">
@@ -888,7 +885,6 @@ body.carregando-ativo{overflow:hidden}
         <span class="product-card__badge product-gallery__badge" id="product-modal-badge" hidden></span>
         <span class="product-gallery__counter" id="product-gallery-counter" aria-live="polite" hidden></span>
         <div class="product-gallery__dots" id="product-gallery-dots" role="group" aria-label="Escolher foto do produto"></div>
-        <button class="product-gallery__zoom" type="button" data-acao="ampliar-foto" aria-label="Ampliar foto do produto">Ampliar foto</button>
       </section>
 
       <div class="product-modal__details">
@@ -1208,14 +1204,21 @@ body.carregando-ativo{overflow:hidden}
   </div>
 </div>
 
-  <!-- Molde de videos: sequencias curtas so daquele produto -->
+  <!-- Molde de videos em tela cheia estilo stories: barrinhas por
+       sequencia daquele produto, som, X, setas, faixa do produto e
+       acoes (Gostei fixo, WhatsApp, compartilhar). -->
   <div class="molde-videos" id="molde-videos" hidden>
     <div class="molde-videos__fundo" data-acao="fechar-molde-videos"></div>
     <div class="molde-videos__caixa" role="dialog" aria-modal="true" aria-labelledby="molde-videos-titulo">
+      <div class="molde-videos__barrinhas" data-molde-videos-barrinhas aria-hidden="true"></div>
+      <button type="button" class="molde-videos__som" data-acao="videos-som" aria-label="Ativar ou desativar som" aria-pressed="false">🔇</button>
       <button type="button" class="molde-videos__fechar" data-acao="fechar-molde-videos" aria-label="Fechar vídeos">✕</button>
       <h3 class="molde-videos__titulo" id="molde-videos-titulo" data-molde-videos-titulo>Vídeos da peça</h3>
       <div class="molde-videos__trilho" data-molde-videos-trilho aria-label="Sequências de vídeo desta peça"></div>
-      <div class="molde-videos__pontos" data-molde-videos-pontos aria-hidden="true"></div>
+      <button type="button" class="molde-videos__seta molde-videos__seta--antes" data-acao="videos-seq-antes" aria-label="Sequência anterior">‹</button>
+      <button type="button" class="molde-videos__seta molde-videos__seta--depois" data-acao="videos-seq-depois" aria-label="Próxima sequência">›</button>
+      <div class="molde-videos__produto" data-molde-videos-produto></div>
+      <div class="molde-videos__acoes" data-molde-videos-acoes></div>
       <p class="molde-videos__ajuda">Arraste para o lado para ver a próxima sequência.</p>
     </div>
   </div>

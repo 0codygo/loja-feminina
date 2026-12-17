@@ -1060,12 +1060,8 @@
       : '<span class="selo-origem selo-origem--propria">Da nossa loja · pedido no WhatsApp</span>';
   }
   function meuTamanhoHTML(produto) {
-    var salvo = meuTamanhoSalvo();
-    if (!salvo || !produtoTemTamanho(produto, salvo.geral)) return "";
-    return '<span class="selo-meu-tamanho' +
-      (produto.tipo === "achadinho" ? " selo-meu-tamanho--shopee" : "") +
-      '">Tem no seu tamanho (' +
-      escaparHTML(salvo.geral) + ")</span>";
+    /* Removido a pedido do Edvaldo: sem selo "Tem no seu tamanho". */
+    return "";
   }
 
   function cardProprioHTML(produto, indisponivel, indiceEntrada, variante) {
@@ -2093,62 +2089,100 @@
     });
   }
 
-  function abrirZoomFoto() {
-    var produto = estado.modalProduto;
+  /* Foto em tela cheia (sem botao "ampliar"): clicar na foto abre
+     direto, foto inteira sem recorte, arrastar entre fotos em loop
+     infinito, bolinha que estica e X bem visivel (vermelho; laranja
+     elegante so em item Shopee). Fechar volta uma vez so para a
+     tela anterior (produto/quick view continuam abertos atras). */
+  var zoomFotoEstado = { produto: null, indice: 0 };
+  function abrirZoomFoto(produto, indice) {
+    produto = produto || estado.modalProduto;
     if (!produto || !produto.imagens.length) return;
-    var foto = produto.imagens[estado.galeriaIndice] || produto.imagens[0];
+    if (indice == null) {
+      indice = produto === estado.quickProduto
+        ? estado.quickFoto : estado.galeriaIndice;
+    }
+    zoomFotoEstado.produto = produto;
+    zoomFotoEstado.indice = Math.max(0,
+      Math.min(produto.imagens.length - 1, indice || 0));
     var zoom = $("#zoom-foto");
     if (!zoom) {
       zoom = criarElemento("div", "zoom-foto", "zoom-foto");
       zoom.setAttribute("role", "dialog");
       zoom.setAttribute("aria-modal", "true");
-      zoom.setAttribute("aria-label", "Foto ampliada do produto");
-      zoom.innerHTML =
-        '<button type="button" class="zoom-foto__fechar" data-acao="fechar-zoom" aria-label="Fechar foto ampliada">✕</button>' +
-        '<img class="zoom-foto__img" alt="">' +
-        '<p class="zoom-foto__dica">Toque na foto para aproximar mais; arraste para ver os detalhes.</p>';
+      zoom.setAttribute("aria-label", "Foto do produto em tela cheia");
       document.body.appendChild(zoom);
-      var img = $(".zoom-foto__img", zoom);
-      var ampliada = false, arrastandoZoom = false;
-      var inicioZX = 0, inicioZY = 0, deslocX = 0, deslocY = 0;
-      function pintarZoom() {
-        img.style.transform = ampliada
-          ? "scale(2.2) translate(" + deslocX + "px," + deslocY + "px)"
-          : "scale(1)";
-        zoom.classList.toggle("is-ampliada", ampliada);
-      }
-      img.addEventListener("click", function () {
-        ampliada = !ampliada;
-        if (!ampliada) { deslocX = 0; deslocY = 0; }
-        pintarZoom();
-      });
-      img.addEventListener("pointerdown", function (ev) {
-        if (!ampliada) return;
-        arrastandoZoom = true;
-        inicioZX = ev.clientX - deslocX; inicioZY = ev.clientY - deslocY;
-      });
-      img.addEventListener("pointermove", function (ev) {
-        if (!arrastandoZoom) return;
-        deslocX = Math.max(-160, Math.min(160, ev.clientX - inicioZX));
-        deslocY = Math.max(-160, Math.min(160, ev.clientY - inicioZY));
-        pintarZoom();
-      });
-      ["pointerup", "pointercancel"].forEach(function (tipoEv) {
-        img.addEventListener(tipoEv, function () { arrastandoZoom = false; });
-      });
-      zoom.addEventListener("click", function (ev) {
-        if (ev.target === zoom) fecharZoomFoto();
-      });
-      zoom._resetZoom = function () {
-        ampliada = false; deslocX = 0; deslocY = 0; pintarZoom();
-      };
     }
-    var imagem = $(".zoom-foto__img", zoom);
-    imagem.src = foto.src;
-    imagem.alt = foto.alt || produto.nome;
-    if (zoom._resetZoom) zoom._resetZoom();
+    zoom.classList.toggle("zoom-foto--shopee", produto.tipo === "achadinho");
+    var fotos = produto.imagens;
+    var trilhoFotos = fotos.length > 1
+      ? [fotos[fotos.length - 1]].concat(fotos, [fotos[0]]) : fotos;
+    zoom.innerHTML =
+      '<button type="button" class="zoom-foto__fechar" data-acao="fechar-zoom" aria-label="Voltar">✕</button>' +
+      '<div class="zoom-foto__trilho" data-zoom-trilho>' +
+      trilhoFotos.map(function (foto) {
+        return '<div class="zoom-foto__slide"><img class="zoom-foto__img" src="' +
+          escaparHTML(foto.src) + '" alt="' +
+          escaparHTML(foto.alt || produto.nome) +
+          '" draggable="false" decoding="async"></div>';
+      }).join("") + "</div>" +
+      (fotos.length > 1
+        ? '<div class="zoom-foto__pontos" data-zoom-pontos role="group" aria-label="Escolher foto">' +
+          fotos.map(function (_, i) {
+            return '<button type="button" class="pontinhos-trilho__ponto" data-zoom-foto="' +
+              i + '" aria-label="Ver foto ' + (i + 1) + " de " +
+              fotos.length + '"></button>';
+          }).join("") + "</div>"
+        : "") +
+      '<span class="zoom-foto__contador" data-zoom-contador></span>';
+    var trilho = $("[data-zoom-trilho]", zoom);
+    function posicaoDe(i) { return fotos.length > 1 ? i + 1 : 0; }
+    function pintar() {
+      var atual = zoomFotoEstado.indice;
+      $$("[data-zoom-pontos] .pontinhos-trilho__ponto", zoom)
+        .forEach(function (ponto, i) {
+          ponto.classList.toggle("is-active", i === atual);
+          if (i === atual) ponto.setAttribute("aria-current", "true");
+          else ponto.removeAttribute("aria-current");
+        });
+      var contador = $("[data-zoom-contador]", zoom);
+      if (contador) contador.textContent = (atual + 1) + "/" + fotos.length;
+    }
+    function ir(i, animar) {
+      trilho.scrollTo({ left: posicaoDe(i) * trilho.clientWidth,
+        behavior: animar && !semAnimacao() ? "smooth" : "auto" });
+    }
+    zoom._irFoto = function (i) {
+      zoomFotoEstado.indice = ((i % fotos.length) + fotos.length) % fotos.length;
+      ir(zoomFotoEstado.indice, true); pintar();
+    };
+    var timerScroll = null;
+    trilho.onscroll = function () {
+      window.clearTimeout(timerScroll);
+      timerScroll = window.setTimeout(function () {
+        if (!trilho.clientWidth) return;
+        var pos = Math.round(trilho.scrollLeft / trilho.clientWidth);
+        if (fotos.length > 1 && (pos === 0 || pos === fotos.length + 1)) {
+          /* Clone da ponta: volta ao equivalente sem salto (loop). */
+          zoomFotoEstado.indice = pos === 0 ? fotos.length - 1 : 0;
+          ir(zoomFotoEstado.indice, false);
+        } else {
+          zoomFotoEstado.indice = Math.max(0, Math.min(fotos.length - 1,
+            fotos.length > 1 ? pos - 1 : pos));
+        }
+        pintar();
+      }, 90);
+    };
+    $$("[data-zoom-foto]", zoom).forEach(function (ponto) {
+      ponto.addEventListener("click", function () {
+        zoom._irFoto(Number(ponto.getAttribute("data-zoom-foto")));
+      });
+    });
     zoom.hidden = false;
     abrirPainelVisual(zoom, $(".zoom-foto__fechar", zoom));
+    window.requestAnimationFrame(function () {
+      ir(zoomFotoEstado.indice, false); pintar();
+    });
     pararGaleria();
   }
   function fecharZoomFoto() {
@@ -2839,7 +2873,11 @@
       areaFoto = null;
     });
     janela.addEventListener("click", function (ev) {
-      if (moveu) { ev.preventDefault(); ev.stopPropagation(); moveu = false; }
+      if (moveu) { ev.preventDefault(); ev.stopPropagation(); moveu = false; return; }
+      if (ev.target.closest && ev.target.closest(".quickview__foto") &&
+          !ev.target.closest("button")) {
+        abrirZoomFoto(estado.quickProduto, estado.quickFoto);
+      }
     }, true);
     janela.addEventListener("dragstart", function (ev) {
       if (ev.target.closest && ev.target.closest(".quickview__foto")) {
@@ -2953,13 +2991,22 @@
       "Valor e prazo reais são confirmados no WhatsApp antes de fechar.";
   }
 
-  /* ------------- Vídeos curtos: fileira em loop automático -------------
-     VIDEOS em produtos.js com video vazio = placeholder elegante com
-     poster + play decorativo. O VÍDEO em si nunca toca sozinho: só
-     quando a pessoa aperta e abre o molde. A FILEIRA, a pedido do
-     Edvaldo, anda sozinha devagar para o lado, igual ao efeito do
-     "Por categoria": loop sem fim, pausa ao tocar/arrastar/passar o
-     mouse/focar e continua depois, sem atrapalhar o clique. */
+  /* ------------- Vídeos da loja: carrossel central estilo stories -------------
+     Card central grande (play + faixa foto/nome/preços), vizinhos
+     espiando dos lados, setinhas e bolinha que estica. Avança sozinho
+     um por vez a cada 4,5s em loop infinito; pausa ao tocar/arrastar,
+     passar o mouse, focar, sair da tela ou abrir molde; respeita
+     prefers-reduced-motion. Tocar no vizinho centra; no central abre
+     a tela cheia. O vídeo em si só toca na tela cheia. */
+  var videosEstado = { trilho: null, total: 0, indice: 0, irPara: null };
+  function faixaPrecoVideoHTML(produto) {
+    var faixa = faixaPreco(produto);
+    var antigo = produto.precoAntigo && produto.precoAntigo > faixa.min
+      ? '<s class="video-card__preco-antigo">' +
+        formatarPreco(produto.precoAntigo) + "</s>" : "";
+    return antigo + '<strong class="video-card__preco">' +
+      precoTexto(produto) + "</strong>";
+  }
   function renderizarVideos() {
     var trilho = $("[data-videos-trilho]");
     if (!trilho) return;
@@ -2976,23 +3023,23 @@
       var v = item.dados, produto = item.produto;
       var poster = v.poster || produto.imagem || "";
       var temVideo = !!v.video || (Array.isArray(v.sequencias) &&
-        v.sequencias.some(function (s) { return s && s.video; }));
-      var midia = '<button type="button" class="video-card__placeholder" data-acao="abrir-molde-videos"' +
+        v.sequencias.some(function (sq) { return sq && sq.video; }));
+      return '<article class="video-card">' +
+        '<button type="button" class="video-card__placeholder" data-acao="abrir-molde-videos"' +
           ' data-video-id="' + escaparHTML(v.id || "") + '"' +
           ' aria-label="' + (temVideo ? "Assistir vídeo de " : "Vídeo de ") +
             escaparHTML(produto.nome) + (temVideo ? "" : " em breve") + '">' +
           '<img src="' + escaparHTML(poster) + '" alt="" loading="lazy" decoding="async">' +
           '<span class="video-card__play" aria-hidden="true">▶</span>' +
           (temVideo ? "" : '<span class="video-card__breve">Vídeo em breve</span>') +
-          '</button>';
-      return '<article class="video-card">' + midia +
-        '<button type="button" class="video-card__produto" data-acao="abrir-quickview"' +
-        ' data-tipo="' + produto.tipo + '" data-id="' +
-        escaparHTML(produto.id) + '" aria-label="Espiar ' +
-        escaparHTML(produto.nome) + '">' +
-        '<span class="video-card__nome">' + escaparHTML(produto.nome) +
-        '</span><span class="video-card__preco">' + precoTexto(produto) +
-        "</span></button></article>";
+          '<span class="video-card__faixa">' +
+            '<img class="video-card__mini" src="' +
+              escaparHTML(produto.imagem || poster) + '" alt="" loading="lazy" decoding="async">' +
+            '<span class="video-card__faixa-texto">' +
+              '<span class="video-card__nome">' + escaparHTML(produto.nome) + "</span>" +
+              '<span class="video-card__precos">' + faixaPrecoVideoHTML(produto) + "</span>" +
+            "</span></span>" +
+        "</button></article>";
     }).join("");
     iniciarVideosAutomatico(trilho, itens.length);
     ligarPontinhosTrilho(trilho, {
@@ -3001,99 +3048,106 @@
     });
   }
 
-  /* Fileira "Vídeos da loja" andando sozinha devagar, em loop infinito
-     para os dois lados (mesmo efeito do "Por categoria"). Três conjuntos
-     de cards [clones][originais][clones] e a vista vive no conjunto do
-     meio: ao cruzar a fronteira, a posição é trazida de volta um conjunto
-     inteiro, sem animação e sem salto visível, porque os conjuntos são
-     idênticos. Pausa ao tocar, arrastar, passar o mouse (PC), focar pelo
-     teclado, sair da tela ou abrir um molde; continua sozinha depois.
-     Clique limpo abre o molde normalmente; clique depois de arrastar
-     com o mouse é ignorado. Sem movimento automático em reduced-motion. */
+  /* Loop infinito com três conjuntos [clones][originais][clones] e a
+     vista no conjunto do meio, um card centrado por vez. */
   function iniciarVideosAutomatico(trilho, total) {
-    if (!trilho || total < 3 || trilho.dataset.loopVideos) return;
-    if (trilho.scrollWidth <= trilho.clientWidth + 4) return;
+    if (!trilho || total < 2 || trilho.dataset.loopVideos) return;
     trilho.dataset.loopVideos = "1";
     var originais = Array.prototype.slice.call(trilho.children);
     function clonar(card) {
       var c = card.cloneNode(true);
       c.setAttribute("data-clone", "1");
       c.setAttribute("aria-hidden", "true");
-      $$("button", c).forEach(function (b) {
-        b.setAttribute("tabindex", "-1");
-      });
+      $$("button", c).forEach(function (b) { b.setAttribute("tabindex", "-1"); });
       return c;
     }
     var primeiro = trilho.firstChild;
-    originais.forEach(function (card) {
-      trilho.insertBefore(clonar(card), primeiro);
-    });
-    originais.forEach(function (card) {
-      trilho.appendChild(clonar(card));
-    });
+    originais.forEach(function (card) { trilho.insertBefore(clonar(card), primeiro); });
+    originais.forEach(function (card) { trilho.appendChild(clonar(card)); });
     trilho.classList.add("videos__trilho--loop");
     trilho.setAttribute("aria-roledescription", "carrossel");
     trilho.setAttribute("aria-label",
       "Vídeos da loja, arraste para o lado ou toque num vídeo");
-
+    var cards = Array.prototype.slice.call(trilho.children);
     var mqCalmo = window.matchMedia("(prefers-reduced-motion: reduce)");
-    var larguraConjunto = 0;
-    var pausadoAte = 0;
+    var larguraConjunto = 0, pausadoAte = 0;
     var tocando = false, mouseSobre = false, focado = false, visivel = true;
-    var ultimoTempo = 0;
+    var timer = null;
 
     function medir() {
-      larguraConjunto =
-        originais[0].offsetLeft - trilho.children[0].offsetLeft;
+      larguraConjunto = originais[0].offsetLeft - cards[0].offsetLeft;
     }
-    /* Traz a vista de volta para o conjunto do meio somando/subtraindo
-       um conjunto inteiro: o quadro na tela é exatamente o mesmo. */
+    function destinoDe(posicao) {
+      var card = cards[posicao];
+      return card.offsetLeft - Math.max(0, (trilho.clientWidth - card.offsetWidth) / 2);
+    }
     function normalizar() {
       if (!larguraConjunto) return 0;
       var ajuste = 0;
-      if (trilho.scrollLeft < larguraConjunto * 0.5) {
-        ajuste = larguraConjunto;
-      } else if (trilho.scrollLeft >= larguraConjunto * 1.5) {
-        ajuste = -larguraConjunto;
-      }
+      var min = destinoDe(total) - larguraConjunto * 0.5;
+      var max = destinoDe(total * 2 - 1) + larguraConjunto * 0.5;
+      if (trilho.scrollLeft < min) ajuste = larguraConjunto;
+      else if (trilho.scrollLeft > max) ajuste = -larguraConjunto;
       if (ajuste) trilho.scrollLeft += ajuste;
       return ajuste;
     }
+    function central() {
+      var meio = trilho.scrollLeft + trilho.clientWidth / 2;
+      var melhor = total, menor = Infinity;
+      cards.forEach(function (card, i) {
+        var dist = Math.abs(card.offsetLeft + card.offsetWidth / 2 - meio);
+        if (dist < menor) { menor = dist; melhor = i; }
+      });
+      return melhor;
+    }
+    function pintar() {
+      var c = central();
+      videosEstado.indice = ((c - total) % total + total) % total;
+      cards.forEach(function (card, i) {
+        card.classList.toggle("is-central", i === c);
+      });
+    }
+    function irPara(posicao, animar) {
+      trilho.scrollTo({ left: destinoDe(posicao),
+        behavior: animar && !mqCalmo.matches ? "smooth" : "auto" });
+      window.setTimeout(function () { normalizar(); pintar(); },
+        animar && !mqCalmo.matches ? 560 : 30);
+    }
+    function passo(delta) {
+      var alvo = central() + delta;
+      irPara(alvo, true);
+    }
+    videosEstado.trilho = trilho;
+    videosEstado.total = total;
+    videosEstado.irPara = function (delta) { pausar(6000); passo(delta); };
+
     medir();
-    trilho.scrollLeft = larguraConjunto;
+    trilho.scrollLeft = destinoDe(total);
+    pintar();
 
     function podeAndar() {
+      var molde = $("#molde-videos");
       return !mqCalmo.matches && visivel && !document.hidden &&
-        !tocando && !mouseSobre && !focado &&
-        Date.now() >= pausadoAte &&
+        !tocando && !mouseSobre && !focado && Date.now() >= pausadoAte &&
         !document.body.classList.contains("sem-rolagem") &&
         !document.body.classList.contains("em-categoria") &&
         !document.body.classList.contains("em-favoritos") &&
-        !(function () {
-          var molde = $("#molde-videos");
-          return molde && !molde.hidden;
-        })();
+        !(molde && !molde.hidden);
     }
-    function passo(tempo) {
-      window.requestAnimationFrame(passo);
-      if (!ultimoTempo) ultimoTempo = tempo;
-      var dt = Math.min(tempo - ultimoTempo, 50);
-      ultimoTempo = tempo;
-      if (!podeAndar()) return;
-      trilho.scrollLeft += dt * 0.03; /* ~30px/s: devagar e elegante */
-      normalizar();
+    function agendar() {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(function () {
+        if (podeAndar()) passo(1);
+        agendar();
+      }, 4500);
     }
-    window.requestAnimationFrame(passo);
+    agendar();
+    function pausar(ms) { pausadoAte = Date.now() + (ms || 3000); }
 
-    function pausar(ms) { pausadoAte = Date.now() + (ms || 2500); }
-
-    /* Arrastar com o dedo rola nativo; com o mouse, arrasta a fileira.
-       Nos dois casos o automático pausa e só volta depois de soltar. */
     var arrastandoMouse = false, moveu = false;
     var inicioX = 0, inicioScroll = 0, ponteiroId = null;
     trilho.addEventListener("pointerdown", function (ev) {
-      tocando = true;
-      pausar(3000);
+      tocando = true; pausar(6000);
       if (ev.pointerType === "mouse") {
         arrastandoMouse = true; moveu = false;
         inicioX = ev.clientX; inicioScroll = trilho.scrollLeft;
@@ -3117,41 +3171,62 @@
     function soltar(ev) {
       if (ev && ponteiroId !== null && ev.pointerId !== ponteiroId &&
           ev.pointerType === "mouse") return;
-      tocando = false;
-      arrastandoMouse = false;
-      ponteiroId = null;
+      tocando = false; arrastandoMouse = false; ponteiroId = null;
       trilho.classList.remove("is-arrastando");
-      pausar(2500);
+      pausar(5000);
+      /* Encaixa no card mais perto do centro ao soltar. */
+      window.setTimeout(function () { irPara(central(), true); }, 60);
     }
     trilho.addEventListener("pointerup", soltar);
     trilho.addEventListener("pointercancel", soltar);
-    /* Clique depois de arrastar não abre nada; clique limpo abre o
-       molde (ou espia o produto) normalmente, inclusive nos clones. */
+    /* Clique depois de arrastar não abre; clique no vizinho só centra;
+       clique no central abre a tela cheia (inclusive nos clones). */
     trilho.addEventListener("click", function (ev) {
       if (moveu) {
-        ev.preventDefault(); ev.stopPropagation(); moveu = false;
+        ev.preventDefault(); ev.stopPropagation(); moveu = false; return;
+      }
+      var card = ev.target.closest ? ev.target.closest(".video-card") : null;
+      if (!card) return;
+      var posicao = cards.indexOf(card);
+      if (posicao !== -1 && posicao !== central()) {
+        ev.preventDefault(); ev.stopPropagation();
+        pausar(6000); irPara(posicao, true);
       }
     }, true);
-    trilho.addEventListener("dragstart", function (ev) {
-      ev.preventDefault();
-    });
-    trilho.addEventListener("wheel", function () { pausar(3000); },
-      { passive: true });
+    trilho.addEventListener("dragstart", function (ev) { ev.preventDefault(); });
+    if (trilho.parentNode) {
+      trilho.parentNode.addEventListener("click", function (ev) {
+        if (ev.target.closest &&
+            ev.target.closest(".pontinhos-trilho__ponto")) pausar(8000);
+      });
+      trilho.parentNode.addEventListener("focusin", function (ev) {
+        if (ev.target.closest &&
+            ev.target.closest(".pontinhos-trilho__ponto")) focado = true;
+      });
+      trilho.parentNode.addEventListener("focusout", function (ev) {
+        if (ev.target.closest &&
+            ev.target.closest(".pontinhos-trilho__ponto")) {
+          focado = false; pausar(3000);
+        }
+      });
+    }
+    trilho.addEventListener("wheel", function () { pausar(5000); }, { passive: true });
+    var pintando = false;
     trilho.addEventListener("scroll", function () {
       if (!arrastandoMouse) normalizar();
+      if (!pintando) {
+        pintando = true;
+        window.requestAnimationFrame(function () { pintando = false; pintar(); });
+      }
     }, { passive: true });
-    /* PC: mouse por cima pausa; tirar retoma. Teclado: foco pausa. */
     trilho.addEventListener("pointerenter", function (ev) {
       if (ev.pointerType === "mouse") mouseSobre = true;
     });
     trilho.addEventListener("pointerleave", function (ev) {
-      if (ev.pointerType === "mouse") { mouseSobre = false; pausar(1200); }
+      if (ev.pointerType === "mouse") { mouseSobre = false; pausar(1500); }
     });
     trilho.addEventListener("focusin", function () { focado = true; });
-    trilho.addEventListener("focusout", function () {
-      focado = false; pausar(1500);
-    });
-    /* Fora da tela (rolou a página ou trocou de tela) não anda à toa. */
+    trilho.addEventListener("focusout", function () { focado = false; pausar(2000); });
     if (window.IntersectionObserver) {
       new IntersectionObserver(function (entradas) {
         visivel = entradas[0].isIntersecting;
@@ -3161,20 +3236,113 @@
     window.addEventListener("resize", function () {
       window.clearTimeout(timerResize);
       timerResize = window.setTimeout(function () {
-        var antes = larguraConjunto;
-        medir();
-        if (!antes || !larguraConjunto) return;
-        var relativo = ((trilho.scrollLeft - antes) % antes + antes) % antes;
-        trilho.scrollLeft = larguraConjunto +
-          relativo * (larguraConjunto / antes);
+        medir(); irPara(total + videosEstado.indice, false);
       }, 120);
     }, { passive: true });
   }
 
-  /* Molde de videos: sequencias curtas (5 a 10s) so daquele produto,
-     sobre a pagina com fundo esmaecido. Arrastar passa para a proxima,
-     mesma logica horizontal dos outros moldes. Sem video preenchido:
-     placeholder elegante. Nada toca sozinho. */
+  /* Tela cheia estilo stories: vídeo inteiro sem recorte, fundo
+     escuro/transparente, barrinhas (uma por sequência daquele
+     produto), som, X, setas, arrastar entre sequências, faixa do
+     produto com Ver produto, Gostei fixo (um por pessoa: persiste
+     no navegador; conta real é fase backend), WhatsApp e
+     compartilhar (Shopee: link de afiliado do painel, produto.url). */
+  var moldeVideosEstado = { dados: null, produto: null, sequencias: [],
+    atual: 0, som: false, timer: null, raf: null };
+  function pararMoldeVideosTimers() {
+    if (moldeVideosEstado.timer) {
+      window.clearTimeout(moldeVideosEstado.timer);
+      moldeVideosEstado.timer = null;
+    }
+    if (moldeVideosEstado.raf) {
+      window.cancelAnimationFrame(moldeVideosEstado.raf);
+      moldeVideosEstado.raf = null;
+    }
+  }
+  function pintarBarrinhasVideos(progresso) {
+    var caixa = $("[data-molde-videos-barrinhas]");
+    if (!caixa) return;
+    Array.prototype.forEach.call(caixa.children, function (barra, i) {
+      var fill = barra.firstChild;
+      if (!fill) return;
+      fill.style.width = i < moldeVideosEstado.atual ? "100%"
+        : i > moldeVideosEstado.atual ? "0%"
+        : Math.max(0, Math.min(100, (progresso || 0) * 100)) + "%";
+    });
+  }
+  function tocarSequenciaVideos() {
+    var molde = $("#molde-videos");
+    if (!molde || molde.hidden) return;
+    pararMoldeVideosTimers();
+    var trilho = $("[data-molde-videos-trilho]", molde);
+    var atual = moldeVideosEstado.atual;
+    $$("video", trilho).forEach(function (vd, i) {
+      if (i !== atual && !vd.paused) vd.pause();
+    });
+    var item = trilho.children[atual];
+    var video = item ? $("video", item) : null;
+    pintarBarrinhasVideos(0);
+    if (video) {
+      video.muted = !moldeVideosEstado.som;
+      var promessa = video.play();
+      if (promessa && promessa.catch) {
+        promessa.catch(function () {
+          video.muted = true;
+          moldeVideosEstado.som = false;
+          atualizarBotaoSomVideos();
+          video.play().catch(function () {});
+        });
+      }
+      var acompanhar = function () {
+        if (molde.hidden || moldeVideosEstado.atual !== atual) return;
+        if (video.duration && isFinite(video.duration)) {
+          pintarBarrinhasVideos(video.currentTime / video.duration);
+        }
+        moldeVideosEstado.raf = window.requestAnimationFrame(acompanhar);
+      };
+      acompanhar();
+    } else {
+      /* Sequência ainda sem arquivo: barrinha anda em 4s e avança. */
+      var inicio = Date.now();
+      var acompanharPlaceholder = function () {
+        if (molde.hidden || moldeVideosEstado.atual !== atual) return;
+        var fracao = (Date.now() - inicio) / 4000;
+        pintarBarrinhasVideos(fracao);
+        if (fracao >= 1) { avancarSequenciaVideos(1); return; }
+        moldeVideosEstado.raf =
+          window.requestAnimationFrame(acompanharPlaceholder);
+      };
+      acompanharPlaceholder();
+    }
+  }
+  function irSequenciaVideos(indice) {
+    var total = moldeVideosEstado.sequencias.length;
+    if (!total) return;
+    moldeVideosEstado.atual = Math.max(0, Math.min(total - 1, indice));
+    var trilho = $("[data-molde-videos-trilho]");
+    if (trilho) {
+      trilho.scrollTo({ left: moldeVideosEstado.atual * trilho.clientWidth,
+        behavior: semAnimacao() ? "auto" : "smooth" });
+    }
+    tocarSequenciaVideos();
+  }
+  function avancarSequenciaVideos(delta) {
+    var proxima = moldeVideosEstado.atual + delta;
+    if (proxima >= moldeVideosEstado.sequencias.length) {
+      fecharMoldeVideos();
+      return;
+    }
+    irSequenciaVideos(proxima);
+  }
+  function atualizarBotaoSomVideos() {
+    var botao = $('[data-acao="videos-som"]');
+    if (!botao) return;
+    botao.textContent = moldeVideosEstado.som ? "🔊" : "🔇";
+    botao.setAttribute("aria-pressed",
+      moldeVideosEstado.som ? "true" : "false");
+    botao.setAttribute("aria-label",
+      moldeVideosEstado.som ? "Desativar som" : "Ativar som");
+  }
   function abrirMoldeVideos(videoId) {
     var molde = $("#molde-videos");
     if (!molde) return;
@@ -3187,14 +3355,24 @@
       ? dados.sequencias
       : [{ titulo: dados.titulo || "", video: dados.video || "",
            poster: dados.poster || "" }];
+    moldeVideosEstado.dados = dados;
+    moldeVideosEstado.produto = produto;
+    moldeVideosEstado.sequencias = sequencias;
+    moldeVideosEstado.atual = 0;
     var titulo = $("[data-molde-videos-titulo]");
     if (titulo) titulo.textContent = produto ? produto.nome : "Vídeos da peça";
+    var barrinhas = $("[data-molde-videos-barrinhas]");
+    if (barrinhas) {
+      barrinhas.innerHTML = sequencias.map(function () {
+        return '<span class="molde-videos__barrinha"><span></span></span>';
+      }).join("");
+    }
     var trilho = $("[data-molde-videos-trilho]");
     trilho.innerHTML = sequencias.map(function (seq, i) {
       var poster = seq.poster || dados.poster ||
         (produto ? produto.imagem : "") || "";
       var midia = seq.video
-        ? '<video class="molde-videos__midia" controls preload="none" playsinline' +
+        ? '<video class="molde-videos__midia" preload="metadata" playsinline' +
           (poster ? ' poster="' + escaparHTML(poster) + '"' : "") +
           ' src="' + escaparHTML(seq.video) + '"></video>'
         : '<span class="molde-videos__placeholder">' +
@@ -3207,34 +3385,111 @@
         escaparHTML(seq.titulo || ("Sequência " + (i + 1))) +
         " · " + (i + 1) + "/" + sequencias.length + "</p></div>";
     }).join("");
-    var pontos = $("[data-molde-videos-pontos]");
-    pontos.innerHTML = sequencias.map(function (_, i) {
-      return '<span class="molde-videos__ponto' +
-        (i === 0 ? " ativo" : "") + '"></span>';
-    }).join("");
-    trilho.scrollLeft = 0;
-    trilho.onscroll = function () {
-      var largura = trilho.clientWidth || 1;
-      var atual = Math.round(trilho.scrollLeft / largura);
-      $$(".molde-videos__ponto", pontos).forEach(function (pt, i) {
-        pt.classList.toggle("ativo", i === atual);
+    $$("video", trilho).forEach(function (vd) {
+      vd.addEventListener("ended", function () { avancarSequenciaVideos(1); });
+      vd.addEventListener("error", function () {
+        window.setTimeout(function () { avancarSequenciaVideos(1); }, 2500);
+      }, true);
+      vd.addEventListener("click", function () {
+        if (vd.paused) vd.play().catch(function () {}); else vd.pause();
       });
-      $$("video", trilho).forEach(function (vd, i) {
-        if (i !== atual && !vd.paused) vd.pause();
+    });
+    /* Faixa do produto + ações sincronizadas com o vídeo aberto. */
+    var caixaProduto = $("[data-molde-videos-produto]");
+    var caixaAcoes = $("[data-molde-videos-acoes]");
+    if (produto && caixaProduto) {
+      caixaProduto.innerHTML =
+        '<img class="molde-videos__produto-mini" src="' +
+          escaparHTML(produto.imagem || dados.poster || "") +
+          '" alt="" loading="lazy" decoding="async">' +
+        '<span class="molde-videos__produto-texto">' +
+          '<span class="molde-videos__produto-nome">' +
+            escaparHTML(produto.nome) + "</span>" +
+          '<span class="molde-videos__produto-precos">' +
+            faixaPrecoVideoHTML(produto) + "</span></span>" +
+        '<button type="button" class="molde-videos__ver-produto" ' +
+          'data-acao="videos-ver-produto">Ver produto →</button>';
+    }
+    if (produto && caixaAcoes) {
+      var gostou = ehFavorito(produto.tipo, produto.id);
+      caixaAcoes.innerHTML =
+        '<button type="button" class="molde-videos__acao molde-videos__gostei' +
+          (gostou ? " ativo" : "") + '" data-acao="favoritar" data-tipo="' +
+          produto.tipo + '" data-id="' + escaparHTML(produto.id) +
+          '" aria-pressed="' + (gostou ? "true" : "false") +
+          '" aria-label="' + (gostou ? "Remover dos favoritos: " :
+            "Favoritar: ") + escaparHTML(produto.nome) + '">' +
+          '<span class="favorite-heart__glyph" aria-hidden="true">' +
+          (gostou ? "♥" : "♡") + "</span></button>" +
+        '<a class="molde-videos__acao" target="_blank" rel="noopener" href="' +
+          escaparHTML(linkWhatsApp("Olá! Vi o vídeo de \"" + produto.nome +
+            "\" na loja e quero saber mais.")) +
+          '" aria-label="Falar no WhatsApp sobre ' +
+          escaparHTML(produto.nome) + '">💬</a>' +
+        '<button type="button" class="molde-videos__acao" ' +
+          'data-acao="videos-compartilhar" aria-label="Compartilhar ' +
+          escaparHTML(produto.nome) + '">↗</button>';
+    }
+    trilho.scrollLeft = 0;
+    var rolando = false;
+    trilho.onscroll = function () {
+      if (rolando) return;
+      rolando = true;
+      window.requestAnimationFrame(function () {
+        rolando = false;
+        var largura = trilho.clientWidth || 1;
+        var atual = Math.round(trilho.scrollLeft / largura);
+        if (atual !== moldeVideosEstado.atual &&
+            atual >= 0 && atual < sequencias.length) {
+          moldeVideosEstado.atual = atual;
+          tocarSequenciaVideos();
+        }
       });
     };
     molde.hidden = false;
+    document.body.classList.add("sem-rolagem");
     molde.classList.remove("molde-entrando");
     void molde.offsetWidth;
     molde.classList.add("molde-entrando");
+    atualizarBotaoSomVideos();
+    tocarSequenciaVideos();
     var fechar = $(".molde-videos__fechar", molde);
     if (fechar) fechar.focus({ preventScroll: true });
   }
   function fecharMoldeVideos() {
     var molde = $("#molde-videos");
     if (!molde || molde.hidden) return;
+    pararMoldeVideosTimers();
     $$("video", molde).forEach(function (vd) { vd.pause(); });
     molde.hidden = true;
+    document.body.classList.remove("sem-rolagem");
+  }
+  function compartilharVideoProduto() {
+    var produto = moldeVideosEstado.produto;
+    if (!produto) return;
+    /* Shopee: compartilha o link de afiliado guardado no painel
+       (produto.url), nunca um link novo. Loja própria: link do produto. */
+    var url = produto.tipo === "achadinho" && produto.url &&
+        /^https?:\/\//i.test(produto.url)
+      ? produto.url
+      : urlCompartilhavel("#produto-" + produto.tipo + "-" + produto.id);
+    var texto = produto.nome + " — " + precoTexto(produto);
+    if (navigator.share) {
+      navigator.share({ title: produto.nome, text: texto, url: url })
+        .catch(function () {});
+      return;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () {
+        mostrarToast("Link copiado.");
+      }).catch(function () {
+        window.open("https://wa.me/?text=" +
+          encodeURIComponent(texto + "\n" + url), "_blank", "noopener");
+      });
+      return;
+    }
+    window.open("https://wa.me/?text=" +
+      encodeURIComponent(texto + "\n" + url), "_blank", "noopener");
   }
 
   /* --------------------------------- Carrinho ------------------------------- */
@@ -5912,6 +6167,16 @@
       /* veio de outra tela: fecha a pagina e volta para a home antes */
     }
     moldeFocoRetorno = document.activeElement;
+    /* Aberto de item/aba Shopee: botoes em laranja elegante Shopee.
+       Fora da Shopee, vinho/vermelho da loja como sempre. */
+    var contextoShopee =
+      (estado.modalProduto && estado.modalProduto.tipo === "achadinho") ||
+      (estado.quickProduto && estado.quickProduto.tipo === "achadinho") ||
+      document.body.classList.contains("em-achadinhos") ||
+      !!(document.activeElement && document.activeElement.closest &&
+        document.activeElement.closest(
+          ".product-modal--shopee,.quickview__painel--shopee,#pagina-achadinhos,.achadinhos"));
+    molde.classList.toggle("molde-tamanho--shopee", !!contextoShopee);
     renderizarMoldeCategorias();
     renderizarMeuTamanho();
     molde.hidden = false;
@@ -6473,6 +6738,35 @@
         case "fechar-molde-videos":
           fecharMoldeVideos();
           return;
+        case "videos-antes":
+          if (videosEstado.irPara) videosEstado.irPara(-1);
+          return;
+        case "videos-depois":
+          if (videosEstado.irPara) videosEstado.irPara(1);
+          return;
+        case "videos-seq-antes":
+          avancarSequenciaVideos(-1);
+          return;
+        case "videos-seq-depois":
+          avancarSequenciaVideos(1);
+          return;
+        case "videos-som": {
+          moldeVideosEstado.som = !moldeVideosEstado.som;
+          atualizarBotaoSomVideos();
+          $$("video", $("#molde-videos")).forEach(function (vd) {
+            vd.muted = !moldeVideosEstado.som;
+          });
+          return;
+        }
+        case "videos-ver-produto": {
+          var vp = moldeVideosEstado.produto;
+          fecharMoldeVideos();
+          if (vp) abrirQuickView(vp.tipo, vp.id);
+          return;
+        }
+        case "videos-compartilhar":
+          compartilharVideoProduto();
+          return;
         case "galeria-foto":
           galeriaInteragindo = false;
           irParaFoto(parseInt(alvo.getAttribute("data-indice"), 10) || 0, true);
@@ -6550,9 +6844,6 @@
           return;
         case "compartilhar-produto":
           compartilharProduto();
-          return;
-        case "ampliar-foto":
-          abrirZoomFoto();
           return;
         case "fechar-zoom":
           fecharZoomFoto();
@@ -6766,12 +7057,17 @@
         return;
       }
       if (evento.key === "Escape") {
-        if (quickViewAberta()) { fecharQuickView(); return; }
+        var moldeVideosAberto = $("#molde-videos");
+        if (moldeVideosAberto && !moldeVideosAberto.hidden) {
+          fecharMoldeVideos();
+          return;
+        }
         var zoomAberto = $("#zoom-foto");
         if (zoomAberto && painelAberto(zoomAberto)) {
           fecharZoomFoto();
           return;
         }
+        if (quickViewAberta()) { fecharQuickView(); return; }
         if (painelAberto($("#categoria-filtros")) &&
             !painelAberto(el.modal) && !painelAberto(el.modalBusca) &&
             !painelAberto(el.modalContato) && !painelAberto(el.drawer)) {
@@ -6968,31 +7264,9 @@
     lista.appendChild(clonar(li));
   });
   var itens = Array.prototype.slice.call(lista.children);
-  /* Pontinhos que esticam (mesmo efeito do hero) sob o Por categoria:
-     um por categoria, o da central estica virando pilula. */
-  var caixaPontinhos = document.createElement("div");
-  caixaPontinhos.className = "pontinhos-trilho pontinhos-categorias";
-  caixaPontinhos.setAttribute("role", "group");
-  caixaPontinhos.setAttribute("aria-label", "Escolher categoria");
-  caixaPontinhos.innerHTML = itensOriginais.map(function (li, i) {
-    var nome = (li.textContent || "").trim().replace(/\s+/g, " ");
-    return '<button type="button" class="pontinhos-trilho__ponto" ' +
-      'data-pontinho-categoria="' + i + '" aria-label="Ir para ' +
-      nome.replace(/"/g, "") + '"></button>';
-  }).join("");
-  lista.parentNode.insertBefore(caixaPontinhos, lista.nextSibling);
-  caixaPontinhos.addEventListener("click", function (ev) {
-    var ponto = ev.target.closest ?
-      ev.target.closest("[data-pontinho-categoria]") : null;
-    if (!ponto) return;
-    var alvo = CLONES + Number(ponto.getAttribute("data-pontinho-categoria"));
-    /* Caminho mais curto no circulo, sem atravessar todas de volta. */
-    while (alvo - indice > total / 2) alvo -= total;
-    while (indice - alvo > total / 2) alvo += total;
-    pararAutoplay();
-    irPara(alvo, true);
-    pausarEretomar();
-  });
+  /* Sem pontinhos sob o Por categoria (pedido do Edvaldo): ele ja se
+     move sozinho, nao precisa de indicador de arrastar. A bolinha que
+     estica continua no hero, galerias, videos etc. */
   lista.setAttribute("aria-roledescription", "carrossel");
   lista.setAttribute("aria-label", "Categorias, arraste para o lado");
 
@@ -7016,12 +7290,6 @@
     return posicao;
   }
   function pintar(posicaoContinua) {
-    var central = ((Math.round(posicaoContinua) - CLONES) % total + total) % total;
-    Array.prototype.forEach.call(caixaPontinhos.children, function (ponto, i) {
-      ponto.classList.toggle("is-active", i === central);
-      if (i === central) ponto.setAttribute("aria-current", "true");
-      else ponto.removeAttribute("aria-current");
-    });
     itens.forEach(function (li, i) {
       /* Distância CIRCULAR: cópias da mesma categoria (original e clones)
          recebem sempre a mesma transparência/escala, em qualquer ponto
