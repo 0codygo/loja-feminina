@@ -3031,7 +3031,6 @@
             escaparHTML(produto.nome) + (temVideo ? "" : " em breve") + '">' +
           '<img src="' + escaparHTML(poster) + '" alt="" loading="lazy" decoding="async">' +
           '<span class="video-card__play" aria-hidden="true">▶</span>' +
-          (temVideo ? "" : '<span class="video-card__breve">Vídeo em breve</span>') +
           '<span class="video-card__faixa">' +
             '<img class="video-card__mini" src="' +
               escaparHTML(produto.imagem || poster) + '" alt="" loading="lazy" decoding="async">' +
@@ -3042,17 +3041,20 @@
         "</button></article>";
     }).join("");
     iniciarVideosAutomatico(trilho, itens.length);
-    ligarPontinhosTrilho(trilho, {
-      rotulo: "Escolher vídeo da loja",
-      larguraConjunto: function () { return trilho.scrollWidth / 3; }
-    });
+    /* Sem bolinhas sob os vídeos (pedido do Edvaldo, print AMARO). */
   }
 
-  /* Loop infinito com três conjuntos [clones][originais][clones] e a
-     vista no conjunto do meio, um card centrado por vez. */
+  /* Mesma mecânica do "Por categoria" (pedido do Edvaldo), adaptada
+     ao card grande do print: três conjuntos [clones][originais]
+     [clones], posição contínua por transform, pintura circular
+     (central destacado na frente, vizinhos esmaecidos/menores atrás),
+     reposicionamento invisível ao cruzar a fronteira, arrastar com
+     congelamento no meio da animação e encaixe ao soltar. Diferença:
+     avança sozinho a cada 4,5s. Sem setinhas e sem bolinhas. */
   function iniciarVideosAutomatico(trilho, total) {
     if (!trilho || total < 2 || trilho.dataset.loopVideos) return;
     trilho.dataset.loopVideos = "1";
+    var palco = trilho.parentNode;
     var originais = Array.prototype.slice.call(trilho.children);
     function clonar(card) {
       var c = card.cloneNode(true);
@@ -3070,65 +3072,82 @@
       "Vídeos da loja, arraste para o lado ou toque num vídeo");
     var cards = Array.prototype.slice.call(trilho.children);
     var mqCalmo = window.matchMedia("(prefers-reduced-motion: reduce)");
-    var larguraConjunto = 0, pausadoAte = 0;
-    var tocando = false, mouseSobre = false, focado = false, visivel = true;
-    var timer = null;
+    var CLONES = total;
+    var indice = CLONES;
+    var timer = null, timerNormalizar = null, pausadoAte = 0;
+    var interagindo = false, arrastando = false, moveu = false;
+    var inicioX = 0, inicioY = 0, deltaX = 0, ponteiroId = null;
+    var posicaoBase = indice, posicaoAtual = indice;
+    var visivel = true;
 
-    function medir() {
-      larguraConjunto = originais[0].offsetLeft - cards[0].offsetLeft;
+    function passo() {
+      var gap = parseFloat(getComputedStyle(trilho).columnGap ||
+        getComputedStyle(trilho).gap) || 14;
+      return cards[0].getBoundingClientRect().width /
+        (parseFloat(cards[0].style.getPropertyValue("--vid-sc")) || 1) + gap;
     }
-    function destinoDe(posicao) {
-      var card = cards[posicao];
-      return card.offsetLeft - Math.max(0, (trilho.clientWidth - card.offsetWidth) / 2);
+    function larguraCard() { var gap = parseFloat(getComputedStyle(trilho).columnGap || getComputedStyle(trilho).gap) || 14; return passo() - gap; }
+    function centroX() {
+      return (palco.clientWidth - larguraCard()) / 2;
+    }
+    function xPara(posicao) { return centroX() - posicao * passo(); }
+    function paraConjuntoDoMeio(posicao) {
+      while (posicao < CLONES) posicao += total;
+      while (posicao >= CLONES + total) posicao -= total;
+      return posicao;
+    }
+    function pintar(posicaoContinua) {
+      videosEstado.indice = ((Math.round(posicaoContinua) - total) % total + total) % total;
+      cards.forEach(function (card, i) {
+        var bruta = Math.abs(i - posicaoContinua) % total;
+        var dist = Math.min(bruta, total - bruta, 2);
+        card.classList.toggle("is-central", dist < 0.5);
+        card.style.setProperty("--vid-op", String(1 - dist * 0.34));
+        card.style.setProperty("--vid-sc", String(1 - dist * 0.08));
+      });
+    }
+    function aplicar(animar) {
+      trilho.style.transition = animar && !mqCalmo.matches
+        ? "transform .55s cubic-bezier(.22,.8,.28,1)" : "none";
+      trilho.style.transform = "translateX(" + xPara(indice) + "px)";
+      pintar(indice);
+    }
+    function cancelarNormalizacao() {
+      if (timerNormalizar) {
+        window.clearTimeout(timerNormalizar);
+        timerNormalizar = null;
+      }
     }
     function normalizar() {
-      if (!larguraConjunto) return 0;
-      var ajuste = 0;
-      var min = destinoDe(total) - larguraConjunto * 0.5;
-      var max = destinoDe(total * 2 - 1) + larguraConjunto * 0.5;
-      if (trilho.scrollLeft < min) ajuste = larguraConjunto;
-      else if (trilho.scrollLeft > max) ajuste = -larguraConjunto;
-      if (ajuste) trilho.scrollLeft += ajuste;
-      return ajuste;
+      cancelarNormalizacao();
+      var equivalente = paraConjuntoDoMeio(indice);
+      if (equivalente !== indice) {
+        indice = equivalente;
+        aplicar(false);
+        void trilho.offsetWidth;
+      }
     }
-    function central() {
-      var meio = trilho.scrollLeft + trilho.clientWidth / 2;
-      var melhor = total, menor = Infinity;
-      cards.forEach(function (card, i) {
-        var dist = Math.abs(card.offsetLeft + card.offsetWidth / 2 - meio);
-        if (dist < menor) { menor = dist; melhor = i; }
-      });
-      return melhor;
+    function irPara(i, animar) {
+      cancelarNormalizacao();
+      var deslocamento = paraConjuntoDoMeio(indice) - indice;
+      if (deslocamento !== 0) {
+        indice += deslocamento;
+        i += deslocamento;
+        aplicar(false);
+        void trilho.offsetWidth;
+      }
+      indice = i;
+      aplicar(animar);
+      if (animar && !mqCalmo.matches) {
+        timerNormalizar = window.setTimeout(normalizar, 580);
+      } else {
+        normalizar();
+      }
     }
-    function pintar() {
-      var c = central();
-      videosEstado.indice = ((c - total) % total + total) % total;
-      cards.forEach(function (card, i) {
-        card.classList.toggle("is-central", i === c);
-      });
-    }
-    function irPara(posicao, animar) {
-      trilho.scrollTo({ left: destinoDe(posicao),
-        behavior: animar && !mqCalmo.matches ? "smooth" : "auto" });
-      window.setTimeout(function () { normalizar(); pintar(); },
-        animar && !mqCalmo.matches ? 560 : 30);
-    }
-    function passo(delta) {
-      var alvo = central() + delta;
-      irPara(alvo, true);
-    }
-    videosEstado.trilho = trilho;
-    videosEstado.total = total;
-    videosEstado.irPara = function (delta) { pausar(6000); passo(delta); };
-
-    medir();
-    trilho.scrollLeft = destinoDe(total);
-    pintar();
-
     function podeAndar() {
       var molde = $("#molde-videos");
       return !mqCalmo.matches && visivel && !document.hidden &&
-        !tocando && !mouseSobre && !focado && Date.now() >= pausadoAte &&
+        !interagindo && Date.now() >= pausadoAte &&
         !document.body.classList.contains("sem-rolagem") &&
         !document.body.classList.contains("em-categoria") &&
         !document.body.classList.contains("em-favoritos") &&
@@ -3137,50 +3156,78 @@
     function agendar() {
       window.clearTimeout(timer);
       timer = window.setTimeout(function () {
-        if (podeAndar()) passo(1);
+        if (podeAndar()) irPara(indice + 1, true);
         agendar();
       }, 4500);
     }
-    agendar();
     function pausar(ms) { pausadoAte = Date.now() + (ms || 3000); }
+    videosEstado.trilho = trilho;
+    videosEstado.total = total;
+    videosEstado.irPara = function (delta) { pausar(6000); irPara(indice + delta, true); };
 
-    var arrastandoMouse = false, moveu = false;
-    var inicioX = 0, inicioScroll = 0, ponteiroId = null;
-    trilho.addEventListener("pointerdown", function (ev) {
-      tocando = true; pausar(6000);
-      if (ev.pointerType === "mouse") {
-        arrastandoMouse = true; moveu = false;
-        inicioX = ev.clientX; inicioScroll = trilho.scrollLeft;
-        ponteiroId = ev.pointerId;
+    function posicaoDoTransform() {
+      var transform = getComputedStyle(trilho).transform;
+      var x = null;
+      if (transform && transform !== "none") {
+        var partes = transform.match(/matrix\(([^)]+)\)/);
+        if (partes) x = parseFloat(partes[1].split(",")[4]);
       }
+      if (x === null || isNaN(x)) return indice;
+      return (centroX() - x) / passo();
+    }
+    trilho.addEventListener("pointerdown", function (ev) {
+      interagindo = true; arrastando = true; moveu = false;
+      ponteiroId = ev.pointerId; inicioX = ev.clientX; inicioY = ev.clientY;
+      deltaX = 0;
+      pausar(6000);
+      cancelarNormalizacao();
+      posicaoAtual = paraConjuntoDoMeio(posicaoDoTransform());
+      posicaoBase = posicaoAtual;
+      indice = Math.round(posicaoAtual);
+      trilho.classList.add("is-arrastando");
+      trilho.style.transition = "none";
+      trilho.style.transform = "translateX(" + xPara(posicaoAtual) + "px)";
+      pintar(posicaoAtual);
     });
     trilho.addEventListener("pointermove", function (ev) {
-      if (!arrastandoMouse || ev.pointerId !== ponteiroId) return;
-      var dx = ev.clientX - inicioX;
-      if (Math.abs(dx) > 8 && !moveu) {
+      if (!arrastando || ev.pointerId !== ponteiroId) return;
+      deltaX = ev.clientX - inicioX;
+      if (Math.abs(deltaX) > 8 && Math.abs(deltaX) > Math.abs(ev.clientY - inicioY)) {
         moveu = true;
-        trilho.classList.add("is-arrastando");
         if (trilho.setPointerCapture) {
           try { trilho.setPointerCapture(ponteiroId); } catch (e) {}
         }
       }
       if (!moveu) return;
-      trilho.scrollLeft = inicioScroll - dx;
-      inicioScroll += normalizar();
+      posicaoAtual = posicaoBase - deltaX / passo();
+      var equivalente = paraConjuntoDoMeio(posicaoAtual);
+      if (equivalente !== posicaoAtual) {
+        posicaoBase += equivalente - posicaoAtual;
+        posicaoAtual = equivalente;
+      }
+      trilho.style.transform = "translateX(" + xPara(posicaoAtual) + "px)";
+      pintar(posicaoAtual);
     });
     function soltar(ev) {
-      if (ev && ponteiroId !== null && ev.pointerId !== ponteiroId &&
-          ev.pointerType === "mouse") return;
-      tocando = false; arrastandoMouse = false; ponteiroId = null;
+      if (!arrastando || (ev && ev.pointerId !== ponteiroId)) return;
+      arrastando = false; interagindo = false;
       trilho.classList.remove("is-arrastando");
       pausar(5000);
-      /* Encaixa no card mais perto do centro ao soltar. */
-      window.setTimeout(function () { irPara(central(), true); }, 60);
+      if (moveu) {
+        var destino = Math.round(posicaoAtual);
+        if (destino === Math.round(posicaoBase)) {
+          destino += deltaX < 0 ? 1 : -1;
+        }
+        indice = Math.round(posicaoAtual);
+        irPara(destino, true);
+      } else {
+        irPara(Math.round(posicaoAtual), true);
+      }
     }
     trilho.addEventListener("pointerup", soltar);
     trilho.addEventListener("pointercancel", soltar);
-    /* Clique depois de arrastar não abre; clique no vizinho só centra;
-       clique no central abre a tela cheia (inclusive nos clones). */
+    /* Clique depois de arrastar não abre; no vizinho só centra;
+       no central abre a tela cheia (inclusive nos clones). */
     trilho.addEventListener("click", function (ev) {
       if (moveu) {
         ev.preventDefault(); ev.stopPropagation(); moveu = false; return;
@@ -3188,45 +3235,33 @@
       var card = ev.target.closest ? ev.target.closest(".video-card") : null;
       if (!card) return;
       var posicao = cards.indexOf(card);
-      if (posicao !== -1 && posicao !== central()) {
+      if (posicao !== -1 && posicao !== indice) {
         ev.preventDefault(); ev.stopPropagation();
         pausar(6000); irPara(posicao, true);
       }
     }, true);
     trilho.addEventListener("dragstart", function (ev) { ev.preventDefault(); });
-    if (trilho.parentNode) {
-      trilho.parentNode.addEventListener("click", function (ev) {
-        if (ev.target.closest &&
-            ev.target.closest(".pontinhos-trilho__ponto")) pausar(8000);
-      });
-      trilho.parentNode.addEventListener("focusin", function (ev) {
-        if (ev.target.closest &&
-            ev.target.closest(".pontinhos-trilho__ponto")) focado = true;
-      });
-      trilho.parentNode.addEventListener("focusout", function (ev) {
-        if (ev.target.closest &&
-            ev.target.closest(".pontinhos-trilho__ponto")) {
-          focado = false; pausar(3000);
-        }
-      });
-    }
-    trilho.addEventListener("wheel", function () { pausar(5000); }, { passive: true });
-    var pintando = false;
-    trilho.addEventListener("scroll", function () {
-      if (!arrastandoMouse) normalizar();
-      if (!pintando) {
-        pintando = true;
-        window.requestAnimationFrame(function () { pintando = false; pintar(); });
+    trilho.addEventListener("focusin", function (ev) {
+      var card = ev.target.closest ? ev.target.closest(".video-card") : null;
+      if (card && !card.hasAttribute("data-clone")) {
+        interagindo = true;
+        var destino = cards.indexOf(card);
+        while (destino - indice > total / 2) destino -= total;
+        while (indice - destino > total / 2) destino += total;
+        irPara(destino, true);
       }
-    }, { passive: true });
+    });
+    trilho.addEventListener("focusout", function () {
+      interagindo = false; pausar(2000);
+    });
     trilho.addEventListener("pointerenter", function (ev) {
-      if (ev.pointerType === "mouse") mouseSobre = true;
+      if (ev.pointerType === "mouse") interagindo = true;
     });
     trilho.addEventListener("pointerleave", function (ev) {
-      if (ev.pointerType === "mouse") { mouseSobre = false; pausar(1500); }
+      if (ev.pointerType === "mouse" && !arrastando) {
+        interagindo = false; pausar(1500);
+      }
     });
-    trilho.addEventListener("focusin", function () { focado = true; });
-    trilho.addEventListener("focusout", function () { focado = false; pausar(2000); });
     if (window.IntersectionObserver) {
       new IntersectionObserver(function (entradas) {
         visivel = entradas[0].isIntersecting;
@@ -3236,10 +3271,14 @@
     window.addEventListener("resize", function () {
       window.clearTimeout(timerResize);
       timerResize = window.setTimeout(function () {
-        medir(); irPara(total + videosEstado.indice, false);
+        if (!arrastando) { normalizar(); aplicar(false); }
       }, 120);
     }, { passive: true });
+
+    aplicar(false);
+    agendar();
   }
+
 
   /* Tela cheia estilo stories: vídeo inteiro sem recorte, fundo
      escuro/transparente, barrinhas (uma por sequência daquele
@@ -3359,6 +3398,10 @@
     moldeVideosEstado.produto = produto;
     moldeVideosEstado.sequencias = sequencias;
     moldeVideosEstado.atual = 0;
+    /* Clicou no vídeo central: já reproduz sozinho na tela cheia,
+       com som (houve gesto); se o navegador barrar, cai para mudo
+       e continua tocando, sem precisar clicar em reproduzir. */
+    moldeVideosEstado.som = true;
     var titulo = $("[data-molde-videos-titulo]");
     if (titulo) titulo.textContent = produto ? produto.nome : "Vídeos da peça";
     var barrinhas = $("[data-molde-videos-barrinhas]");
@@ -3379,7 +3422,7 @@
           (poster ? '<img src="' + escaparHTML(poster) +
             '" alt="" loading="lazy" decoding="async">' : "") +
           '<span class="video-card__play" aria-hidden="true">▶</span>' +
-          '<span class="video-card__breve">Vídeo em breve</span></span>';
+          '</span>';
       return '<div class="molde-videos__item">' + midia +
         '<p class="molde-videos__legenda">' +
         escaparHTML(seq.titulo || ("Sequência " + (i + 1))) +
@@ -4153,7 +4196,6 @@
       if (statusBusca) statusBusca.textContent = "";
       if (inicioBusca) {
         var recentes = lerStorage(CHAVE_BUSCAS, []);
-        var vistos = produtosVistos().slice(0, 4);
         inicioBusca.innerHTML =
           (Array.isArray(recentes) && recentes.length
             ? '<p class="busca-inicio__titulo">Buscas recentes</p>' +
@@ -4162,10 +4204,6 @@
                   escaparHTML(r) + '">' + escaparHTML(r) + "</button>";
               }).join("") +
               '<button type="button" class="search-chip search-chip--limpar" data-acao="limpar-buscas-recentes">Limpar</button></div>'
-            : "") +
-          (vistos.length
-            ? '<p class="busca-inicio__titulo">Vistos recentemente</p>' +
-              vistos.map(sugestaoBuscaHTML).join("")
             : "");
       }
       return;

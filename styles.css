@@ -4388,3 +4388,47 @@ body .molde-videos__legenda{top:auto;
 @media(max-width:360px){
   body .molde-videos__titulo{font-size:15.5px}
 }
+
+/* Correção Edvaldo 23:49: proporção literal do print AMARO, sem setinhas/bolinhas */
+body .videos__seta{display:none!important}
+body .videos .pontinhos-trilho{display:none!important}
+body .video-card{flex-basis:min(70vw,340px)}
+body .videos__trilho{padding-inline:calc(50% - min(35vw,170px))}
+@media(min-width:821px){body .video-card{flex-basis:340px}body .videos__trilho{padding-inline:calc(50% - 170px)}}
+
+/* ===== Correção vídeos estilo print (Edvaldo aprovou) =====
+   Um vídeo grande central (~70% da tela), vizinhos cortados pela
+   borda e menores atrás, sem setinhas e sem bolinhas embaixo. */
+body .videos__palco{width:100vw;margin-left:calc(50% - 50vw)}
+body .videos__trilho{gap:14px;padding:8px calc(50vw - clamp(112px,35vw,175px)) 14px}
+body .video-card{flex:0 0 clamp(224px,70vw,350px);transition:border-color .35s ease,box-shadow .35s ease}
+body .video-card__placeholder{aspect-ratio:9/14.6}
+body .video-card__play{top:50%}
+body .video-card__faixa{background:rgba(255,248,250,.88);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+body .videos__seta{display:none!important}
+body .videos .pontinhos-trilho{display:none!important}
+@media(min-width:821px){
+  body .videos__trilho{padding-inline:calc(50vw - 175px)}
+  body .video-card{flex-basis:350px}
+}
+@media(max-width:360px){
+  body .video-card__faixa{left:8px;right:8px;bottom:8px;padding:8px 9px;gap:8px}
+  body .video-card__mini{width:42px;height:42px;flex-basis:42px}
+  body .video-card__preco{font-size:15px}
+}
+
+/* Vídeos: mesma mecânica do Por categoria (transform contínuo) */
+body .videos__palco{overflow:hidden;touch-action:pan-y}
+body .videos__trilho{display:flex;width:max-content;overflow:visible;
+  padding:8px 0 14px;scroll-snap-type:none;cursor:grab;
+  user-select:none;-webkit-user-select:none;will-change:transform}
+body .videos__trilho.is-arrastando{cursor:grabbing}
+body .video-card{opacity:var(--vid-op,1);transform:scale(var(--vid-sc,1));
+  transition:opacity .35s ease,transform .35s ease,border-color .35s ease,box-shadow .35s ease}
+body .videos__trilho.is-arrastando .video-card{
+  transition:opacity .12s linear,transform .12s linear,border-color .2s ease,box-shadow .2s ease}
+body .video-card.is-central{opacity:var(--vid-op,1);transform:scale(var(--vid-sc,1))}
+@media(prefers-reduced-motion:reduce){
+  body .video-card{transition:none!important}
+}
