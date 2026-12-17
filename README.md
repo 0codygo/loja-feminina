@@ -159,3 +159,22 @@ aparelho da cliente (localStorage), sem rastreamento de terceiros.
 - "Comprar por ocasião" reposicionado abaixo dos cards Achadinhos/Ajuda, discreto, sem apagar a função (ele ainda vai pensar o lugar definitivo).
 - Rodapé enxuto: marca + slogan + redes em ícones, Links rápidos, Ajuda e Políticas recolhidas; detalhe longo só ao abrir.
 - "Ajuda e trocas" confirmado por ele como tela separada limpa, animação leve, voltando à mesma tela.
+
+## Verificação total mobile (2026-12-16, noite)
+- Auditoria mobile 320/360/390/430 em todas as telas: zero overflow
+  horizontal e zero texto cortado (Chrome real). Quantidade e CEP
+  dentro da tela; guia de tamanho fora do produto no celular, com
+  botãozinho "Descobrir meu tamanho" perto dos tamanhos.
+- Molde reorganizado: Descobrir meu tamanho → Ver itens no meu
+  tamanho → Escolher categoria (abre painel novo com as categorias)
+  → Apagar meu tamanho. Categorias não ficam espalhadas no final.
+- Cards mobile na proporção do print de referência: dois por vez com
+  o terceiro espiando nos Destaques, bolinhas, nome em 2 linhas,
+  preço antigo pequeno, preço + selo de desconto, Pix/parcelas
+  pequeno e botão Adicionar largo, sem tanta informação.
+- Vídeos da loja: cada produto tem lista de sequências curtas
+  (5 a 10s) em `sequencias` no produtos.js; tocar abre molde sobre
+  a página só com as sequências daquele produto, arrastar passa
+  para a próxima. Sem vídeo real ainda: placeholder "Vídeo em
+  breve", nada toca sozinho. Para ligar, preencher `video` de cada
+  sequência com a URL do arquivo (ex.: Cloudflare R2).

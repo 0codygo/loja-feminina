@@ -982,8 +982,8 @@
       cada + " cada";
   }
   function pixParcelasTexto(preco) {
-    return "Pix ou em até 3x de " + formatarPreco(Math.round(preco / 3)) +
-      " (exemplo \u2014 confirmar)";
+    return "Pix ou 3x de " + formatarPreco(Math.round(preco / 3)) +
+      " (exemplo)";
   }
   function precoHTML(produto) {
     var faixa = faixaPreco(produto);
@@ -1123,7 +1123,7 @@
      (vistos recentemente/histórico, favoritos e Ofertas); a
      vitrine principal continua em grade. Achadinho mantém o
      botão para a Shopee e nunca entra na sacola daqui. */
-  function listaLateralHTML(produto, indisponivel, indiceEntrada) {
+  function listaLateralHTML(produto, indisponivel, indiceEntrada, contexto) {
     var ehAchadinho = produto.tipo === "achadinho";
     var href = produto.url && /^https?:\/\//i.test(produto.url) ? produto.url : "#";
     var acao = indisponivel || produto.esgotado
@@ -1167,7 +1167,14 @@
         coresBolinhasHTML(produto) +
         precoHTML(produto) + origemHTML(produto) + meuTamanhoHTML(produto) +
       "</div>" +
-      '<div class="lista-lateral__acao">' + acao + "</div>" +
+      '<div class="lista-lateral__acao">' + acao +
+        (contexto === "favoritos"
+          ? '<button type="button" class="lista-lateral__remover" ' +
+            'data-acao="remover-favorito-lista" data-tipo="' + produto.tipo +
+            '" data-id="' + escaparHTML(produto.id) +
+            '">Remover</button>'
+          : "") +
+      "</div>" +
       "</article>";
   }
 
@@ -1194,6 +1201,8 @@
 
   var VITRINE_DESTAQUES = ["proprio-01", "proprio-03", "proprio-05", "proprio-02"];
   function renderizarGrades() {
+    var trilhoDestaques = document.querySelector("#best-sellers-grid");
+    var rolagemDestaques = trilhoDestaques ? trilhoDestaques.scrollLeft : 0;
     var restaurarFoco = capturarFoco(document.querySelector("main"));
     var proprios = produtosProprios.filter(corresponde);
     var achados = achadinhos.filter(corresponde);
@@ -1221,6 +1230,9 @@
       el.gradeAchadinhos.innerHTML = achados.length
         ? achados.map(function (p, i) { return cardAchadinhoHTML(p, false, i); }).join("")
         : '<p class="sem-resultados">' + escaparHTML(mensagemVazia("achadinhos")) + "</p>";
+    }
+    if (trilhoDestaques && rolagemDestaques) {
+      trilhoDestaques.scrollLeft = rolagemDestaques;
     }
     restaurarFoco();
 
@@ -1921,7 +1933,13 @@
       pausarGaleriaEretomar();
     }
     viewport.addEventListener("pointerup", soltar);
-    viewport.addEventListener("pointercancel", soltar);
+    viewport.addEventListener("pointercancel", function (ev) {
+      /* Cancelamento nao troca a foto: volta para a atual. */
+      if (!arrastando || (ev && ev.pointerId !== ponteiroId)) return;
+      arrastando = false; galeriaInteragindo = false;
+      if (moveu) irParaFoto(estado.galeriaIndice, true);
+      pausarGaleriaEretomar();
+    });
     viewport.addEventListener("dragstart", function (ev) {
       ev.preventDefault();
     });
@@ -2577,6 +2595,43 @@
   /* Detalhes (celular): +/− atualiza só número, total e limites —
      sem re-renderizar a tela do produto (sem "atualizar o molde",
      sem perder rolagem/seleções). PC mantém o comportamento anterior. */
+  /* Detalhes (celular): escolher cor/tamanho atualiza so a opcao
+     tocada, preco e total - sem reconstruir a tela/extras (sem
+     piscar, sem perder rolagem). PC mantem renderizarModal(). */
+  function atualizarSelecaoModalParcial(tipoOpcao) {
+    var produto = estado.modalProduto;
+    if (!produto) return;
+    var selecionada = tipoOpcao === "cor" ? estado.modalCor
+      : estado.modalTamanho;
+    $$('[data-acao="selecionar-' + tipoOpcao + '"]', el.modal)
+      .forEach(function (botao) {
+        var ativa = botao.getAttribute("data-valor") === selecionada;
+        botao.classList.toggle("selecionada", ativa);
+        botao.setAttribute("aria-pressed", ativa ? "true" : "false");
+      });
+    var precoAtual = precoVariacao(produto, estado.modalTamanho,
+      estado.modalCor);
+    var variacaoEscolhida = !!(estado.modalTamanho || estado.modalCor) ||
+      !temVariacaoPreco(produto);
+    var preco = $("#product-modal-price", el.modal);
+    if (preco) preco.textContent = variacaoEscolhida
+      ? formatarPreco(precoAtual) : precoTexto(produto);
+    var precoExtra = $("#product-modal-preco-extra", el.modal);
+    if (precoExtra) {
+      var partes = [];
+      if (!variacaoEscolhida) {
+        partes.push("Escolha tamanho/cor para ver o preço exato desta variação.");
+      }
+      if (produto.kit) partes.push(kitTexto(produto, precoAtual) + ".");
+      partes.push(produto.tipo === "achadinho"
+        ? "Preço de referência: confirme o valor final no anúncio da Shopee."
+        : pixParcelasTexto(precoAtual) + ".");
+      precoExtra.textContent = partes.join(" ");
+    }
+    var erro = $("[data-modal-erro]", el.modal);
+    if (erro) erro.hidden = true;
+    atualizarQuantidadeModalParcial();
+  }
   function atualizarQuantidadeModalParcial() {
     var produto = estado.modalProduto;
     var valor = $("#product-modal-quantity", el.modal);
@@ -2651,7 +2706,14 @@
       }
     }
     janela.addEventListener("pointerup", soltarQuick);
-    janela.addEventListener("pointercancel", soltarQuick);
+    janela.addEventListener("pointercancel", function (ev) {
+      /* Cancelamento (rolagem vertical diagonal) nao troca a foto. */
+      if (!arrastando || (ev && ev.pointerId !== ponteiroId)) return;
+      arrastando = false; moveu = false;
+      if (areaFoto) areaFoto.classList.remove("is-arrastando");
+      posicionarQuick(true);
+      areaFoto = null;
+    });
     janela.addEventListener("click", function (ev) {
       if (moveu) { ev.preventDefault(); ev.stopPropagation(); moveu = false; }
     }, true);
@@ -2804,11 +2866,8 @@
     trilho.innerHTML = itens.map(function (item) {
       var v = item.dados, produto = item.produto;
       var poster = v.poster || produto.imagem || "";
-      var midia = v.video
-        ? '<video class="video-card__midia" controls preload="none"' +
-          (poster ? ' poster="' + escaparHTML(poster) + '"' : "") +
-          ' playsinline src="' + escaparHTML(v.video) + '"></video>'
-        : '<button type="button" class="video-card__placeholder" data-acao="video-placeholder"' +
+      var midia = '<button type="button" class="video-card__placeholder" data-acao="abrir-molde-videos"' +
+          ' data-video-id="' + escaparHTML(v.id || "") + '"' +
           ' aria-label="Vídeo de ' + escaparHTML(produto.nome) + ' em breve">' +
           '<img src="' + escaparHTML(poster) + '" alt="" loading="lazy" decoding="async">' +
           '<span class="video-card__play" aria-hidden="true">▶</span>' +
@@ -2822,6 +2881,72 @@
         '</span><span class="video-card__preco">' + precoTexto(produto) +
         "</span></button></article>";
     }).join("");
+  }
+
+  /* Molde de videos: sequencias curtas (5 a 10s) so daquele produto,
+     sobre a pagina com fundo esmaecido. Arrastar passa para a proxima,
+     mesma logica horizontal dos outros moldes. Sem video preenchido:
+     placeholder elegante. Nada toca sozinho. */
+  function abrirMoldeVideos(videoId) {
+    var molde = $("#molde-videos");
+    if (!molde) return;
+    var dados = null;
+    videosBrutos.forEach(function (v) { if (v && v.id === videoId) dados = v; });
+    if (!dados) return;
+    var produto = buscarProduto(dados.tipo === "achadinho"
+      ? "achadinho" : "proprio", dados.produtoId);
+    var sequencias = Array.isArray(dados.sequencias) && dados.sequencias.length
+      ? dados.sequencias
+      : [{ titulo: dados.titulo || "", video: dados.video || "",
+           poster: dados.poster || "" }];
+    var titulo = $("[data-molde-videos-titulo]");
+    if (titulo) titulo.textContent = produto ? produto.nome : "Vídeos da peça";
+    var trilho = $("[data-molde-videos-trilho]");
+    trilho.innerHTML = sequencias.map(function (seq, i) {
+      var poster = seq.poster || dados.poster ||
+        (produto ? produto.imagem : "") || "";
+      var midia = seq.video
+        ? '<video class="molde-videos__midia" controls preload="none" playsinline' +
+          (poster ? ' poster="' + escaparHTML(poster) + '"' : "") +
+          ' src="' + escaparHTML(seq.video) + '"></video>'
+        : '<span class="molde-videos__placeholder">' +
+          (poster ? '<img src="' + escaparHTML(poster) +
+            '" alt="" loading="lazy" decoding="async">' : "") +
+          '<span class="video-card__play" aria-hidden="true">▶</span>' +
+          '<span class="video-card__breve">Vídeo em breve</span></span>';
+      return '<div class="molde-videos__item">' + midia +
+        '<p class="molde-videos__legenda">' +
+        escaparHTML(seq.titulo || ("Sequência " + (i + 1))) +
+        " · " + (i + 1) + "/" + sequencias.length + "</p></div>";
+    }).join("");
+    var pontos = $("[data-molde-videos-pontos]");
+    pontos.innerHTML = sequencias.map(function (_, i) {
+      return '<span class="molde-videos__ponto' +
+        (i === 0 ? " ativo" : "") + '"></span>';
+    }).join("");
+    trilho.scrollLeft = 0;
+    trilho.onscroll = function () {
+      var largura = trilho.clientWidth || 1;
+      var atual = Math.round(trilho.scrollLeft / largura);
+      $$(".molde-videos__ponto", pontos).forEach(function (pt, i) {
+        pt.classList.toggle("ativo", i === atual);
+      });
+      $$("video", trilho).forEach(function (vd, i) {
+        if (i !== atual && !vd.paused) vd.pause();
+      });
+    };
+    molde.hidden = false;
+    molde.classList.remove("molde-entrando");
+    void molde.offsetWidth;
+    molde.classList.add("molde-entrando");
+    var fechar = $(".molde-videos__fechar", molde);
+    if (fechar) fechar.focus({ preventScroll: true });
+  }
+  function fecharMoldeVideos() {
+    var molde = $("#molde-videos");
+    if (!molde || molde.hidden) return;
+    $$("video", molde).forEach(function (vd) { vd.pause(); });
+    molde.hidden = true;
   }
 
   /* --------------------------------- Carrinho ------------------------------- */
@@ -4511,7 +4636,7 @@
     if (grade) {
       /* Lista de desejos é painel de lista: formato lateral AMARO. */
       grade.innerHTML = itens.map(function (produto, i) {
-        return listaLateralHTML(produto, false, i);
+        return listaLateralHTML(produto, false, i, "favoritos");
       }).join("");
       grade.hidden = itens.length === 0;
     }
@@ -5246,13 +5371,34 @@
     var opcoes = ["Loja Própria"].concat(categorias
       .filter(function (c) { return !c.virtual; })
       .map(function (c) { return c.nome; }));
-    caixa.innerHTML = opcoes.map(function (nome) {
+    var htmlCategorias = opcoes.map(function (nome) {
       var ativa = nome === moldeCategoria;
       return '<button type="button" class="molde-tamanho__categoria' +
         (ativa ? " selecionada" : "") + '" data-acao="molde-categoria" ' +
         'data-categoria="' + escaparHTML(nome) + '" aria-pressed="' + ativa +
         '">' + escaparHTML(nome) + "</button>";
     }).join("");
+    caixa.innerHTML = htmlCategorias;
+    var painel = $("[data-molde-categorias-painel]");
+    if (painel) painel.innerHTML = htmlCategorias;
+  }
+  function abrirMoldeCategorias() {
+    var painel = $("#molde-categorias");
+    if (!painel) return;
+    renderizarMoldeCategorias();
+    painel.hidden = false;
+    var caixa = $(".molde-categorias__caixa", painel);
+    if (caixa && !semAnimacao()) {
+      caixa.classList.remove("molde-entrando");
+      void caixa.offsetWidth;
+      caixa.classList.add("molde-entrando");
+    }
+    var fechar = $(".molde-tamanho__fechar", painel);
+    if (fechar) fechar.focus({ preventScroll: true });
+  }
+  function fecharMoldeCategorias() {
+    var painel = $("#molde-categorias");
+    if (painel) painel.hidden = true;
   }
   function abrirMoldeTamanho() {
     var molde = $("#molde-tamanho");
@@ -5272,10 +5418,13 @@
       void caixa.offsetWidth;
       caixa.classList.add("molde-entrando");
     }
-    var primeiro = $("input", molde) || $(".molde-tamanho__fechar", molde);
+    var primeiro = ehCelular()
+      ? ($(".molde-tamanho__fechar", molde) || $("input", molde))
+      : ($("input", molde) || $(".molde-tamanho__fechar", molde));
     if (primeiro) primeiro.focus({ preventScroll: true });
   }
   function fecharMoldeTamanho() {
+    fecharMoldeCategorias();
     var molde = $("#molde-tamanho");
     if (!molde || molde.hidden) return;
     molde.hidden = true;
@@ -5292,6 +5441,9 @@
       return;
     }
     fecharMoldeTamanho();
+    /* Quick View nao vive na pilha de telas: sem fechar, a categoria
+       abria ATRAS do grandao e parecia que nada aconteceu. */
+    if (quickViewAberta()) fecharQuickView();
     var preset = { tamanhos: {} };
     preset.tamanhos[normalizar(salvo.geral)] = true;
     var nome = categoria || moldeCategoria || "Loja Própria";
@@ -5720,6 +5872,11 @@
           abrirModal(alvo.getAttribute("data-tipo") || "proprio",
             alvo.getAttribute("data-id"));
           return;
+        case "remover-favorito-lista":
+          alternarFavorito(alvo.getAttribute("data-tipo") || "proprio",
+            alvo.getAttribute("data-id"), alvo);
+          renderizarPaginaFavoritos();
+          return;
         case "abrir-quickview":
           if (estado.busca.trim()) registrarBuscaRecente(estado.busca);
           fecharBusca();
@@ -5795,8 +5952,11 @@
         case "calcular-frete":
           calcularFreteCep();
           return;
-        case "video-placeholder":
-          mostrarToast("Vídeos em breve 💗 Toque no nome da peça para espiar as fotos.");
+        case "abrir-molde-videos":
+          abrirMoldeVideos(alvo.getAttribute("data-video-id"));
+          return;
+        case "fechar-molde-videos":
+          fecharMoldeVideos();
           return;
         case "galeria-foto":
           galeriaInteragindo = false;
@@ -5808,11 +5968,13 @@
           return;
         case "selecionar-tamanho":
           estado.modalTamanho = alvo.getAttribute("data-valor");
-          renderizarModal();
+          if (ehCelular()) atualizarSelecaoModalParcial("tamanho");
+          else renderizarModal();
           return;
         case "selecionar-cor":
           estado.modalCor = alvo.getAttribute("data-valor");
-          renderizarModal();
+          if (ehCelular()) atualizarSelecaoModalParcial("cor");
+          else renderizarModal();
           if (estado.modalProduto) {
             var indiceCor = -1;
             estado.modalProduto.imagens.forEach(function (foto, i) {
@@ -5944,9 +6106,26 @@
         case "fechar-molde-tamanho":
           fecharMoldeTamanho();
           return;
+        case "abrir-molde-categorias":
+          abrirMoldeCategorias();
+          return;
+        case "fechar-molde-categorias":
+          fecharMoldeCategorias();
+          return;
         case "molde-categoria":
           moldeCategoria = alvo.getAttribute("data-categoria");
-          renderizarMoldeCategorias();
+          if (alvo.closest && alvo.closest("#molde-categorias")) {
+            fecharMoldeCategorias();
+            verPecasMeuTamanho(moldeCategoria);
+            return;
+          }
+          if (ehCelular()) {
+            $$("[data-acao=\"molde-categoria\"]").forEach(function (chip) {
+              var ativa = chip.getAttribute("data-categoria") === moldeCategoria;
+              chip.classList.toggle("selecionada", ativa);
+              chip.setAttribute("aria-pressed", ativa ? "true" : "false");
+            });
+          } else renderizarMoldeCategorias();
           return;
         case "ver-meu-tamanho":
         case "ver-meu-tamanho-categoria":

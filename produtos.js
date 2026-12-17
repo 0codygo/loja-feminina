@@ -5556,10 +5556,13 @@ const ACHADINHOS = [
   }
 ];
 
-// VIDEOS: carrossel de vídeos curtos (estilo vitrine). SISTEMA PARADO:
-// video vazio = placeholder com poster, sem autoplay e sem tocar nada.
-// Para ligar depois: preencher video com o caminho/URL do arquivo curto;
-// o app.js passa a mostrar <video controls preload="none"> (só toca no toque).
+// VIDEOS: cada produto tem uma lista de sequencias curtas (5 a 10s).
+// Ao tocar num video, abre um molde sobre a pagina so com as
+// sequencias daquele produto; arrastar passa para a proxima.
+// Para ligar depois: preencher "video" de cada sequencia com a URL do
+// arquivo guardado no armazenamento (ex.: Cloudflare R2). Vazio =
+// placeholder elegante "Video em breve". Nada toca sozinho: so toca
+// quando a pessoa apertar o play.
 const VIDEOS = [
   {
     id: "video-lingerie",
@@ -5567,7 +5570,12 @@ const VIDEOS = [
     tipo: "proprio",
     titulo: "Conjunto Aurora de Renda",
     poster: "assets/novo/prod-lingerie-1.webp",
-    video: ""
+    video: "",
+    sequencias: [
+      { titulo: "A peca de pertinho", video: "", poster: "assets/novo/prod-lingerie-1.webp" },
+      { titulo: "Detalhes do tecido", video: "", poster: "assets/novo/prod-lingerie-1.webp" },
+      { titulo: "Como fica no corpo", video: "", poster: "assets/novo/prod-lingerie-1.webp" }
+    ]
   },
   {
     id: "video-calcinhas",
@@ -5575,7 +5583,12 @@ const VIDEOS = [
     tipo: "proprio",
     titulo: "Calcinha Serena Biquíni",
     poster: "assets/novo/prod-calcinhas-1.webp",
-    video: ""
+    video: "",
+    sequencias: [
+      { titulo: "A peca de pertinho", video: "", poster: "assets/novo/prod-calcinhas-1.webp" },
+      { titulo: "Detalhes do tecido", video: "", poster: "assets/novo/prod-calcinhas-1.webp" },
+      { titulo: "Como fica no corpo", video: "", poster: "assets/novo/prod-calcinhas-1.webp" }
+    ]
   },
   {
     id: "video-pijamas",
@@ -5583,7 +5596,12 @@ const VIDEOS = [
     tipo: "proprio",
     titulo: "Pijama Cetim Aurora",
     poster: "assets/novo/prod-pijamas-1.webp",
-    video: ""
+    video: "",
+    sequencias: [
+      { titulo: "A peca de pertinho", video: "", poster: "assets/novo/prod-pijamas-1.webp" },
+      { titulo: "Detalhes do tecido", video: "", poster: "assets/novo/prod-pijamas-1.webp" },
+      { titulo: "Como fica no corpo", video: "", poster: "assets/novo/prod-pijamas-1.webp" }
+    ]
   },
   {
     id: "video-roupas",
@@ -5591,7 +5609,12 @@ const VIDEOS = [
     tipo: "proprio",
     titulo: "Robe Aurora de Cetim",
     poster: "assets/novo/prod-roupas-1.webp",
-    video: ""
+    video: "",
+    sequencias: [
+      { titulo: "A peca de pertinho", video: "", poster: "assets/novo/prod-roupas-1.webp" },
+      { titulo: "Detalhes do tecido", video: "", poster: "assets/novo/prod-roupas-1.webp" },
+      { titulo: "Como fica no corpo", video: "", poster: "assets/novo/prod-roupas-1.webp" }
+    ]
   },
   {
     id: "video-bodies",
@@ -5599,7 +5622,12 @@ const VIDEOS = [
     tipo: "proprio",
     titulo: "Body Aurora de Renda",
     poster: "assets/novo/prod-bodies-1.webp",
-    video: ""
+    video: "",
+    sequencias: [
+      { titulo: "A peca de pertinho", video: "", poster: "assets/novo/prod-bodies-1.webp" },
+      { titulo: "Detalhes do tecido", video: "", poster: "assets/novo/prod-bodies-1.webp" },
+      { titulo: "Como fica no corpo", video: "", poster: "assets/novo/prod-bodies-1.webp" }
+    ]
   },
   {
     id: "video-acessorios",
@@ -5607,6 +5635,11 @@ const VIDEOS = [
     tipo: "proprio",
     titulo: "Cinta-Liga Aurora de Renda",
     poster: "assets/novo/prod-acessorios-1.webp",
-    video: ""
+    video: "",
+    sequencias: [
+      { titulo: "A peca de pertinho", video: "", poster: "assets/novo/prod-acessorios-1.webp" },
+      { titulo: "Detalhes do tecido", video: "", poster: "assets/novo/prod-acessorios-1.webp" },
+      { titulo: "Como fica no corpo", video: "", poster: "assets/novo/prod-acessorios-1.webp" }
+    ]
   }
 ];
