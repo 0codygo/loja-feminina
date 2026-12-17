@@ -1115,9 +1115,6 @@
             ' target="_blank" rel="sponsored noopener noreferrer"' +
             ' data-acao="ver-oferta" data-id="' + escaparHTML(produto.id) + '">' +
             '<svg class="icon btn-shopee-icone" aria-hidden="true"><use href="#icon-shopee"/></svg>Ver na Shopee ↗</a>') + "</div>" +
-        '<p class="achadinho-aviso">Compra feita na Shopee, fora da sacola ' +
-          "daqui. Preço de referência: confirme no anúncio. Benefícios da " +
-          "nossa loja não valem aqui.</p>" +
       "</div></article>";
   }
 
