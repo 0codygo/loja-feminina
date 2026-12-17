@@ -3093,7 +3093,8 @@
     trilho.innerHTML = itens.map(function (item) {
       return cartaoVideoHTML(item);
     }).join("");
-    iniciarVideosAutomatico(trilho, itens.length);
+    iniciarVideosAutomatico(trilho, itens.length, videosEstado,
+      { autoAvancar: false });
     /* Sem bolinhas sob os vídeos (pedido do Edvaldo, print AMARO). */
   }
   /* Home: replica do comeco da loja em laranja Shopee. Videos
@@ -3112,7 +3113,7 @@
           return cartaoVideoHTML(item, { emBreve: true });
         }).join("");
         iniciarVideosAutomatico(trilho, itens.length,
-          videosAchadinhosHomeEstado);
+          videosAchadinhosHomeEstado, { autoAvancar: true });
       }
     }
     var fileira = $("[data-destaques-achadinhos-home]");
@@ -3149,6 +3150,7 @@
               escaparHTML(produto.nome) + (temVideo ? "" : " em breve")) + '">' +
           '<img src="' + escaparHTML(poster) + '" alt="" loading="lazy" decoding="async">' +
           (emBreve ? '<span class="video-card__em-breve">em breve</span>' : "") +
+          '<span class="video-card__progresso" aria-hidden="true"><span></span></span>' +
           '<span class="video-card__play" aria-hidden="true">▶</span>' +
           '<span class="video-card__faixa">' +
             '<img class="video-card__mini" src="' +
@@ -3167,7 +3169,8 @@
      reposicionamento invisível ao cruzar a fronteira, arrastar com
      congelamento no meio da animação e encaixe ao soltar. Diferença:
      avança sozinho a cada 4,5s. Sem setinhas e sem bolinhas. */
-  function iniciarVideosAutomatico(trilho, total, estadoCarrossel) {
+  function iniciarVideosAutomatico(trilho, total, estadoCarrossel, opcoes) {
+    var autoAvancar = !!(opcoes && opcoes.autoAvancar);
     estadoCarrossel = estadoCarrossel || videosEstado;
     if (!trilho || total < 2 || trilho.dataset.loopVideos) return;
     trilho.dataset.loopVideos = "1";
@@ -3410,8 +3413,30 @@
     }, { passive: true });
 
     aplicar(false);
-    registrarNoRelogio(trilho,
-      function () { irPara(indice + 1, true); }, podeAndar);
+    /* Video disponivel NAO passa sozinho: fica parado esperando a
+       pessoa clicar (e so passa depois de reproduzido, na tela
+       cheia). So o "em breve" (indisponivel) entra no relogio
+       sincronizado de 4,5s: a barrinha dele conta sozinha, na
+       mesma fase do relogio, e ele muda automaticamente junto
+       com Por categoria. */
+    if (autoAvancar) {
+      registrarNoRelogio(trilho,
+        function () { irPara(indice + 1, true); }, podeAndar);
+      var ultimoProgresso = 0;
+      (function contarBarrinha() {
+        if (!trilho.isConnected) return;
+        if (podeAndar()) {
+          ultimoProgresso = (Date.now() % RELOGIO_CARROSSEIS_MS) /
+            RELOGIO_CARROSSEIS_MS;
+        }
+        cards.forEach(function (card) {
+          var fill = card.querySelector(".video-card__progresso span");
+          if (fill) fill.style.width = card.classList.contains("is-central")
+            ? (ultimoProgresso * 100) + "%" : "0%";
+        });
+        window.requestAnimationFrame(contarBarrinha);
+      })();
+    }
   }
 
 
@@ -3422,7 +3447,8 @@
      no navegador; conta real é fase backend), WhatsApp e
      compartilhar (Shopee: link de afiliado do painel, produto.url). */
   var moldeVideosEstado = { dados: null, produto: null, sequencias: [],
-    atual: 0, som: false, timer: null, raf: null };
+    atual: 0, som: false, timer: null, raf: null, reproduzindo: false,
+    autorizado: false };
   function pararMoldeVideosTimers() {
     if (moldeVideosEstado.timer) {
       window.clearTimeout(moldeVideosEstado.timer);
@@ -3444,10 +3470,30 @@
         : Math.max(0, Math.min(100, (progresso || 0) * 100)) + "%";
     });
   }
+  /* Video disponivel NAO reproduz sozinho: abre pausado, com
+     play grande e barrinha zerada; a pessoa clica no video e so
+     entao ele reproduz, a barrinha conta o tempo do proprio
+     video (currentTime/duration) e ele so passa para a proxima
+     sequencia quando termina de reproduzir. Pausar congela a
+     barrinha. Sequencia indisponivel ("em breve", sem arquivo):
+     a contagem e automatica (4s) e muda automaticamente. */
+  function atualizarPlayMoldeVideos() {
+    var molde = $("#molde-videos");
+    if (!molde) return;
+    var trilho = $("[data-molde-videos-trilho]", molde);
+    if (!trilho) return;
+    Array.prototype.forEach.call(trilho.children, function (item, i) {
+      var play = $(".molde-videos__play", item);
+      if (!play) return;
+      play.hidden = !(i === moldeVideosEstado.atual &&
+        !moldeVideosEstado.reproduzindo);
+    });
+  }
   function tocarSequenciaVideos() {
     var molde = $("#molde-videos");
     if (!molde || molde.hidden) return;
     pararMoldeVideosTimers();
+    moldeVideosEstado.reproduzindo = false;
     var trilho = $("[data-molde-videos-trilho]", molde);
     var atual = moldeVideosEstado.atual;
     $$("video", trilho).forEach(function (vd, i) {
@@ -3457,47 +3503,20 @@
     var video = item ? $("video", item) : null;
     pintarBarrinhasVideos(0);
     if (video) {
+      video.pause();
       try { video.currentTime = 0; } catch (e) {}
       video.muted = !moldeVideosEstado.som;
-      var promessa = video.play();
-      if (promessa && promessa.catch) {
-        promessa.catch(function () {
-          video.muted = true;
-          moldeVideosEstado.som = false;
-          atualizarBotaoSomVideos();
-          video.play().catch(function () {});
-        });
+      atualizarPlayMoldeVideos();
+      /* Produto novo: sem play(), espera o clique da pessoa.
+         Mesmo produto ja iniciado pelo clique: a sequencia
+         continua sozinha para os proximos videos dele. */
+      if (moldeVideosEstado.autorizado) {
+        alternarReproducaoMoldeVideos(video);
       }
-      var acompanhar = function () {
-        if (molde.hidden || moldeVideosEstado.atual !== atual) return;
-        if (video.duration && isFinite(video.duration)) {
-          pintarBarrinhasVideos(video.currentTime / video.duration);
-          if (!video.paused && video.currentTime >= video.duration - 0.05) {
-            avancarSequenciaVideos(1);
-            return;
-          }
-        }
-        moldeVideosEstado.raf = window.requestAnimationFrame(acompanhar);
-      };
-      acompanhar();
-      /* Rede de seguranca: se o evento 'ended' nao disparar
-         (arquivo travado), avanca pelo tempo da sequencia. */
-      var agendarFim = function () {
-        if (molde.hidden || moldeVideosEstado.atual !== atual) return;
-        var restante = video.duration && isFinite(video.duration)
-          ? Math.max(600, (video.duration - video.currentTime) * 1000 + 800)
-          : 12000;
-        moldeVideosEstado.timer = window.setTimeout(function () {
-          if (!molde.hidden && moldeVideosEstado.atual === atual &&
-              !video.paused) {
-            avancarSequenciaVideos(1);
-          }
-        }, restante);
-      };
-      if (video.readyState >= 1) agendarFim();
-      else video.addEventListener("loadedmetadata", agendarFim, { once: true });
     } else {
-      /* Sequência ainda sem arquivo: barrinha anda em 4s e avança. */
+      /* Sequência ainda sem arquivo ("em breve"): barrinha anda
+         sozinha em 4s e avança automaticamente. */
+      atualizarPlayMoldeVideos();
       var inicio = Date.now();
       var acompanharPlaceholder = function () {
         if (molde.hidden || moldeVideosEstado.atual !== atual) return;
@@ -3509,6 +3528,64 @@
       };
       acompanharPlaceholder();
     }
+  }
+  /* Clique no video da tela cheia: reproduz / pausa. So enquanto
+     reproduz a barrinha conta e o fim pode passar a sequencia. */
+  function alternarReproducaoMoldeVideos(video) {
+    var molde = $("#molde-videos");
+    if (!molde || molde.hidden || !video) return;
+    var atual = moldeVideosEstado.atual;
+    if (!video.paused) {
+      video.pause();
+      moldeVideosEstado.reproduzindo = false;
+      moldeVideosEstado.autorizado = false;
+      pararMoldeVideosTimers();
+      if (video.duration && isFinite(video.duration)) {
+        pintarBarrinhasVideos(video.currentTime / video.duration);
+      }
+      atualizarPlayMoldeVideos();
+      return;
+    }
+    video.muted = !moldeVideosEstado.som;
+    var promessa = video.play();
+    if (promessa && promessa.catch) {
+      promessa.catch(function () {
+        video.muted = true;
+        moldeVideosEstado.som = false;
+        atualizarBotaoSomVideos();
+        video.play().catch(function () {});
+      });
+    }
+    moldeVideosEstado.reproduzindo = true;
+    moldeVideosEstado.autorizado = true;
+    atualizarPlayMoldeVideos();
+    pararMoldeVideosTimers();
+    var acompanhar = function () {
+      if (molde.hidden || moldeVideosEstado.atual !== atual ||
+          video.paused) return;
+      if (video.duration && isFinite(video.duration)) {
+        pintarBarrinhasVideos(video.currentTime / video.duration);
+      }
+      moldeVideosEstado.raf = window.requestAnimationFrame(acompanhar);
+    };
+    acompanhar();
+    /* Rede de seguranca so enquanto reproduz: se 'ended' nao
+       disparar, passa pelo tempo restante do proprio video. */
+    var agendarFim = function () {
+      if (molde.hidden || moldeVideosEstado.atual !== atual ||
+          video.paused) return;
+      var restante = video.duration && isFinite(video.duration)
+        ? Math.max(600, (video.duration - video.currentTime) * 1000 + 800)
+        : 12000;
+      moldeVideosEstado.timer = window.setTimeout(function () {
+        if (!molde.hidden && moldeVideosEstado.atual === atual &&
+            !video.paused) {
+          avancarSequenciaVideos(1);
+        }
+      }, restante);
+    };
+    if (video.readyState >= 1) agendarFim();
+    else video.addEventListener("loadedmetadata", agendarFim, { once: true });
   }
   function irSequenciaVideos(indice) {
     var total = moldeVideosEstado.sequencias.length;
@@ -3545,6 +3622,14 @@
     });
     if (pos === -1) return;
     var destino = itens[(pos + delta + itens.length) % itens.length];
+    /* O carrossel de tras so passa junto depois que o item foi
+       reproduzido ate o fim (ou a pessoa trocou na setinha). */
+    var estadoTrilho = moldeVideosEstado.dados.tipo === "achadinho"
+      ? videosAchadinhosEstado : videosEstado;
+    if (estadoTrilho.irPara && estadoTrilho.trilho &&
+        estadoTrilho.trilho.isConnected) {
+      estadoTrilho.irPara(delta > 0 ? 1 : -1);
+    }
     var seqs = Array.isArray(destino.dados.sequencias) &&
         destino.dados.sequencias.length
       ? destino.dados.sequencias.length : 1;
@@ -3574,14 +3659,16 @@
       ? dados.sequencias
       : [{ titulo: dados.titulo || "", video: dados.video || "",
            poster: dados.poster || "" }];
+    moldeVideosEstado.autorizado = false;
+    moldeVideosEstado.reproduzindo = false;
     moldeVideosEstado.dados = dados;
     moldeVideosEstado.produto = produto;
     moldeVideosEstado.sequencias = sequencias;
     moldeVideosEstado.atual = Math.max(0, Math.min(
       sequencias.length - 1, sequenciaInicial || 0));
-    /* Clicou no vídeo central: já reproduz sozinho na tela cheia,
-       com som (houve gesto); se o navegador barrar, cai para mudo
-       e continua tocando, sem precisar clicar em reproduzir. */
+    /* Abre na tela cheia PAUSADO, esperando a pessoa clicar no
+       video para reproduzir (som ligado para esse clique; se o
+       navegador barrar o som, cai para mudo e continua). */
     if (!manterSom) moldeVideosEstado.som = true;
     var titulo = $("[data-molde-videos-titulo]");
     if (titulo) titulo.textContent = produto ? produto.nome : "Vídeos da peça";
@@ -3602,20 +3689,25 @@
         : '<span class="molde-videos__placeholder">' +
           (poster ? '<img src="' + escaparHTML(poster) +
             '" alt="" loading="lazy" decoding="async">' : "") +
-          '<span class="video-card__play" aria-hidden="true">▶</span>' +
+          '<span class="video-card__em-breve">em breve</span>' +
           '</span>';
+      if (seq.video) {
+        midia += '<span class="molde-videos__play" aria-hidden="true">▶</span>';
+      }
       return '<div class="molde-videos__item">' + midia +
         '<p class="molde-videos__legenda">' +
         escaparHTML(seq.titulo || ("Sequência " + (i + 1))) +
         " · " + (i + 1) + "/" + sequencias.length + "</p></div>";
     }).join("");
     $$("video", trilho).forEach(function (vd) {
-      vd.addEventListener("ended", function () { avancarSequenciaVideos(1); });
+      vd.addEventListener("ended", function () {
+        if (moldeVideosEstado.reproduzindo) avancarSequenciaVideos(1);
+      });
       vd.addEventListener("error", function () {
         window.setTimeout(function () { avancarSequenciaVideos(1); }, 2500);
       }, true);
       vd.addEventListener("click", function () {
-        if (vd.paused) vd.play().catch(function () {}); else vd.pause();
+        alternarReproducaoMoldeVideos(vd);
       });
     });
     /* Faixa do produto + ações sincronizadas com o vídeo aberto. */
@@ -3701,6 +3793,8 @@
     var molde = $("#molde-videos");
     if (!molde || molde.hidden) return;
     pararMoldeVideosTimers();
+    moldeVideosEstado.reproduzindo = false;
+    moldeVideosEstado.autorizado = false;
     $$("video", molde).forEach(function (vd) { vd.pause(); });
     molde.hidden = true;
     document.body.classList.remove("sem-rolagem");
@@ -5146,7 +5240,7 @@
         var trilhoVideosAch = $("[data-videos-achadinhos-trilho]", grade);
         if (trilhoVideosAch && videosAch.length > 1) {
           iniciarVideosAutomatico(trilhoVideosAch, videosAch.length,
-            videosAchadinhosEstado);
+            videosAchadinhosEstado, { autoAvancar: false });
         }
       } else {
         grade.innerHTML =
