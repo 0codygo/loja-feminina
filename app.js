@@ -1635,10 +1635,10 @@
     }
     return '<section class="produto-extra troca-envio">' +
       "<h3>Troca, envio e pagamento</h3><ul>" +
-      "<li><strong>Troca:</strong> tamanho combinado no WhatsApp; arrependimento em 7 dias na compra online, peça íntima sem uso e com lacre (exemplo — confirmar).</li>" +
-      "<li><strong>Envio:</strong> prazo e frete combinados pelo seu CEP no WhatsApp.</li>" +
-      "<li><strong>Pagamento:</strong> combinado no WhatsApp; Pix é exemplo a confirmar.</li>" +
-      "<li><strong>Embalagem discreta:</strong> sem nome da loja por fora (exemplo — confirmar).</li>" +
+      "<li><strong>Troca:</strong> arrependimento em 7 dias na compra online; peça íntima sem uso e com lacre.</li>" +
+      "<li><strong>Envio:</strong> prazo e frete dependem do seu CEP.</li>" +
+      "<li><strong>Pagamento:</strong> formas informadas pela loja antes de fechar o pedido.</li>" +
+      "<li><strong>Embalagem discreta:</strong> sem nome da loja por fora.</li>" +
       "</ul></section>";
   }
   function renderizarExtrasProduto(produto) {
@@ -1668,10 +1668,13 @@
           produto.nome + "\".")) + '">Perguntar no WhatsApp</a>') +
       "</div></section>" +
       trocaEnvioPagamentoHTML(produto) +
-      comparativoHTML(produto) +
+      /* Celular (pedido do Edvaldo): sem guia de tamanho e sem
+         "Compare modelos" dentro do produto — o guia vai para outra
+         opção a decidir; molde da home e PC ficam como estavam. */
+      (ehCelular() ? "" : comparativoHTML(produto)) +
       completeConjuntoHTML(produto) +
       fichaTecnicaHTML(produto) +
-      guiaMedidasHTML(produto) +
+      (ehCelular() ? "" : guiaMedidasHTML(produto)) +
       perguntasProntasHTML(produto);
     /* Breadcrumb clicavel: Inicio > Categoria > Produto */
     var breadcrumb = $("[data-breadcrumb]", el.modal);
@@ -1736,6 +1739,13 @@
   var galeriaRetomaTimer = null;
   var galeriaInteragindo = false;
 
+  /* Ajustes ditados conferindo o CELULAR: comportamento novo só até
+     820px; no PC fica o comportamento anterior. */
+  function ehCelular() {
+    return window.innerWidth <= 820 ||
+      !!(window.matchMedia &&
+        window.matchMedia("(max-width: 820px)").matches);
+  }
   function semAnimacao() {
     return !!(window.matchMedia &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -1758,6 +1768,28 @@
     pararGaleria();
     galeriaRetomaTimer = window.setTimeout(iniciarGaleria, GALERIA_RETOMA_MS);
   }
+  /* Loop circular contínuo (mesma lógica do hero): o trilho tem clone
+     da última foto antes da primeira e clone da primeira depois da
+     última. Arrastar além da ponta desliza para o clone (mesma imagem)
+     e só então reposiciona sem transição — sem salto, sem recarregar. */
+  var galeriaVisual = 1; // posição no trilho (1..total; 0/total+1 = clone)
+  var galeriaNormalizaTimer = null;
+  function posicionarGaleria(animar, deltaPx) {
+    var trilho = $("#product-gallery-track", el.modal);
+    if (!trilho) return;
+    trilho.style.transition = animar && !semAnimacao()
+      ? "transform .45s cubic-bezier(.22,.8,.28,1)" : "none";
+    trilho.style.transform = "translateX(calc(" +
+      (-galeriaVisual * 100) + "% + " + (deltaPx || 0) + "px))";
+  }
+  function normalizarGaleria() {
+    var total = totalFotos();
+    if (total < 2) { galeriaVisual = total ? 1 : 0; return; }
+    if (galeriaVisual === 0) galeriaVisual = total;
+    else if (galeriaVisual === total + 1) galeriaVisual = 1;
+    else return;
+    posicionarGaleria(false);
+  }
   function irParaFoto(indice, animar, deltaPx) {
     var total = totalFotos();
     if (!total) {
@@ -1765,13 +1797,24 @@
       if (contadorVazio) contadorVazio.hidden = true;
       return;
     }
-    estado.galeriaIndice = ((indice % total) + total) % total;
-    var trilho = $("#product-gallery-track", el.modal);
-    if (trilho) {
-      trilho.style.transition = animar && !semAnimacao()
-        ? "transform .45s cubic-bezier(.22,.8,.28,1)" : "none";
-      trilho.style.transform = "translateX(calc(" +
-        (-estado.galeriaIndice * 100) + "% + " + (deltaPx || 0) + "px))";
+    if (deltaPx) { posicionarGaleria(false, deltaPx); return; }
+    window.clearTimeout(galeriaNormalizaTimer);
+    normalizarGaleria();
+    var destino = ((indice % total) + total) % total;
+    if (ehCelular() && total > 1 && indice === estado.galeriaIndice + 1 &&
+        destino === 0) {
+      galeriaVisual = total + 1; // desliza para o clone da primeira
+    } else if (ehCelular() && total > 1 &&
+        indice === estado.galeriaIndice - 1 && destino === total - 1) {
+      galeriaVisual = 0; // desliza para o clone da última
+    } else {
+      galeriaVisual = total > 1 ? destino + 1 : 0;
+    }
+    estado.galeriaIndice = destino;
+    posicionarGaleria(animar);
+    if (galeriaVisual === 0 || galeriaVisual === total + 1) {
+      galeriaNormalizaTimer = window.setTimeout(normalizarGaleria,
+        animar && !semAnimacao() ? 470 : 0);
     }
     var contador = $("#product-gallery-counter", el.modal);
     if (contador) {
@@ -1797,7 +1840,11 @@
     trilho.setAttribute("data-produto", chave);
     galeriaInteragindo = false;
     if (produto.imagens.length) {
-      trilho.innerHTML = produto.imagens.map(function (foto, i) {
+      var fotosTrilho = produto.imagens.length > 1
+        ? [produto.imagens[produto.imagens.length - 1]]
+            .concat(produto.imagens, [produto.imagens[0]])
+        : produto.imagens;
+      trilho.innerHTML = fotosTrilho.map(function (foto, i) {
         var estilo = "";
         if (foto.posicao) estilo += "object-position:" + escaparHTML(foto.posicao) + ";";
         if (foto.zoom && foto.zoom !== 1) {
@@ -1828,6 +1875,7 @@
         : "";
     }
     estado.galeriaIndice = 0;
+    galeriaVisual = produto.imagens.length > 1 ? 1 : 0;
     irParaFoto(0, false);
   }
   // Arrastar a foto para o lado (dedo ou mouse); vertical rola a tela.
@@ -2069,7 +2117,7 @@
     if (garantia) {
       garantia.textContent = ehAchadinho
         ? "Benefícios da nossa loja não valem neste item"
-        : "Troca combinada, envio pelo CEP, Pix e embalagem discreta (exemplo — confirmar)";
+        : "Troca, envio e embalagem discreta";
     }
     var disponibilidade = campo("#product-modal-disponibilidade");
     if (disponibilidade) {
@@ -2172,7 +2220,7 @@
             '<div class="seletor-quantidade quantidade-controle">' +
               '<button type="button" data-acao="modal-diminuir" data-action="decrease-modal-quantity" ' +
                 'aria-label="Diminuir quantidade">−</button>' +
-              '<span class="quantidade-valor" aria-live="polite">' +
+              '<span class="quantidade-valor" data-quick-quantidade aria-live="polite">' +
                 estado.modalQuantidade + "</span>" +
               '<button type="button" data-acao="modal-aumentar" data-action="increase-modal-quantity" ' +
                 'aria-label="Aumentar quantidade">+</button>' +
@@ -2298,14 +2346,20 @@
       '<div class="quickview__galeria">' +
         '<div class="quickview__foto">' +
           (foto.src
-            ? '<img src="' + escaparHTML(foto.src) + '" alt="' +
-              escaparHTML(foto.alt || produto.nome) +
-              '" width="800" height="1000" decoding="async">'
+            ? '<div class="quickview__trilho" data-quick-trilho>' +
+              (fotos.length > 1 ? [fotos[fotos.length - 1]] : [])
+                .concat(fotos, fotos.length > 1 ? [fotos[0]] : [])
+                .map(function (f) {
+                  return '<div class="quickview__slide">' +
+                    '<img draggable="false" src="' + escaparHTML(f.src) +
+                    '" alt="' + escaparHTML(f.alt || produto.nome) +
+                    '" width="800" height="1000" decoding="async"></div>';
+                }).join("") + "</div>"
             : '<span class="produto-sem-foto" aria-hidden="true">Foto em breve</span>') +
           (fotos.length > 1
             ? '<button type="button" class="quickview__seta quickview__seta--antes" data-acao="quick-foto-antes" aria-label="Foto anterior">‹</button>' +
               '<button type="button" class="quickview__seta quickview__seta--depois" data-acao="quick-foto-depois" aria-label="Próxima foto">›</button>' +
-              '<span class="quickview__contador" aria-live="polite">' +
+              '<span class="quickview__contador" data-quick-contador aria-live="polite">' +
               (estado.quickFoto + 1) + "/" + fotos.length + "</span>"
             : "") +
           (pct > 0 ? '<span class="quickview__selo">-' + pct + "%</span>" : "") +
@@ -2329,19 +2383,19 @@
         '<h2 class="quickview__titulo" id="quickview-titulo">' +
           escaparHTML(produto.nome) + "</h2>" +
         '<p class="quickview__precos">' +
-          '<span class="quickview__preco">' + formatarPreco(precoAtual) + "</span>" +
+          '<span class="quickview__preco" data-quick-preco>' + formatarPreco(precoAtual) + "</span>" +
           (temAntigo
             ? '<span class="quickview__preco-antigo">' +
               formatarPreco(produto.precoAntigo) + "</span>" +
               '<span class="produto-desconto">-' + pct + "%</span>"
             : "") +
         "</p>" +
-        '<p class="quickview__pagamento">' + escaparHTML(ehAchadinho
+        '<p class="quickview__pagamento" data-quick-pagamento>' + escaparHTML(ehAchadinho
           ? "Preço de referência na Shopee — confirme no anúncio. Benefícios da nossa loja não valem aqui."
           : pixParcelasTexto(precoAtual)) + "</p>" +
         origemHTML(produto) +
         (produto.cores.length
-          ? '<div class="quickview__grupo"><p class="quickview__rotulo">Cor' +
+          ? '<div class="quickview__grupo"><p class="quickview__rotulo" data-quick-rotulo="cor">Cor' +
             (estado.quickCor
               ? ': <strong>' + escaparHTML(estado.quickCor) + "</strong>"
               : ' <span class="quickview__obrigatorio">(escolha uma)</span>') +
@@ -2350,7 +2404,7 @@
             "</div></div>"
           : "") +
         (produto.tamanhos.length
-          ? '<div class="quickview__grupo"><p class="quickview__rotulo">Tamanho' +
+          ? '<div class="quickview__grupo"><p class="quickview__rotulo" data-quick-rotulo="tamanho">Tamanho' +
             (estado.quickTamanho
               ? ': <strong>' + escaparHTML(estado.quickTamanho) + "</strong>"
               : ' <span class="quickview__obrigatorio">(escolha um)</span>') +
@@ -2365,7 +2419,7 @@
             '<p class="quickview__rotulo">Quantidade</p>' +
             '<div class="seletor-quantidade quickview__qtd">' +
             '<button type="button" data-acao="quick-diminuir" aria-label="Diminuir quantidade">−</button>' +
-            '<span class="quantidade-valor" aria-live="polite">' +
+            '<span class="quantidade-valor" data-quick-quantidade aria-live="polite">' +
             estado.quickQuantidade + "</span>" +
             '<button type="button" data-acao="quick-aumentar" aria-label="Aumentar quantidade">+</button>' +
             "</div></div>") +
@@ -2387,6 +2441,169 @@
     restaurar();
   }
 
+  /* Atualizações PARCIAIS do Quick View: clicar dentro do painel NÃO
+     re-renderiza o molde inteiro (sem piscar, sem repetir a animação de
+     entrada, sem perder posição/seleções) — só muda o pedaço tocado.
+     Mesma lógica de arrastar horizontal da galeria do produto/hero. */
+  function quickFotos() {
+    var produto = estado.quickProduto;
+    if (!produto) return [];
+    return produto.imagens.length ? produto.imagens
+      : [{ src: produto.imagem || "", alt: produto.nome }];
+  }
+  var quickVisual = 1; // posição no trilho (1..total; 0/total+1 = clone)
+  var quickNormalizaTimer = null;
+  function posicionarQuick(animar, deltaPx) {
+    var trilho = $("[data-quick-trilho]", $("#quickview"));
+    if (!trilho) return;
+    trilho.style.transition = animar && !semAnimacao()
+      ? "transform .38s cubic-bezier(.22,.9,.3,1)" : "none";
+    trilho.style.transform = "translateX(calc(" +
+      (-quickVisual * 100) + "% + " + (deltaPx || 0) + "px))";
+  }
+  function normalizarQuick() {
+    var total = quickFotos().length;
+    if (total < 2) { quickVisual = total ? 1 : 0; return; }
+    if (quickVisual === 0) quickVisual = total;
+    else if (quickVisual === total + 1) quickVisual = 1;
+    else return;
+    posicionarQuick(false);
+  }
+  function atualizarQuickFoto(direcao) {
+    var fotos = quickFotos();
+    if (!fotos.length) return;
+    var total = fotos.length;
+    window.clearTimeout(quickNormalizaTimer);
+    normalizarQuick();
+    var destino = ((estado.quickFoto % total) + total) % total;
+    if (ehCelular() && total > 1 && estado.quickFoto >= total &&
+        destino === 0) {
+      quickVisual = total + 1; // clone da primeira: loop sem salto
+    } else if (ehCelular() && total > 1 && estado.quickFoto < 0 &&
+        destino === total - 1) {
+      quickVisual = 0; // clone da última
+    } else {
+      quickVisual = total > 1 ? destino + 1 : 0;
+    }
+    estado.quickFoto = destino;
+    posicionarQuick(true);
+    if (quickVisual === 0 || quickVisual === total + 1) {
+      quickNormalizaTimer = window.setTimeout(normalizarQuick,
+        semAnimacao() ? 0 : 400);
+    }
+    var contador = $("[data-quick-contador]", $("#quickview"));
+    if (contador) contador.textContent = (destino + 1) + "/" + total;
+    $$(".quickview__miniatura", $("#quickview")).forEach(function (mini, i) {
+      mini.classList.toggle("is-ativa", i === destino);
+      mini.setAttribute("aria-current", String(i === destino));
+    });
+  }
+  function atualizarQuickPreco() {
+    var produto = estado.quickProduto;
+    if (!produto) return;
+    var preco = precoVariacao(produto, estado.quickTamanho, estado.quickCor);
+    var elPreco = $("[data-quick-preco]", $("#quickview"));
+    if (elPreco) elPreco.textContent = formatarPreco(preco);
+    var elPag = $("[data-quick-pagamento]", $("#quickview"));
+    if (elPag && produto.tipo !== "achadinho") {
+      elPag.textContent = pixParcelasTexto(preco);
+    }
+  }
+  function atualizarQuickEscolhas() {
+    $$(".quickview__opcao", $("#quickview")).forEach(function (botao) {
+      var acao = botao.getAttribute("data-acao");
+      var valor = botao.getAttribute("data-valor");
+      var escolhida = acao === "quick-cor"
+        ? estado.quickCor === valor : estado.quickTamanho === valor;
+      botao.classList.toggle("is-escolhida", escolhida);
+      botao.setAttribute("aria-pressed", String(escolhida));
+    });
+    var rotCor = $('[data-quick-rotulo="cor"]', $("#quickview"));
+    if (rotCor) {
+      rotCor.innerHTML = "Cor" + (estado.quickCor
+        ? ": <strong>" + escaparHTML(estado.quickCor) + "</strong>"
+        : ' <span class="quickview__obrigatorio">(escolha uma)</span>');
+    }
+    var rotTam = $('[data-quick-rotulo="tamanho"]', $("#quickview"));
+    if (rotTam) {
+      rotTam.innerHTML = "Tamanho" + (estado.quickTamanho
+        ? ": <strong>" + escaparHTML(estado.quickTamanho) + "</strong>"
+        : ' <span class="quickview__obrigatorio">(escolha um)</span>');
+    }
+    atualizarQuickPreco();
+  }
+  function atualizarQuickQuantidade() {
+    var valor = $("[data-quick-quantidade]", $("#quickview"));
+    if (valor) valor.textContent = estado.quickQuantidade;
+  }
+  function mostrarErroQuick(mensagem) {
+    var erro = $("[data-quick-erro]", $("#quickview"));
+    if (erro) { erro.textContent = mensagem || ""; erro.hidden = !mensagem; }
+  }
+  var quickBotaoTimer = null;
+  function ligarArrastoQuickView() {
+    var janela = $("#quickview");
+    if (!janela || janela.getAttribute("data-arrasto-ligado")) return;
+    janela.setAttribute("data-arrasto-ligado", "1");
+    var arrastando = false, moveu = false, ponteiroId = null;
+    var inicioX = 0, inicioY = 0, deltaX = 0, areaFoto = null;
+    janela.addEventListener("pointerdown", function (ev) {
+      if (!ehCelular()) return; // PC: como antes, sem arrastar no grandão
+      areaFoto = ev.target.closest ? ev.target.closest(".quickview__foto")
+        : null;
+      if (!areaFoto || ev.target.closest("button")) return;
+      if (quickFotos().length < 2) return;
+      arrastando = true; moveu = false; ponteiroId = ev.pointerId;
+      inicioX = ev.clientX; inicioY = ev.clientY; deltaX = 0;
+    });
+    janela.addEventListener("pointermove", function (ev) {
+      if (!arrastando || ev.pointerId !== ponteiroId) return;
+      deltaX = ev.clientX - inicioX;
+      if (!moveu && Math.abs(deltaX) > 8 &&
+          Math.abs(deltaX) > Math.abs(ev.clientY - inicioY)) {
+        moveu = true;
+        areaFoto.classList.add("is-arrastando");
+        if (areaFoto.setPointerCapture) {
+          try { areaFoto.setPointerCapture(ponteiroId); } catch (e) {}
+        }
+      }
+      if (!moveu) return;
+      posicionarQuick(false, deltaX);
+    });
+    function soltarQuick(ev) {
+      if (!arrastando || (ev && ev.pointerId !== ponteiroId)) return;
+      arrastando = false;
+      if (areaFoto) areaFoto.classList.remove("is-arrastando");
+      if (moveu) {
+        var limite = Math.max(40,
+          (areaFoto ? areaFoto.clientWidth : 300) * 0.18);
+        if (deltaX <= -limite) {
+          estado.quickFoto += 1; atualizarQuickFoto(1);
+        } else if (deltaX >= limite) {
+          estado.quickFoto -= 1; atualizarQuickFoto(-1);
+        } else {
+          posicionarQuick(true);
+        }
+      }
+      areaFoto = null;
+      /* O clique que o navegador gera logo após soltar é suprimido;
+         se ele não vier, a trava expira e não engole o próximo toque. */
+      if (moveu) {
+        window.setTimeout(function () { moveu = false; }, 350);
+      }
+    }
+    janela.addEventListener("pointerup", soltarQuick);
+    janela.addEventListener("pointercancel", soltarQuick);
+    janela.addEventListener("click", function (ev) {
+      if (moveu) { ev.preventDefault(); ev.stopPropagation(); moveu = false; }
+    }, true);
+    janela.addEventListener("dragstart", function (ev) {
+      if (ev.target.closest && ev.target.closest(".quickview__foto")) {
+        ev.preventDefault();
+      }
+    });
+  }
+
   function abrirQuickView(tipo, id) {
     var produto = buscarProduto(tipo, id);
     if (!produto || produto.esgotado) return;
@@ -2399,8 +2616,11 @@
     estado.quickTamanho = produto.tamanhos.length === 1
       ? produto.tamanhos[0].nome : null;
     estado.quickQuantidade = 1;
+    quickVisual = quickFotos().length > 1 ? 1 : 0;
     registrarVisto(produto);
     renderizarQuickView();
+    posicionarQuick(false);
+    ligarArrastoQuickView();
     janela.hidden = false;
     janela.setAttribute("aria-hidden", "false");
     abrirPainelVisual(janela);
@@ -2431,18 +2651,34 @@
     var falta = faltandoEscolhas(produto, estado.quickCor,
       estado.quickTamanho);
     if (falta) {
-      renderizarQuickView(falta);
+      mostrarErroQuick(falta); // só o aviso muda; o molde fica parado
       mostrarToast(falta, true);
-      var erroEl = $("[data-quick-erro]");
-      if (erroEl && erroEl.scrollIntoView) {
-        erroEl.scrollIntoView({ block: "nearest" });
-      }
       return; // NÃO adiciona sem cor + tamanho
     }
+    mostrarErroQuick("");
     adicionarAoCarrinho(produto, estado.quickTamanho, estado.quickCor,
       estado.quickQuantidade);
-    fecharQuickView();
-    mostrarMiniResumo(produto.nome); // confirmação visual + contador
+    if (!ehCelular()) { // PC: comportamento anterior, sem mudança
+      fecharQuickView();
+      mostrarMiniResumo(produto.nome);
+      return;
+    }
+    /* Painel continua aberto, na mesma posição e com as seleções:
+       só o botão confirma e o contador da sacola atualiza. */
+    var botao = $('[data-acao="quick-adicionar"]', $("#quickview"));
+    if (botao) {
+      var rotuloOriginal = botao.innerHTML;
+      botao.classList.add("is-adicionado");
+      botao.innerHTML = "Adicionado à sacola ✓";
+      window.clearTimeout(quickBotaoTimer);
+      quickBotaoTimer = window.setTimeout(function () {
+        if (document.body.contains(botao)) {
+          botao.classList.remove("is-adicionado");
+          botao.innerHTML = rotuloOriginal;
+        }
+      }, 1800);
+    }
+    mostrarToast("Adicionado à sacola · " + produto.nome);
   }
 
   /* ------------- Frete por CEP (interface, valores de EXEMPLO) -------------
@@ -4913,18 +5149,18 @@
   var FAQ_CATEGORIAS = [
     { titulo: "Tamanhos", itens: [
       ["Como sei meu tamanho?",
-       "Use o Descubra seu tamanho e o guia de medidas aqui do site. As tabelas são de exemplo — a dona confirma as medidas reais de cada peça. Na dúvida, pergunte no WhatsApp com suas medidas."],
+       "Use o Descubra seu tamanho e o guia de medidas aqui do site. Na dúvida, fale com a loja e passe suas medidas."],
       ["Estou entre dois tamanhos, e agora?",
-       "Depende da peça: renda estica mais, modelador aperta mais. Fale com a loja no WhatsApp antes de fechar que a gente ajuda a escolher."]] },
+       "Depende da peça: renda estica mais, modelador aperta mais. Fale com a loja antes de fechar que a gente ajuda a escolher."]] },
     { titulo: "Entrega e frete", itens: [
       ["Qual o prazo e o frete para meu CEP?",
-       "Prazo e frete são combinados no WhatsApp pelo seu CEP — nada de prazo inventado aqui. Frete grátis acima de R$ 199 é exemplo, a confirmar pela dona. Vale só para a Loja Própria; nos Achadinhos, quem entrega é a Shopee."]] },
+       "Prazo e frete dependem do seu CEP e são informados pela loja antes de fechar o pedido. Vale só para a Loja Própria; nos Achadinhos, quem entrega é a Shopee."]] },
     { titulo: "Troca", itens: [
       ["Posso trocar se não servir?",
-       "A troca de tamanho combinada no WhatsApp é exemplo, a confirmar pela dona. Por higiene, peça íntima só troca sem uso e com etiqueta/lacre intactos."]] },
+       "Por higiene, peça íntima só troca sem uso e com etiqueta e lacre intactos. Prazos e envio são informados pela loja."]] },
     { titulo: "Pagamento", itens: [
       ["Como pago?",
-       "Pagamento combinado no WhatsApp; Pix é opção de exemplo, a confirmar pela dona. Abrir o WhatsApp não confirma o pedido — ele vale depois do envio e da resposta da loja."]] },
+       "As formas de pagamento são informadas pela loja antes de fechar o pedido."]] },
     { titulo: "Achadinhos", itens: [
       ["Achadinho é da loja?",
        "Não: é produto da Shopee, indicado pela loja. Compra, pagamento, frete, prazo e troca são com a Shopee/vendedor, e os benefícios da nossa loja não valem lá."]] }
@@ -4937,9 +5173,7 @@
         "</h3>" + categoria.itens.map(function (item) {
           return '<details class="guia-item"><summary>' +
             escaparHTML(item[0]) + "</summary><p>" + escaparHTML(item[1]) +
-            '</p><p><a class="chip-pergunta" target="_blank" rel="noopener" href="' +
-            escaparHTML(linkWhatsApp("Olá! " + item[0])) +
-            '">Perguntar isso no WhatsApp</a></p></details>';
+            '</p></details>';
         }).join("");
     }).join("");
   }
@@ -5435,37 +5669,42 @@
         case "fechar-quickview":
           fecharQuickView();
           return;
-        case "quick-foto":
-          estado.quickFoto = parseInt(alvo.getAttribute("data-valor"), 10) || 0;
-          renderizarQuickView();
+        case "quick-foto": {
+          var destinoFoto = parseInt(alvo.getAttribute("data-valor"), 10) || 0;
+          var direcaoFoto = destinoFoto >= estado.quickFoto ? 1 : -1;
+          estado.quickFoto = destinoFoto;
+          atualizarQuickFoto(direcaoFoto);
           return;
+        }
         case "quick-foto-antes":
           estado.quickFoto -= 1;
-          renderizarQuickView();
+          atualizarQuickFoto(-1);
           return;
         case "quick-foto-depois":
           estado.quickFoto += 1;
-          renderizarQuickView();
+          atualizarQuickFoto(1);
           return;
         case "quick-cor":
           estado.quickCor = alvo.getAttribute("data-valor");
           if (estado.quickProduto) {
             estado.cardCores[estado.quickProduto.id] = estado.quickCor;
           }
-          renderizarQuickView();
+          mostrarErroQuick("");
+          atualizarQuickEscolhas();
           return;
         case "quick-tamanho":
           estado.quickTamanho = alvo.getAttribute("data-valor");
-          renderizarQuickView();
+          mostrarErroQuick("");
+          atualizarQuickEscolhas();
           return;
         case "quick-aumentar":
           estado.quickQuantidade = Math.min(QUANTIDADE_MAXIMA,
             estado.quickQuantidade + 1);
-          renderizarQuickView();
+          atualizarQuickQuantidade();
           return;
         case "quick-diminuir":
           estado.quickQuantidade = Math.max(1, estado.quickQuantidade - 1);
-          renderizarQuickView();
+          atualizarQuickQuantidade();
           return;
         case "quick-adicionar":
           confirmarAdicaoQuick();
