@@ -5609,9 +5609,9 @@ const VIDEOS = [
     tipo: "proprio",
     titulo: "Conjunto Aurora de Renda",
     poster: "assets/novo/prod-lingerie-1.webp",
-    video: "",
+    video: "https://pub-20e48ee50dda46c0b1925a6ec7b1444a.r2.dev/lingerie-teste.mp4",
     sequencias: [
-      { titulo: "A peca de pertinho", video: "", poster: "assets/novo/prod-lingerie-1.webp" },
+      { titulo: "A peca de pertinho", video: "https://pub-20e48ee50dda46c0b1925a6ec7b1444a.r2.dev/lingerie-teste.mp4", poster: "assets/novo/prod-lingerie-1.webp" },
       { titulo: "Detalhes do tecido", video: "", poster: "assets/novo/prod-lingerie-1.webp" },
       { titulo: "Como fica no corpo", video: "", poster: "assets/novo/prod-lingerie-1.webp" }
     ]
@@ -5622,9 +5622,9 @@ const VIDEOS = [
     tipo: "proprio",
     titulo: "Calcinha Serena Biquíni",
     poster: "assets/novo/prod-calcinhas-1.webp",
-    video: "",
+    video: "https://pub-20e48ee50dda46c0b1925a6ec7b1444a.r2.dev/calcinha-teste.mp4",
     sequencias: [
-      { titulo: "A peca de pertinho", video: "", poster: "assets/novo/prod-calcinhas-1.webp" },
+      { titulo: "A peca de pertinho", video: "https://pub-20e48ee50dda46c0b1925a6ec7b1444a.r2.dev/calcinha-teste.mp4", poster: "assets/novo/prod-calcinhas-1.webp" },
       { titulo: "Detalhes do tecido", video: "", poster: "assets/novo/prod-calcinhas-1.webp" },
       { titulo: "Como fica no corpo", video: "", poster: "assets/novo/prod-calcinhas-1.webp" }
     ]
@@ -5635,9 +5635,9 @@ const VIDEOS = [
     tipo: "proprio",
     titulo: "Body Aurora de Renda",
     poster: "assets/novo/prod-bodies-1.webp",
-    video: "",
+    video: "https://pub-20e48ee50dda46c0b1925a6ec7b1444a.r2.dev/body-teste.mp4",
     sequencias: [
-      { titulo: "A peca de pertinho", video: "", poster: "assets/novo/prod-bodies-1.webp" },
+      { titulo: "A peca de pertinho", video: "https://pub-20e48ee50dda46c0b1925a6ec7b1444a.r2.dev/body-teste.mp4", poster: "assets/novo/prod-bodies-1.webp" },
       { titulo: "Detalhes do tecido", video: "", poster: "assets/novo/prod-bodies-1.webp" },
       { titulo: "Como fica no corpo", video: "", poster: "assets/novo/prod-bodies-1.webp" }
     ]
