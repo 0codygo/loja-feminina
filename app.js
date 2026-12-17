@@ -6953,6 +6953,10 @@
       }
 
       switch (acao) {
+        case "ver-achadinhos":
+          evento.preventDefault();
+          navegarSecao("#achadinhos");
+          return;
         case "favoritar":
           alternarFavorito(alvo.getAttribute("data-tipo"),
             alvo.getAttribute("data-id"), alvo);
