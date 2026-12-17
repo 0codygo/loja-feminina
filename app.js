@@ -151,19 +151,27 @@
      somente a cor amostrada das bordas da imagem, chapada e
      uniforme, sem camada desfocada e sem degrade nenhum
      (Edvaldo 02:22: ele nao mandou colocar degrade). Vale para cards, Quick View,
-     galeria, miniaturas, videos (poster), carrinho, favoritos,
+     galeria, miniaturas, carrinho, favoritos,
      busca, Achadinhos e loja propria, celular e PC. Hero e
      banners, que ja ocupam a area inteira, ficam de fora. */
+  /* Videos NUNCA recebem fundo (Edvaldo 02:48): cards de video,
+     poster, molde/tela cheia e miniatura da faixa ficam limpos,
+     sem padrao nem cor amostrada atras/ao redor. Fundo unico e
+     so dos cards de produto/produto e fundo de categoria. */
   var CAMPOS_FOTO = ".produto-visual,.product-card__media," +
     ".quickview__slide,.quickview__miniatura," +
     ".product-gallery__slide,.zoom-foto__slide," +
-    ".molde-videos__placeholder,.video-card__placeholder," +
     ".lista-lateral__foto,.item-visual,.resultado-busca__foto," +
     ".complete-conjunto__foto,.menu-categoria__foto";
-  var FOTOS_ELEMENTO = "img.video-card__mini," +
-    "img.molde-videos__produto-mini,img.categoria-pagina__foto," +
+  var FOTOS_ELEMENTO = "img.categoria-pagina__foto," +
     "img.category-card__foto,img.cart-item__image," +
     "img.product-card__image";
+  function ehContextoVideo(el) {
+    return !!(el && el.closest && el.closest(
+      ".video-card,.videos,.molde-videos,#molde-videos," +
+      ".video-card__placeholder,.molde-videos__placeholder," +
+      ".molde-videos__item"));
+  }
   function amostrarFundoFoto(img, alvo) {
     function pintar() {
       try {
@@ -205,10 +213,9 @@
      multiply bem leve sobre o fundo clarinho da foto -- aparece
      no fundo da imagem inteira, sem degrade, sem cortar a peca
      e quase sem tocar em peca escura. O fundo acompanha o item
-     em cards, Quick View, galeria/miniaturas, zoom, videos/
-     posters, carrinho, favoritos, busca e complete o conjunto
-     (data-fundo-item nos templates). No video tocando o padrao
-     fica atras (letterbox), nunca por cima do video. */
+     em cards, Quick View, galeria/miniaturas, zoom, carrinho,
+     favoritos, busca e complete o conjunto (data-fundo-item
+     nos templates). NUNCA em videos (Edvaldo 02:48). */
   var FUNDO_ITEM_INDICE = {};
   propriosBrutos.forEach(function (p, i) {
     if (p && p.id) FUNDO_ITEM_INDICE[p.id] = { indice: i, shopee: false };
@@ -335,18 +342,20 @@
     }
     return null;
   }
-  function pintarFundoUnico(campo, id, atrasDoVideo) {
+  function pintarFundoUnico(campo, id) {
+    if (ehContextoVideo(campo)) return false;
     var fundo = fundoUnicoItem(id);
     if (!fundo) return false;
     campo.style.setProperty("--fundo-unico", fundo.imagem);
     campo.style.setProperty("--fundo-tamanho", fundo.tamanho);
-    campo.classList.add(atrasDoVideo ? "fundo-unico-video" : "fundo-unico");
+    campo.classList.add("fundo-unico");
     campo.dataset.fundoUnicoItem = id;
     return true;
   }
   function aplicarFundoProprio(raiz) {
     if (!raiz || !raiz.querySelectorAll) return;
     raiz.querySelectorAll(CAMPOS_FOTO).forEach(function (campo) {
+      if (ehContextoVideo(campo)) return;
       var img = campo.querySelector(":scope > img");
       if (!img || !img.getAttribute("src")) return;
       var id = idFundoDoCampo(campo);
@@ -355,9 +364,10 @@
       campo.dataset.fundoFoto = chave;
       campo.classList.add("foto-campo");
       amostrarFundoFoto(img, campo);
-      if (id) pintarFundoUnico(campo, id, false);
+      if (id) pintarFundoUnico(campo, id);
     });
     raiz.querySelectorAll(FOTOS_ELEMENTO).forEach(function (img) {
+      if (ehContextoVideo(img)) return;
       if (!img.getAttribute("src")) return;
       var id = idFundoDoCampo(img);
       var chave = (id || "") + "|" + img.getAttribute("src");
@@ -371,23 +381,9 @@
         capa.className = "fundo-unico-mini";
         img.parentNode.insertBefore(capa, img);
         capa.appendChild(img);
-        pintarFundoUnico(capa, id, false);
+        pintarFundoUnico(capa, id);
       }
     });
-    raiz.querySelectorAll("video.molde-videos__midia[poster]")
-      .forEach(function (vd) {
-        var item = vd.closest(".molde-videos__item");
-        if (!item) return;
-        var id = idFundoDoCampo(item) || idFundoDoCampo(vd);
-        var chave = (id || "") + "|" + vd.getAttribute("poster");
-        if (item.dataset.fundoFoto === chave) return;
-        item.dataset.fundoFoto = chave;
-        item.classList.add("foto-campo");
-        var posterImg = new Image();
-        posterImg.src = vd.getAttribute("poster");
-        amostrarFundoFoto(posterImg, item);
-        if (id) pintarFundoUnico(item, id, true);
-      });
   }
   if (document.body && window.MutationObserver) {
     aplicarFundoProprio(document.body);
@@ -3554,15 +3550,59 @@
         { rotulo: "Escolher destaque dos Achadinhos", shopee: true });
     }
   }
+  /* Fundo do video combinando com a peca (Edvaldo 02:48-02:49):
+     cor suave derivada da cor principal da roupa/item daquele
+     video (coresDetalhe[0]), bem clarinha e discreta, sem
+     padrao desenhado e sem exagero -- nao e o fundo unico
+     padronizado dos cards. Mistura 82% de branco quente. */
+  function fundoVideoPeca(produto) {
+    /* Cor do nome da peca manda (ex.: Conjunto Marinho,
+       Pijama Menta); sem cor no nome, vale a cor principal
+       cadastrada da peca. */
+    var coresNome = [
+      ["azul ceu", "#8fc3e8"], ["verde petroleo", "#2f6f6a"],
+      ["marinho", "#24466e"], ["esmeralda", "#1f7a5c"],
+      ["lilas", "#b79ce0"], ["menta", "#9fd3bd"],
+      ["pessego", "#f2b28c"], ["mostarda", "#d9a441"],
+      ["champagne", "#e8cfa8"], ["vinho", "#7a1f3d"],
+      ["vermelho", "#b91c3c"], ["laranja", "#e07b39"],
+      ["amarelo", "#e9c46a"], ["roxo", "#7b5ea7"],
+      ["verde", "#3f7d5a"], ["azul", "#7fb2d9"],
+      ["rosa", "#efa8bc"], ["nude", "#d9b08c"],
+      ["bege", "#d9c3a5"], ["cinza", "#9aa0a6"],
+      ["branco", "#faf5ef"], ["preto", "#2b2430"]
+    ];
+    var nomePeca = String((produto && produto.nome) || "")
+      .toLowerCase().normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
+    var hex = null;
+    for (var ci = 0; ci < coresNome.length; ci++) {
+      if (nomePeca.indexOf(coresNome[ci][0]) !== -1) {
+        hex = coresNome[ci][1]; break;
+      }
+    }
+    if (!hex) {
+      hex = produto && produto.coresDetalhe &&
+        produto.coresDetalhe[0] && produto.coresDetalhe[0].hex;
+    }
+    var m = /^#([0-9a-f]{6})$/i.exec(String(hex || ""));
+    if (!m) return "rgb(244,236,236)";
+    var n = parseInt(m[1], 16);
+    var canais = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    var suave = canais.map(function (c) {
+      return Math.round(c * 0.18 + 252 * 0.82);
+    });
+    return "rgb(" + suave[0] + "," + suave[1] + "," + suave[2] + ")";
+  }
   function cartaoVideoHTML(item, opcoes) {
       var emBreve = !!(opcoes && opcoes.emBreve);
       var v = item.dados, produto = item.produto;
       var poster = v.poster || produto.imagem || "";
       var temVideo = !!v.video || (Array.isArray(v.sequencias) &&
         v.sequencias.some(function (sq) { return sq && sq.video; }));
-      return '<article class="video-card' + (emBreve ? " video-card--em-breve" : "") + '">' +
-        '<button type="button" class="video-card__placeholder" data-fundo-item="' +
-          escaparHTML(produto.id) + '"' +
+      return '<article class="video-card' + (emBreve ? " video-card--em-breve" : "") +
+        '" style="--fundo-video-peca:' + fundoVideoPeca(produto) + '">' +
+        '<button type="button" class="video-card__placeholder"' +
           (emBreve ? "" : ' data-acao="abrir-molde-videos" data-video-id="' +
             escaparHTML(v.id || "") + '"') +
           ' aria-label="' + (emBreve ? "Vídeo de " + escaparHTML(produto.nome) + " em breve"
@@ -3572,8 +3612,7 @@
           '<span class="video-card__play" aria-hidden="true"></span>' +
           (emBreve ? '<span class="video-card__em-breve">em breve</span>' : "") +
           '<span class="video-card__faixa">' +
-            '<img class="video-card__mini" data-fundo-item="' +
-              escaparHTML(produto.id) + '" src="' +
+            '<img class="video-card__mini" src="' +
               escaparHTML(produto.imagem || poster) + '" alt="" loading="lazy" decoding="async">' +
             '<span class="video-card__faixa-texto">' +
               '<span class="video-card__nome">' + escaparHTML(produto.nome) + "</span>" +
@@ -3994,6 +4033,8 @@
   function irSequenciaVideos(indice) {
     var total = moldeVideosEstado.sequencias.length;
     if (!total) return;
+    molde.style.setProperty("--fundo-video-peca",
+      fundoVideoPeca(produto));
     moldeVideosEstado.atual = Math.max(0, Math.min(total - 1, indice));
     var trilho = $("[data-molde-videos-trilho]");
     if (trilho) {
@@ -4095,9 +4136,7 @@
             '" alt="" loading="lazy" decoding="async">' : "") +
           '<span class="video-card__em-breve">em breve</span>' +
           '</span>';
-      return '<div class="molde-videos__item" data-fundo-item="' +
-        escaparHTML(produto ? produto.id : (dados.produtoId || "")) +
-        '">' + midia +
+      return '<div class="molde-videos__item">' + midia +
         '<p class="molde-videos__legenda">' +
         escaparHTML(seq.titulo || ("Sequência " + (i + 1))) +
         " · " + (i + 1) + "/" + sequencias.length + "</p></div>";
@@ -4118,8 +4157,7 @@
     var caixaAcoes = $("[data-molde-videos-acoes]");
     if (produto && caixaProduto) {
       caixaProduto.innerHTML =
-        '<img class="molde-videos__produto-mini" data-fundo-item="' +
-          escaparHTML(produto.id) + '" src="' +
+        '<img class="molde-videos__produto-mini" src="' +
           escaparHTML(produto.imagem || dados.poster || "") +
           '" alt="" loading="lazy" decoding="async">' +
         '<span class="molde-videos__produto-texto">' +
