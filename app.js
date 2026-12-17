@@ -1658,8 +1658,12 @@
         "<li>Atendimento humano</li></ul>";
     caixa.innerHTML =
       porqueAmarHTML(produto) +
-      '<section class="produto-extra produto-origem">' + origemHTML(produto) +
-      meuTamanhoHTML(produto) + selos +
+      /* Celular (pedido do Edvaldo): sem o bloco de selos/avisos
+         ("Tem no seu tamanho", embalagem discreta, troca de tamanho,
+         exemplo) na tela do produto. "Compartilhar produto" e
+         "Perguntar no WhatsApp", logo abaixo, ficam. PC como estava. */
+      '<section class="produto-extra produto-origem">' +
+      (ehCelular() ? "" : origemHTML(produto) + meuTamanhoHTML(produto) + selos) +
       '<div class="produto-acoes-extra">' +
       '<button type="button" class="button button--ghost" data-acao="compartilhar-produto">Compartilhar produto</button>' +
       (ehAchadinho ? "" :
@@ -2162,6 +2166,12 @@
     }
     var quantidade = campo("#product-modal-quantity");
     if (quantidade) quantidade.textContent = String(estado.modalQuantidade);
+    var btnDiminuirQtd = campo('[data-action="decrease-modal-quantity"]');
+    var btnAumentarQtd = campo('[data-action="increase-modal-quantity"]');
+    if (btnDiminuirQtd) btnDiminuirQtd.disabled = estado.modalQuantidade <= 1;
+    if (btnAumentarQtd) {
+      btnAumentarQtd.disabled = estado.modalQuantidade >= QUANTIDADE_MAXIMA;
+    }
     var total = campo("#product-modal-total");
     if (total) total.textContent = formatarPreco(precoAtual * estado.modalQuantidade);
 
@@ -2418,10 +2428,12 @@
           : '<div class="quickview__grupo quickview__grupo--qtd">' +
             '<p class="quickview__rotulo">Quantidade</p>' +
             '<div class="seletor-quantidade quickview__qtd">' +
-            '<button type="button" data-acao="quick-diminuir" aria-label="Diminuir quantidade">−</button>' +
+            '<button type="button" data-acao="quick-diminuir" aria-label="Diminuir quantidade"' +
+            (estado.quickQuantidade <= 1 ? " disabled" : "") + '>−</button>' +
             '<span class="quantidade-valor" data-quick-quantidade aria-live="polite">' +
             estado.quickQuantidade + "</span>" +
-            '<button type="button" data-acao="quick-aumentar" aria-label="Aumentar quantidade">+</button>' +
+            '<button type="button" data-acao="quick-aumentar" aria-label="Aumentar quantidade"' +
+            (estado.quickQuantidade >= QUANTIDADE_MAXIMA ? " disabled" : "") + '>+</button>' +
             "</div></div>") +
         '<p class="quickview__erro" data-quick-erro role="alert"' +
           (erro ? "" : " hidden") + ">" + escaparHTML(erro || "") + "</p>" +
@@ -2533,8 +2545,35 @@
     atualizarQuickPreco();
   }
   function atualizarQuickQuantidade() {
-    var valor = $("[data-quick-quantidade]", $("#quickview"));
+    var janela = $("#quickview");
+    var valor = $("[data-quick-quantidade]", janela);
     if (valor) valor.textContent = estado.quickQuantidade;
+    var diminuir = $('[data-acao="quick-diminuir"]', janela);
+    var aumentar = $('[data-acao="quick-aumentar"]', janela);
+    if (diminuir) diminuir.disabled = estado.quickQuantidade <= 1;
+    if (aumentar) {
+      aumentar.disabled = estado.quickQuantidade >= QUANTIDADE_MAXIMA;
+    }
+  }
+  /* Detalhes (celular): +/− atualiza só número, total e limites —
+     sem re-renderizar a tela do produto (sem "atualizar o molde",
+     sem perder rolagem/seleções). PC mantém o comportamento anterior. */
+  function atualizarQuantidadeModalParcial() {
+    var produto = estado.modalProduto;
+    var valor = $("#product-modal-quantity", el.modal);
+    if (valor) valor.textContent = String(estado.modalQuantidade);
+    var total = $("#product-modal-total", el.modal);
+    if (total && produto) {
+      total.textContent = formatarPreco(
+        precoVariacao(produto, estado.modalTamanho, estado.modalCor) *
+          estado.modalQuantidade);
+    }
+    var diminuir = $('[data-action="decrease-modal-quantity"]', el.modal);
+    var aumentar = $('[data-action="increase-modal-quantity"]', el.modal);
+    if (diminuir) diminuir.disabled = estado.modalQuantidade <= 1;
+    if (aumentar) {
+      aumentar.disabled = estado.modalQuantidade >= QUANTIDADE_MAXIMA;
+    }
   }
   function mostrarErroQuick(mensagem) {
     var erro = $("[data-quick-erro]", $("#quickview"));
@@ -5611,11 +5650,13 @@
           case "increase-modal-quantity":
             estado.modalQuantidade = Math.min(QUANTIDADE_MAXIMA,
               estado.modalQuantidade + 1);
-            renderizarModal();
+            if (ehCelular()) atualizarQuantidadeModalParcial();
+            else renderizarModal();
             return;
           case "decrease-modal-quantity":
             estado.modalQuantidade = Math.max(1, estado.modalQuantidade - 1);
-            renderizarModal();
+            if (ehCelular()) atualizarQuantidadeModalParcial();
+            else renderizarModal();
             return;
           case "increase-quantity":
             if (chaveItemEl) alterarQuantidadeItem(chaveItemEl, 1);
@@ -5768,11 +5809,13 @@
         case "modal-aumentar":
           estado.modalQuantidade = Math.min(QUANTIDADE_MAXIMA,
             estado.modalQuantidade + 1);
-          renderizarModal();
+          if (ehCelular()) atualizarQuantidadeModalParcial();
+          else renderizarModal();
           return;
         case "modal-diminuir":
           estado.modalQuantidade = Math.max(1, estado.modalQuantidade - 1);
-          renderizarModal();
+          if (ehCelular()) atualizarQuantidadeModalParcial();
+          else renderizarModal();
           return;
         case "confirmar-adicao":
           confirmarAdicao();
