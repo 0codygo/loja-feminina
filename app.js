@@ -2999,6 +2999,7 @@
      prefers-reduced-motion. Tocar no vizinho centra; no central abre
      a tela cheia. O vídeo em si só toca na tela cheia. */
   var videosEstado = { trilho: null, total: 0, indice: 0, irPara: null };
+  var videosAchadinhosEstado = { trilho: null, total: 0, indice: 0, irPara: null };
   function faixaPrecoVideoHTML(produto) {
     var faixa = faixaPreco(produto);
     var antigo = produto.precoAntigo && produto.precoAntigo > faixa.min
@@ -3007,19 +3008,59 @@
     return antigo + '<strong class="video-card__preco">' +
       precoTexto(produto) + "</strong>";
   }
-  function renderizarVideos() {
-    var trilho = $("[data-videos-trilho]");
-    if (!trilho) return;
-    var itens = videosBrutos.map(function (v) {
+  var VIDEO_TESTE_POR_CATEGORIA = {
+    "Lingerie": "lingerie-teste.mp4", "Calcinhas": "calcinha-teste.mp4",
+    "Pijamas": "pijama-teste.mp4", "Roupas": "vestido-manequim-teste.mp4",
+    "Bodies": "body-teste.mp4", "Acessórios": "acessorios-teste.mp4"
+  };
+  var R2_VIDEOS = "https://pub-20e48ee50dda46c0b1925a6ec7b1444a.r2.dev/";
+  /* Videos dos Achadinhos: um destaque por categoria, com o video
+     de teste da categoria (site ficticio; no painel troca pelo
+     video real do anuncio). */
+  function videosAchadinhosGerados() {
+    var vistos = {}, lista = [];
+    achadinhos.forEach(function (produto) {
+      if (vistos[produto.categoria]) return;
+      vistos[produto.categoria] = true;
+      var arquivo = VIDEO_TESTE_POR_CATEGORIA[produto.categoria];
+      var url = arquivo ? R2_VIDEOS + arquivo : "";
+      lista.push({
+        id: "video-achadinho-" + produto.id, produtoId: produto.id,
+        tipo: "achadinho", titulo: produto.nome,
+        poster: produto.imagem || "", video: url,
+        sequencias: [
+          { titulo: "A peca de pertinho", video: url, poster: produto.imagem || "" },
+          { titulo: "Detalhes do tecido", video: "", poster: produto.imagem || "" },
+          { titulo: "Como fica no corpo", video: "", poster: produto.imagem || "" }
+        ]
+      });
+    });
+    return lista;
+  }
+  function listaVideosValidos() {
+    return videosBrutos.concat(videosAchadinhosGerados()).map(function (v) {
       if (!v || typeof v !== "object") return null;
       var produto = buscarProduto(v.tipo === "achadinho"
         ? "achadinho" : "proprio", v.produtoId);
       if (!produto) return null;
       return { dados: v, produto: produto };
     }).filter(Boolean);
+  }
+  function renderizarVideos() {
+    var trilho = $("[data-videos-trilho]");
+    if (!trilho) return;
+    var itens = listaVideosValidos().filter(function (item) {
+      return item.dados.tipo !== "achadinho";
+    });
     var secao = $("#videos");
     if (!itens.length) { if (secao) secao.hidden = true; return; }
     trilho.innerHTML = itens.map(function (item) {
+      return cartaoVideoHTML(item);
+    }).join("");
+    iniciarVideosAutomatico(trilho, itens.length);
+    /* Sem bolinhas sob os vídeos (pedido do Edvaldo, print AMARO). */
+  }
+  function cartaoVideoHTML(item) {
       var v = item.dados, produto = item.produto;
       var poster = v.poster || produto.imagem || "";
       var temVideo = !!v.video || (Array.isArray(v.sequencias) &&
@@ -3039,9 +3080,6 @@
               '<span class="video-card__precos">' + faixaPrecoVideoHTML(produto) + "</span>" +
             "</span></span>" +
         "</button></article>";
-    }).join("");
-    iniciarVideosAutomatico(trilho, itens.length);
-    /* Sem bolinhas sob os vídeos (pedido do Edvaldo, print AMARO). */
   }
 
   /* Mesma mecânica do "Por categoria" (pedido do Edvaldo), adaptada
@@ -3051,7 +3089,8 @@
      reposicionamento invisível ao cruzar a fronteira, arrastar com
      congelamento no meio da animação e encaixe ao soltar. Diferença:
      avança sozinho a cada 4,5s. Sem setinhas e sem bolinhas. */
-  function iniciarVideosAutomatico(trilho, total) {
+  function iniciarVideosAutomatico(trilho, total, estadoCarrossel) {
+    estadoCarrossel = estadoCarrossel || videosEstado;
     if (!trilho || total < 2 || trilho.dataset.loopVideos) return;
     trilho.dataset.loopVideos = "1";
     var palco = trilho.parentNode;
@@ -3077,18 +3116,24 @@
     var timer = null, timerNormalizar = null, pausadoAte = 0;
     var interagindo = false, arrastando = false, moveu = false;
     var inicioX = 0, inicioY = 0, deltaX = 0, ponteiroId = null;
+    var ultimoX = 0, ultimoTempo = 0, velocidadeX = 0;
     var posicaoBase = indice, posicaoAtual = indice;
     var visivel = true;
 
-    function passo() {
-      var gap = parseFloat(getComputedStyle(trilho).columnGap ||
+    /* Medida estavel: offsetWidth e a largura de layout, sem a
+       escala do transform. Antes passo() dividia a largura visual
+       (getBoundingClientRect, afetada pela transicao de escala)
+       pela variavel --vid-sc; durante o arrastar os dois nao
+       batiam, o passo mudava no meio do gesto e o card parava
+       fora do centro (print do Edvaldo). */
+    function gapTrilho() {
+      return parseFloat(getComputedStyle(trilho).columnGap ||
         getComputedStyle(trilho).gap) || 14;
-      return cards[0].getBoundingClientRect().width /
-        (parseFloat(cards[0].style.getPropertyValue("--vid-sc")) || 1) + gap;
     }
-    function larguraCard() { var gap = parseFloat(getComputedStyle(trilho).columnGap || getComputedStyle(trilho).gap) || 14; return passo() - gap; }
+    function larguraCard() { return cards[0].offsetWidth; }
+    function passo() { return larguraCard() + gapTrilho(); }
     function centroX() {
-      return (palco.clientWidth - larguraCard()) / 2;
+      return (palco.getBoundingClientRect().width - larguraCard()) / 2;
     }
     function xPara(posicao) { return centroX() - posicao * passo(); }
     function paraConjuntoDoMeio(posicao) {
@@ -3097,7 +3142,7 @@
       return posicao;
     }
     function pintar(posicaoContinua) {
-      videosEstado.indice = ((Math.round(posicaoContinua) - total) % total + total) % total;
+      estadoCarrossel.indice = ((Math.round(posicaoContinua) - total) % total + total) % total;
       cards.forEach(function (card, i) {
         var bruta = Math.abs(i - posicaoContinua) % total;
         var dist = Math.min(bruta, total - bruta, 2);
@@ -3120,12 +3165,11 @@
     }
     function normalizar() {
       cancelarNormalizacao();
-      var equivalente = paraConjuntoDoMeio(indice);
-      if (equivalente !== indice) {
-        indice = equivalente;
-        aplicar(false);
-        void trilho.offsetWidth;
-      }
+      indice = paraConjuntoDoMeio(indice);
+      /* Trava final: reaplica sem animacao para o card ficar
+         100% no centro, mesmo se algo interrompeu a transicao. */
+      aplicar(false);
+      void trilho.offsetWidth;
     }
     function irPara(i, animar) {
       cancelarNormalizacao();
@@ -3149,21 +3193,23 @@
       return !mqCalmo.matches && visivel && !document.hidden &&
         !interagindo && Date.now() >= pausadoAte &&
         !document.body.classList.contains("sem-rolagem") &&
-        !document.body.classList.contains("em-categoria") &&
+        (!document.body.classList.contains("em-categoria") ||
+          trilho.closest("#categoria-pagina-grade")) &&
         !document.body.classList.contains("em-favoritos") &&
         !(molde && !molde.hidden);
     }
     function agendar() {
       window.clearTimeout(timer);
       timer = window.setTimeout(function () {
+        if (!trilho.isConnected) return;
         if (podeAndar()) irPara(indice + 1, true);
         agendar();
       }, 4500);
     }
     function pausar(ms) { pausadoAte = Date.now() + (ms || 3000); }
-    videosEstado.trilho = trilho;
-    videosEstado.total = total;
-    videosEstado.irPara = function (delta) { pausar(6000); irPara(indice + delta, true); };
+    estadoCarrossel.trilho = trilho;
+    estadoCarrossel.total = total;
+    estadoCarrossel.irPara = function (delta) { pausar(6000); irPara(indice + delta, true); };
 
     function posicaoDoTransform() {
       var transform = getComputedStyle(trilho).transform;
@@ -3178,7 +3224,8 @@
     trilho.addEventListener("pointerdown", function (ev) {
       interagindo = true; arrastando = true; moveu = false;
       ponteiroId = ev.pointerId; inicioX = ev.clientX; inicioY = ev.clientY;
-      deltaX = 0;
+      deltaX = 0; ultimoX = ev.clientX; ultimoTempo = Date.now();
+      velocidadeX = 0;
       pausar(6000);
       cancelarNormalizacao();
       posicaoAtual = paraConjuntoDoMeio(posicaoDoTransform());
@@ -3199,6 +3246,11 @@
         }
       }
       if (!moveu) return;
+      var agora = Date.now();
+      if (agora > ultimoTempo) {
+        velocidadeX = (ev.clientX - ultimoX) / (agora - ultimoTempo);
+        ultimoX = ev.clientX; ultimoTempo = agora;
+      }
       posicaoAtual = posicaoBase - deltaX / passo();
       var equivalente = paraConjuntoDoMeio(posicaoAtual);
       if (equivalente !== posicaoAtual) {
@@ -3214,8 +3266,15 @@
       trilho.classList.remove("is-arrastando");
       pausar(5000);
       if (moveu) {
-        var destino = Math.round(posicaoAtual);
-        if (destino === Math.round(posicaoBase)) {
+        /* Encaixe firme: projeta o embalo do dedo e arredonda
+           sempre para um card inteiro; arrastar curto e devagar
+           volta para o card de onde saiu, sem ficar torto. */
+        var projetada = posicaoAtual - velocidadeX * 160 / passo();
+        var destino = Math.round(projetada);
+        var origem = Math.round(posicaoBase);
+        if (destino === origem &&
+            (Math.abs(deltaX) > passo() * 0.32 ||
+             Math.abs(velocidadeX) > 0.45)) {
           destino += deltaX < 0 ? 1 : -1;
         }
         indice = Math.round(posicaoAtual);
@@ -3223,6 +3282,7 @@
       } else {
         irPara(Math.round(posicaoAtual), true);
       }
+      agendar();
     }
     trilho.addEventListener("pointerup", soltar);
     trilho.addEventListener("pointercancel", soltar);
@@ -3237,7 +3297,7 @@
       var posicao = cards.indexOf(card);
       if (posicao !== -1 && posicao !== indice) {
         ev.preventDefault(); ev.stopPropagation();
-        pausar(6000); irPara(posicao, true);
+        pausar(6000); irPara(posicao, true); agendar();
       }
     }, true);
     trilho.addEventListener("dragstart", function (ev) { ev.preventDefault(); });
@@ -3322,6 +3382,7 @@
     var video = item ? $("video", item) : null;
     pintarBarrinhasVideos(0);
     if (video) {
+      try { video.currentTime = 0; } catch (e) {}
       video.muted = !moldeVideosEstado.som;
       var promessa = video.play();
       if (promessa && promessa.catch) {
@@ -3336,10 +3397,30 @@
         if (molde.hidden || moldeVideosEstado.atual !== atual) return;
         if (video.duration && isFinite(video.duration)) {
           pintarBarrinhasVideos(video.currentTime / video.duration);
+          if (!video.paused && video.currentTime >= video.duration - 0.05) {
+            avancarSequenciaVideos(1);
+            return;
+          }
         }
         moldeVideosEstado.raf = window.requestAnimationFrame(acompanhar);
       };
       acompanhar();
+      /* Rede de seguranca: se o evento 'ended' nao disparar
+         (arquivo travado), avanca pelo tempo da sequencia. */
+      var agendarFim = function () {
+        if (molde.hidden || moldeVideosEstado.atual !== atual) return;
+        var restante = video.duration && isFinite(video.duration)
+          ? Math.max(600, (video.duration - video.currentTime) * 1000 + 800)
+          : 12000;
+        moldeVideosEstado.timer = window.setTimeout(function () {
+          if (!molde.hidden && moldeVideosEstado.atual === atual &&
+              !video.paused) {
+            avancarSequenciaVideos(1);
+          }
+        }, restante);
+      };
+      if (video.readyState >= 1) agendarFim();
+      else video.addEventListener("loadedmetadata", agendarFim, { once: true });
     } else {
       /* Sequência ainda sem arquivo: barrinha anda em 4s e avança. */
       var inicio = Date.now();
@@ -3367,11 +3448,33 @@
   }
   function avancarSequenciaVideos(delta) {
     var proxima = moldeVideosEstado.atual + delta;
-    if (proxima >= moldeVideosEstado.sequencias.length) {
-      fecharMoldeVideos();
+    if (proxima >= moldeVideosEstado.sequencias.length ||
+        proxima < 0) {
+      /* Acabaram as sequencias deste item: a setinha (e o fim
+         automatico) vai para o proximo item; a anterior volta
+         ao item anterior, na ultima sequencia dele. Nao fecha. */
+      irItemVideosVizinho(delta > 0 ? 1 : -1);
       return;
     }
     irSequenciaVideos(proxima);
+  }
+  function irItemVideosVizinho(delta) {
+    var itens = listaVideosValidos().filter(function (item) {
+      return (item.dados.tipo === "achadinho") ===
+        (moldeVideosEstado.dados.tipo === "achadinho");
+    });
+    if (!itens.length || !moldeVideosEstado.dados) return;
+    var pos = -1;
+    itens.forEach(function (item, i) {
+      if (item.dados.id === moldeVideosEstado.dados.id) pos = i;
+    });
+    if (pos === -1) return;
+    var destino = itens[(pos + delta + itens.length) % itens.length];
+    var seqs = Array.isArray(destino.dados.sequencias) &&
+        destino.dados.sequencias.length
+      ? destino.dados.sequencias.length : 1;
+    abrirMoldeVideos(destino.dados.id,
+      delta < 0 ? seqs - 1 : 0, true);
   }
   function atualizarBotaoSomVideos() {
     var botao = $('[data-acao="videos-som"]');
@@ -3382,11 +3485,13 @@
     botao.setAttribute("aria-label",
       moldeVideosEstado.som ? "Desativar som" : "Ativar som");
   }
-  function abrirMoldeVideos(videoId) {
+  function abrirMoldeVideos(videoId, sequenciaInicial, manterSom) {
     var molde = $("#molde-videos");
     if (!molde) return;
     var dados = null;
-    videosBrutos.forEach(function (v) { if (v && v.id === videoId) dados = v; });
+    listaVideosValidos().forEach(function (item) {
+      if (item.dados.id === videoId) dados = item.dados;
+    });
     if (!dados) return;
     var produto = buscarProduto(dados.tipo === "achadinho"
       ? "achadinho" : "proprio", dados.produtoId);
@@ -3397,11 +3502,12 @@
     moldeVideosEstado.dados = dados;
     moldeVideosEstado.produto = produto;
     moldeVideosEstado.sequencias = sequencias;
-    moldeVideosEstado.atual = 0;
+    moldeVideosEstado.atual = Math.max(0, Math.min(
+      sequencias.length - 1, sequenciaInicial || 0));
     /* Clicou no vídeo central: já reproduz sozinho na tela cheia,
        com som (houve gesto); se o navegador barrar, cai para mudo
        e continua tocando, sem precisar clicar em reproduzir. */
-    moldeVideosEstado.som = true;
+    if (!manterSom) moldeVideosEstado.som = true;
     var titulo = $("[data-molde-videos-titulo]");
     if (titulo) titulo.textContent = produto ? produto.nome : "Vídeos da peça";
     var barrinhas = $("[data-molde-videos-barrinhas]");
@@ -3473,7 +3579,7 @@
           'data-acao="videos-compartilhar" aria-label="Compartilhar ' +
           escaparHTML(produto.nome) + '">↗</button>';
     }
-    trilho.scrollLeft = 0;
+    trilho.scrollLeft = moldeVideosEstado.atual * (trilho.clientWidth || 0);
     var rolando = false;
     trilho.onscroll = function () {
       if (rolando) return;
@@ -3489,6 +3595,23 @@
         }
       });
     };
+    /* Arrastar alem da borda: na ultima sequencia, arrastar para
+       a esquerda vai ao proximo item; na primeira, para a direita
+       volta ao item anterior (igual as setinhas). */
+    var arrastoInicioX = null;
+    trilho.onpointerdown = function (ev) { arrastoInicioX = ev.clientX; };
+    trilho.onpointerup = function (ev) {
+      if (arrastoInicioX === null) return;
+      var dx = ev.clientX - arrastoInicioX;
+      arrastoInicioX = null;
+      if (moldeVideosEstado.atual >= sequencias.length - 1 && dx < -70) {
+        irItemVideosVizinho(1);
+      } else if (moldeVideosEstado.atual <= 0 && dx > 70) {
+        irItemVideosVizinho(-1);
+      }
+    };
+    molde.classList.toggle("molde-videos--shopee",
+      !!(produto && produto.tipo === "achadinho"));
     molde.hidden = false;
     document.body.classList.add("sem-rolagem");
     molde.classList.remove("molde-entrando");
@@ -4896,7 +5019,32 @@
           return ordemFileiras.indexOf(c) === -1;
         }));
         var indiceFileira = 0;
-        grade.innerHTML = nomesFileiras.map(function (categoria) {
+        var destaquesAch = disponiveis.filter(function (p) {
+          return p.destaque;
+        });
+        if (destaquesAch.length < 3) {
+          destaquesAch = disponiveis.slice(0, 6);
+        }
+        var videosAch = listaVideosValidos().filter(function (item) {
+          return item.dados.tipo === "achadinho" &&
+            disponiveis.some(function (p) { return p.id === item.produto.id; });
+        });
+        var topoAchadinhos =
+          '<section class="achadinhos-topo" aria-label="Destaques dos Achadinhos">' +
+          '<h3 class="fileira-achadinhos__titulo">Destaques dos Achadinhos</h3>' +
+          '<div class="fileira-achadinhos__trilho" data-destaques-achadinhos>' +
+          destaquesAch.map(function (p) {
+            return cardAchadinhoHTML(p, false, indiceFileira++);
+          }).join("") + "</div></section>" +
+          (videosAch.length
+            ? '<section class="videos videos--achadinhos" aria-label="Vídeos dos Achadinhos da Shopee">' +
+              '<p class="videos__olho">Veja a peça de pertinho</p>' +
+              '<h3 class="videos__titulo-achadinhos">Vídeos dos Achadinhos</h3>' +
+              '<div class="videos__palco"><div class="videos__trilho" data-videos-achadinhos-trilho>' +
+              videosAch.map(cartaoVideoHTML).join("") +
+              "</div></div></section>"
+            : "");
+        grade.innerHTML = topoAchadinhos + nomesFileiras.map(function (categoria) {
           var itens = porCategoria[categoria];
           return '<section class="fileira-achadinhos" aria-label="Achadinhos de ' +
             escaparHTML(categoria) + '">' +
@@ -4914,6 +5062,11 @@
             rotulo: "Escolher achadinho", shopee: true
           });
         });
+        var trilhoVideosAch = $("[data-videos-achadinhos-trilho]", grade);
+        if (trilhoVideosAch && videosAch.length > 1) {
+          iniciarVideosAutomatico(trilhoVideosAch, videosAch.length,
+            videosAchadinhosEstado);
+        }
       } else {
         grade.innerHTML =
           disponiveis.map(function (p, i) {

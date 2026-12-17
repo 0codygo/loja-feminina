@@ -4432,3 +4432,40 @@ body .video-card.is-central{opacity:var(--vid-op,1);transform:scale(var(--vid-sc
 @media(prefers-reduced-motion:reduce){
   body .video-card{transition:none!important}
 }
+
+/* Correcao Edvaldo 23:58: encaixe firme no centro ao arrastar.
+   Durante o gesto, sem transicao atrasando escala/opacidade:
+   o card acompanha o dedo e o snap cai exato no centro. */
+body .videos__trilho.is-arrastando .video-card{transition:none!important}
+
+/* Achadinhos: destaques + videos, laranja elegante so nessa parte */
+body .achadinhos-topo{margin:4px 0 18px}
+body .videos--achadinhos{padding:8px 0 4px;margin:0 0 20px}
+body .videos__olho{margin:0 16px 2px;font-size:12.5px;font-weight:800;
+  letter-spacing:.14em;text-transform:uppercase;color:#c2410c}
+body .videos__titulo-achadinhos{margin:0 16px 10px;font-size:26px;
+  line-height:1.15;color:#7c2d12;font-family:Georgia,"Times New Roman",serif}
+body .videos--achadinhos .video-card.is-central{border-color:#c2410c;
+  box-shadow:0 16px 38px rgba(154,52,18,.30)}
+body .videos--achadinhos .video-card__play{background:rgba(154,52,18,.55)}
+body .videos--achadinhos .video-card__nome{color:#431407}
+body .videos--achadinhos .video-card__preco{color:#9a3412}
+body .videos--achadinhos .video-card__preco-antigo{color:#b08968}
+body .molde-videos--shopee .molde-videos__ver-produto{
+  background:linear-gradient(180deg,#c2410c,#9a3412)}
+body .molde-videos--shopee .molde-videos__barrinha span{background:#fb923c}
+body .molde-videos--shopee .molde-videos__fechar{
+  background:linear-gradient(180deg,#c2410c,#9a3412)!important;color:#fff!important}
+body .molde-videos--shopee .molde-videos__gostei.ativo{color:#fdba74}
+/* Entrada dos Achadinhos com cara de botao clicavel */
+body .duo-card--achadinhos{cursor:pointer}
+body .duo-card--achadinhos .duo-card__button{
+  background:linear-gradient(180deg,#ea580c,#c2410c);color:#fff!important;
+  border:0;border-radius:999px;padding:13px 22px;font-weight:800;
+  box-shadow:0 10px 24px rgba(194,65,12,.38),inset 0 1px 0 rgba(255,255,255,.35);
+  transition:transform .15s ease,box-shadow .15s ease}
+body .duo-card--achadinhos .duo-card__button:hover{
+  transform:translateY(-1px);box-shadow:0 14px 28px rgba(194,65,12,.42)}
+body .duo-card--achadinhos .duo-card__button:active{transform:scale(.96)}
+body .duo-card--achadinhos .duo-card__button:focus-visible{
+  outline:3px solid #fdba74;outline-offset:2px}
