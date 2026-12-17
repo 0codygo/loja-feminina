@@ -6,7 +6,7 @@
 <title>SUA MARCA | Moda Feminina e Achadinhos da Shopee</title>
 <meta name="description" content="Lingerie, pijamas, bodies e moda feminina na Loja Própria, mais achadinhos selecionados da Shopee. Site de teste com produtos fictícios.">
 <meta name="robots" content="noindex, nofollow">
-<meta name="loja-versao" content="20261217-010644">
+<meta name="loja-versao" content="20261217-011200">
 <meta name="theme-color" content="#ffffff">
 <meta property="og:type" content="website"><meta property="og:locale" content="pt_BR">
 <meta property="og:site_name" content="SUA MARCA">
@@ -70,7 +70,7 @@ body.carregando-ativo{overflow:hidden}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Great+Vibes&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Great+Vibes&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="styles.css?v=20261217-003810" id="css-principal" onload="window.__cssPrincipalOk=true" onerror="window.__cssPrincipalErro=true">
+<link rel="stylesheet" href="styles.css?v=20261217-011000" id="css-principal" onload="window.__cssPrincipalOk=true" onerror="window.__cssPrincipalErro=true">
 </head>
 <body class="carregando-ativo">
 <div id="carregando" role="status" aria-live="polite" aria-label="Carregando a loja">
@@ -897,18 +897,18 @@ body.carregando-ativo{overflow:hidden}
     <div id="cart-items" aria-label="Itens do pedido"></div>
     <div class="sacola-extras" data-sacola-extras hidden>
       <div class="sacola-cupom">
-        <label for="cupom-campo">Cupom de primeira compra <small>(exemplo — confirmar)</small></label>
+        <label for="cupom-campo">Cupom<span class="sacola-so-pc"> de primeira compra</span> <small class="sacola-so-pc">(exemplo — confirmar)</small></label>
         <div class="sacola-cupom__linha">
           <input id="cupom-campo" type="text" placeholder="Ex.: BEMVINDA10" autocomplete="off" data-cupom-campo>
           <button type="button" class="button button--primary" data-acao="aplicar-cupom">Aplicar</button>
         </div>
-        <p class="sacola-cupom__regras">Exemplo: 10% OFF em pedidos da Loja Própria a partir de R$ 99,00, um cupom por pedido, não acumula com outras promoções. O código vai escrito na mensagem do WhatsApp para a dona conferir. Não vale para Achadinhos da Shopee.</p>
+        <p class="sacola-cupom__regras">10% OFF a partir de R$ 99,00 na Loja Própria (exemplo). Um cupom por pedido, sem acumular com outras promoções. O código vai na mensagem do WhatsApp para a dona conferir. Não vale para Achadinhos da Shopee.</p>
         <p class="sacola-cupom__feedback" data-cupom-feedback role="status" aria-live="polite"></p>
       </div>
       <fieldset class="sacola-embalagem">
         <legend>Embalagem</legend>
-        <label><input type="checkbox" data-embalagem-discreta> Embalagem discreta, sem nome da loja por fora <small>(exemplo — confirmar)</small></label>
-        <label><input type="checkbox" data-embalagem-presente> É presente: esconder o preço e caprichar no embrulho <small>(exemplo — confirmar)</small></label>
+        <label><input type="checkbox" data-embalagem-discreta> <span>Embalagem discreta<span class="sacola-so-pc">, sem nome da loja por fora</span></span> <small class="sacola-so-pc">(exemplo — confirmar)</small></label>
+        <label><input type="checkbox" data-embalagem-presente> <span>É presente<span class="sacola-so-pc">: esconder o preço e caprichar no embrulho</span></span> <small class="sacola-so-pc">(exemplo — confirmar)</small></label>
         <label class="sacola-cartao" data-cartao-presente hidden>Mensagem do cartão
           <textarea rows="2" maxlength="180" placeholder="Escreva a mensagem que vai no cartãozinho…" data-mensagem-cartao></textarea>
         </label>
@@ -948,7 +948,7 @@ body.carregando-ativo{overflow:hidden}
         <dd data-cart-total>R$ 0,00</dd>
       </div>
     </dl>
-    <p class="cart-drawer__note">A loja confirma disponibilidade, valor final, frete e pagamento pelo WhatsApp. Abrir o WhatsApp não confirma a venda.</p>
+    <p class="cart-drawer__note"><span class="sacola-so-pc">A loja confirma disponibilidade, valor final, frete e pagamento pelo WhatsApp. </span>Abrir o WhatsApp não confirma a venda.</p>
     <button class="button button--whatsapp button--block" type="button" data-action="checkout-whatsapp">
       <svg class="icon" aria-hidden="true"><use href="#icon-whatsapp"/></svg>
       Continuar para finalizar pelo WhatsApp
@@ -1264,8 +1264,8 @@ body.carregando-ativo{overflow:hidden}
     id="aviso-cookies-ok">Entendi</button>
 </div>
 
-<script src="produtos.js?v=20261217-003810"></script>
-<script src="app.js?v=20261217-003810"></script>
+<script src="produtos.js?v=20261217-011000"></script>
+<script src="app.js?v=20261217-011000"></script>
 
 <!-- ═══ MOLDE DE TAMANHO: abre sobre a tela, sem rolar a pagina ═══ -->
 <div class="molde-tamanho" id="molde-tamanho" role="dialog" aria-modal="true"
