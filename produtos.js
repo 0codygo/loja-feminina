@@ -16,8 +16,8 @@
 //   posicao/zoom); as artes são ilustrações próprias em assets/catalogo/.
 // Campos de lingerie: tipoPeca, tecido, bojo, aro, sustentacao,
 //   modeloCalcinha, plusSize, ocasioes[], ficha { composicao, forro,
-//   alca, fecho, alturaCintura, conteudoKit, cuidados }, medidasTipo
-//   (qual tabela de medidas usar), conjuntoPar (id da peça que completa
+//   alca, fecho, alturaCintura, conteudoKit, cuidados },
+//   conjuntoPar (id da peça que completa
 //   o conjunto, ou null), kit { quantidade, precoPorPeca } ou null e
 //   coresDetalhe [{ nome, hex }] alinhado com cores[].
 // Achadinhos: precoReferencia + precoAntigo (referencia de exemplo,
@@ -201,7 +201,6 @@ const PRODUTOS_PROPRIOS = [
       conteudoKit: "1 sutiã + 1 calcinha",
       cuidados: "Lavar à mão e secar à sombra"
     },
-    medidasTipo: "conjunto",
     conjuntoPar: "calcinha-aurora-fio-de-renda",
     kit: null,
     destaque: true,
@@ -286,7 +285,6 @@ const PRODUTOS_PROPRIOS = [
       conteudoKit: "1 peça",
       cuidados: "Lavar à mão e secar à sombra"
     },
-    medidasTipo: "sutia",
     conjuntoPar: "calcinha-serena-biquini",
     kit: null,
     destaque: false,
@@ -371,7 +369,6 @@ const PRODUTOS_PROPRIOS = [
       conteudoKit: "1 peça",
       cuidados: "Lavar à mão e secar à sombra"
     },
-    medidasTipo: "sutia",
     conjuntoPar: null,
     kit: null,
     destaque: false,
@@ -453,7 +450,6 @@ const PRODUTOS_PROPRIOS = [
       conteudoKit: "1 sutiã + 1 calcinha",
       cuidados: "Lavar à mão e secar à sombra"
     },
-    medidasTipo: "conjunto",
     conjuntoPar: "calcinha-violeta-fio-de-renda",
     kit: null,
     destaque: true,
@@ -537,7 +533,6 @@ const PRODUTOS_PROPRIOS = [
       conteudoKit: "1 peça",
       cuidados: "Lavar com cores semelhantes"
     },
-    medidasTipo: "sutia",
     conjuntoPar: null,
     kit: null,
     destaque: false,
@@ -621,7 +616,6 @@ const PRODUTOS_PROPRIOS = [
       conteudoKit: "1 sutiã + 1 calcinha",
       cuidados: "Lavar à mão e secar à sombra"
     },
-    medidasTipo: "conjunto",
     conjuntoPar: "calcinha-lotus-calecon",
     kit: null,
     destaque: false,
@@ -708,7 +702,6 @@ const PRODUTOS_PROPRIOS = [
       conteudoKit: "1 peça",
       cuidados: "Lavar à mão e secar à sombra"
     },
-    medidasTipo: "sutia",
     conjuntoPar: null,
     kit: null,
     destaque: false,
@@ -791,7 +784,6 @@ const PRODUTOS_PROPRIOS = [
       conteudoKit: "1 peça",
       cuidados: "Lavar à mão e secar à sombra"
     },
-    medidasTipo: "sutia",
     conjuntoPar: "calcinha-jardim-de-renda",
     kit: null,
     destaque: false,
@@ -875,7 +867,6 @@ const PRODUTOS_PROPRIOS = [
       conteudoKit: "1 peça",
       cuidados: "Lavar à mão e secar à sombra"
     },
-    medidasTipo: "calcinha",
     conjuntoPar: "sutia-serena-de-microfibra",
     kit: null,
     destaque: true,
@@ -955,7 +946,6 @@ const PRODUTOS_PROPRIOS = [
       conteudoKit: "1 peça",
       cuidados: "Lavar à mão e secar à sombra"
     },
-    medidasTipo: "calcinha",
     conjuntoPar: "conjunto-aurora-de-renda",
     kit: null,
     destaque: false,
@@ -1039,7 +1029,6 @@ const PRODUTOS_PROPRIOS = [
       conteudoKit: "3 peças (cores conforme a foto)",
       cuidados: "Lavar com cores semelhantes"
     },
-    medidasTipo: "calcinha",
     conjuntoPar: null,
     kit: {
       quantidade: 3,
@@ -1124,7 +1113,6 @@ const PRODUTOS_PROPRIOS = [
       conteudoKit: "1 peça",
       cuidados: "Lavar à mão e secar à sombra"
     },
-    medidasTipo: "calcinha",
     conjuntoPar: null,
     kit: null,
     destaque: false,
@@ -1203,7 +1191,6 @@ const PRODUTOS_PROPRIOS = [
       conteudoKit: "1 peça",
       cuidados: "Lavar à mão e secar à sombra"
     },
-    medidasTipo: "calcinha",
     conjuntoPar: "top-jardim-de-renda",
     kit: null,
     destaque: false,
@@ -1281,7 +1268,6 @@ const PRODUTOS_PROPRIOS = [
       conteudoKit: "1 peça",
       cuidados: "Lavar à mão e secar à sombra"
     },
-    medidasTipo: "calcinha",
     conjuntoPar: "conjunto-violeta-de-renda",
     kit: null,
     destaque: false,
@@ -1366,7 +1352,6 @@ const PRODUTOS_PROPRIOS = [
       conteudoKit: "5 peças (cores conforme a foto)",
       cuidados: "Lavar à mão e secar à sombra"
     },
-    medidasTipo: "calcinha",
     conjuntoPar: null,
     kit: {
       quantidade: 5,
@@ -1455,7 +1440,6 @@ const PRODUTOS_PROPRIOS = [
       conteudoKit: "1 peça",
       cuidados: "Lavar à mão e secar à sombra"
     },
-    medidasTipo: "calcinha",
     conjuntoPar: "conjunto-lotus-de-tule-bordado",
     kit: null,
     destaque: false,
@@ -1540,7 +1524,6 @@ const PRODUTOS_PROPRIOS = [
       conteudoKit: "1 camisa + 1 short",
       cuidados: "Lavar à mão com sabão neutro"
     },
-    medidasTipo: "pijama",
     conjuntoPar: "robe-aurora-de-cetim",
     kit: null,
     destaque: true,
@@ -1622,7 +1605,6 @@ const PRODUTOS_PROPRIOS = [
       conteudoKit: "1 peça",
       cuidados: "Lavar à mão com sabão neutro"
     },
-    medidasTipo: "pijama",
     conjuntoPar: "robe-serena-de-renda",
     kit: null,
     destaque: true,
@@ -1705,7 +1687,6 @@ const PRODUTOS_PROPRIOS = [
       conteudoKit: "1 camisa + 1 calça",
       cuidados: "Lavar com cores semelhantes"
     },
-    medidasTipo: "pijama",
     conjuntoPar: null,
     kit: null,
     destaque: false,
@@ -1787,7 +1768,6 @@ const PRODUTOS_PROPRIOS = [
       conteudoKit: "1 peça",
       cuidados: "Lavar à mão e secar à sombra"
     },
-    medidasTipo: "pijama",
     conjuntoPar: null,
     kit: null,
     destaque: false,
@@ -1866,7 +1846,6 @@ const PRODUTOS_PROPRIOS = [
       conteudoKit: "1 blusa + 1 short",
       cuidados: "Lavar à mão e secar à sombra"
     },
-    medidasTipo: "pijama",
     conjuntoPar: null,
     kit: null,
     destaque: false,
@@ -1947,7 +1926,6 @@ const PRODUTOS_PROPRIOS = [
       conteudoKit: "1 camisa + 1 calça",
       cuidados: "Lavar com cores semelhantes"
     },
-    medidasTipo: "pijama",
     conjuntoPar: null,
     kit: null,
     destaque: false,
@@ -2027,7 +2005,6 @@ const PRODUTOS_PROPRIOS = [
       conteudoKit: "1 peça",
       cuidados: "Lavar à mão e secar à sombra"
     },
-    medidasTipo: "pijama",
     conjuntoPar: null,
     kit: null,
     destaque: false,
@@ -2106,7 +2083,6 @@ const PRODUTOS_PROPRIOS = [
       conteudoKit: "1 camisa + 1 short",
       cuidados: "Lavar com cores semelhantes"
     },
-    medidasTipo: "pijama",
     conjuntoPar: null,
     kit: null,
     destaque: false,
@@ -2189,7 +2165,6 @@ const PRODUTOS_PROPRIOS = [
       conteudoKit: "1 peça",
       cuidados: "Lavar à mão com sabão neutro"
     },
-    medidasTipo: "roupa",
     conjuntoPar: "pijama-cetim-aurora",
     kit: null,
     destaque: true,
@@ -2266,7 +2241,6 @@ const PRODUTOS_PROPRIOS = [
       conteudoKit: "1 peça",
       cuidados: "Lavar à mão com sabão neutro"
     },
-    medidasTipo: "roupa",
     conjuntoPar: "camisola-serena-de-cetim",
     kit: null,
     destaque: false,
@@ -2348,7 +2322,6 @@ const PRODUTOS_PROPRIOS = [
       conteudoKit: "1 peça",
       cuidados: "Lavar à mão com sabão neutro"
     },
-    medidasTipo: "roupa",
     conjuntoPar: null,
     kit: null,
     destaque: true,
@@ -2431,7 +2404,6 @@ const PRODUTOS_PROPRIOS = [
       conteudoKit: "1 peça",
       cuidados: "Lavar à mão com sabão neutro"
     },
-    medidasTipo: "roupa",
     conjuntoPar: null,
     kit: null,
     destaque: false,
@@ -2510,7 +2482,6 @@ const PRODUTOS_PROPRIOS = [
       conteudoKit: "1 peça",
       cuidados: "Lavar à mão com sabão neutro"
     },
-    medidasTipo: "roupa",
     conjuntoPar: null,
     kit: null,
     destaque: false,
@@ -2589,7 +2560,6 @@ const PRODUTOS_PROPRIOS = [
       conteudoKit: "1 peça",
       cuidados: "Lavar à mão e secar à sombra"
     },
-    medidasTipo: "roupa",
     conjuntoPar: null,
     kit: null,
     destaque: false,
@@ -2672,7 +2642,6 @@ const PRODUTOS_PROPRIOS = [
       conteudoKit: "1 peça",
       cuidados: "Lavar à mão e secar à sombra"
     },
-    medidasTipo: "sutia",
     conjuntoPar: null,
     kit: null,
     destaque: false,
@@ -2760,7 +2729,6 @@ const PRODUTOS_PROPRIOS = [
       conteudoKit: "1 peça",
       cuidados: "Lavar à mão e secar à sombra"
     },
-    medidasTipo: "roupa",
     conjuntoPar: null,
     kit: null,
     destaque: false,
@@ -2839,7 +2807,6 @@ const PRODUTOS_PROPRIOS = [
       conteudoKit: "1 peça",
       cuidados: "Lavar à mão e secar à sombra"
     },
-    medidasTipo: "body",
     conjuntoPar: "cinta-liga-aurora-de-renda",
     kit: null,
     destaque: true,
@@ -2924,7 +2891,6 @@ const PRODUTOS_PROPRIOS = [
       conteudoKit: "1 peça",
       cuidados: "Lavar à mão e secar à sombra"
     },
-    medidasTipo: "body",
     conjuntoPar: null,
     kit: null,
     destaque: false,
@@ -3004,7 +2970,6 @@ const PRODUTOS_PROPRIOS = [
       conteudoKit: "1 peça",
       cuidados: "Lavar à mão com sabão neutro"
     },
-    medidasTipo: "body",
     conjuntoPar: null,
     kit: null,
     destaque: false,
@@ -3086,7 +3051,6 @@ const PRODUTOS_PROPRIOS = [
       conteudoKit: "1 peça",
       cuidados: "Lavar à mão e secar à sombra"
     },
-    medidasTipo: "body",
     conjuntoPar: null,
     kit: null,
     destaque: true,
@@ -3165,7 +3129,6 @@ const PRODUTOS_PROPRIOS = [
       conteudoKit: "1 peça",
       cuidados: "Lavar com cores semelhantes"
     },
-    medidasTipo: "body",
     conjuntoPar: null,
     kit: null,
     destaque: false,
@@ -3242,7 +3205,6 @@ const PRODUTOS_PROPRIOS = [
       conteudoKit: "1 peça",
       cuidados: "Lavar à mão e secar à sombra"
     },
-    medidasTipo: "body",
     conjuntoPar: null,
     kit: null,
     destaque: false,
@@ -3325,7 +3287,6 @@ const PRODUTOS_PROPRIOS = [
       conteudoKit: "1 peça",
       cuidados: "Lavar à mão e secar à sombra"
     },
-    medidasTipo: "body",
     conjuntoPar: null,
     kit: null,
     destaque: false,
@@ -3414,7 +3375,6 @@ const PRODUTOS_PROPRIOS = [
       conteudoKit: "1 peça",
       cuidados: "Lavar à mão e secar à sombra"
     },
-    medidasTipo: "body",
     conjuntoPar: null,
     kit: null,
     destaque: false,
@@ -3490,7 +3450,6 @@ const PRODUTOS_PROPRIOS = [
       conteudoKit: "1 peça",
       cuidados: "Lavar à mão e secar à sombra"
     },
-    medidasTipo: "acessorio",
     conjuntoPar: "body-aurora-de-renda",
     kit: null,
     destaque: true,
@@ -3573,7 +3532,6 @@ const PRODUTOS_PROPRIOS = [
       conteudoKit: "1 peça",
       cuidados: "Lavar à mão e secar à sombra"
     },
-    medidasTipo: "acessorio",
     conjuntoPar: null,
     kit: null,
     destaque: false,
@@ -3652,7 +3610,6 @@ const PRODUTOS_PROPRIOS = [
       conteudoKit: "1 peça",
       cuidados: "Lavar à mão e secar à sombra"
     },
-    medidasTipo: "acessorio",
     conjuntoPar: null,
     kit: null,
     destaque: false,
@@ -3732,7 +3689,6 @@ const PRODUTOS_PROPRIOS = [
       conteudoKit: "2 peças (cores conforme a foto)",
       cuidados: "Lavar com cores semelhantes"
     },
-    medidasTipo: "acessorio",
     conjuntoPar: null,
     kit: {
       quantidade: 2,
@@ -3816,7 +3772,6 @@ const PRODUTOS_PROPRIOS = [
       conteudoKit: "1 peça",
       cuidados: "Lavar à mão com sabão neutro"
     },
-    medidasTipo: "acessorio",
     conjuntoPar: null,
     kit: null,
     destaque: true,
@@ -3893,7 +3848,6 @@ const PRODUTOS_PROPRIOS = [
       conteudoKit: "1 peça",
       cuidados: "Lavar à mão e secar à sombra"
     },
-    medidasTipo: "acessorio",
     conjuntoPar: null,
     kit: null,
     destaque: false,
@@ -3973,7 +3927,6 @@ const PRODUTOS_PROPRIOS = [
       conteudoKit: "1 peça",
       cuidados: "Lavar à mão com sabão neutro"
     },
-    medidasTipo: "acessorio",
     conjuntoPar: null,
     kit: null,
     destaque: false,
@@ -4054,7 +4007,6 @@ const PRODUTOS_PROPRIOS = [
       conteudoKit: "1 cinta-liga + 1 par de meias 7/8",
       cuidados: "Lavar à mão e secar à sombra"
     },
-    medidasTipo: "acessorio",
     conjuntoPar: null,
     kit: {
       quantidade: 2,
@@ -4145,7 +4097,6 @@ const ACHADINHOS = [
       conteudoKit: "1 sutiã + 1 calcinha",
       cuidados: "Lavar à mão e secar à sombra"
     },
-    medidasTipo: "conjunto",
     conjuntoPar: null,
     kit: null,
     destaque: false,
@@ -4231,7 +4182,6 @@ const ACHADINHOS = [
       conteudoKit: "1 peça",
       cuidados: "Lavar à mão e secar à sombra"
     },
-    medidasTipo: "sutia",
     conjuntoPar: null,
     kit: null,
     destaque: false,
@@ -4315,7 +4265,6 @@ const ACHADINHOS = [
       conteudoKit: "1 peça",
       cuidados: "Lavar à mão e secar à sombra"
     },
-    medidasTipo: "sutia",
     conjuntoPar: null,
     kit: null,
     destaque: false,
@@ -4401,7 +4350,6 @@ const ACHADINHOS = [
       conteudoKit: "5 peças (cores conforme a foto)",
       cuidados: "Lavar à mão e secar à sombra"
     },
-    medidasTipo: "calcinha",
     conjuntoPar: null,
     kit: {
       quantidade: 5,
@@ -4484,7 +4432,6 @@ const ACHADINHOS = [
       conteudoKit: "3 peças (cores conforme a foto)",
       cuidados: "Lavar à mão e secar à sombra"
     },
-    medidasTipo: "calcinha",
     conjuntoPar: null,
     kit: {
       quantidade: 3,
@@ -4572,7 +4519,6 @@ const ACHADINHOS = [
       conteudoKit: "4 peças (cores conforme a foto)",
       cuidados: "Lavar à mão e secar à sombra"
     },
-    medidasTipo: "calcinha",
     conjuntoPar: null,
     kit: {
       quantidade: 4,
@@ -4660,7 +4606,6 @@ const ACHADINHOS = [
       conteudoKit: "1 blusa + 1 short",
       cuidados: "Lavar à mão com sabão neutro"
     },
-    medidasTipo: "pijama",
     conjuntoPar: null,
     kit: null,
     destaque: false,
@@ -4744,7 +4689,6 @@ const ACHADINHOS = [
       conteudoKit: "1 peça",
       cuidados: "Lavar à mão com sabão neutro"
     },
-    medidasTipo: "pijama",
     conjuntoPar: null,
     kit: null,
     destaque: false,
@@ -4829,7 +4773,6 @@ const ACHADINHOS = [
       conteudoKit: "1 camisa + 1 short",
       cuidados: "Lavar com cores semelhantes"
     },
-    medidasTipo: "pijama",
     conjuntoPar: null,
     kit: null,
     destaque: false,
@@ -4914,7 +4857,6 @@ const ACHADINHOS = [
       conteudoKit: "1 peça",
       cuidados: "Lavar à mão com sabão neutro"
     },
-    medidasTipo: "roupa",
     conjuntoPar: null,
     kit: null,
     destaque: false,
@@ -4999,7 +4941,6 @@ const ACHADINHOS = [
       conteudoKit: "1 peça",
       cuidados: "Lavar à mão com sabão neutro"
     },
-    medidasTipo: "roupa",
     conjuntoPar: null,
     kit: null,
     destaque: false,
@@ -5083,7 +5024,6 @@ const ACHADINHOS = [
       conteudoKit: "1 peça",
       cuidados: "Lavar à mão com sabão neutro"
     },
-    medidasTipo: "roupa",
     conjuntoPar: null,
     kit: null,
     destaque: false,
@@ -5168,7 +5108,6 @@ const ACHADINHOS = [
       conteudoKit: "1 peça",
       cuidados: "Lavar à mão e secar à sombra"
     },
-    medidasTipo: "body",
     conjuntoPar: null,
     kit: null,
     destaque: false,
@@ -5255,7 +5194,6 @@ const ACHADINHOS = [
       conteudoKit: "1 peça",
       cuidados: "Lavar à mão e secar à sombra"
     },
-    medidasTipo: "body",
     conjuntoPar: null,
     kit: null,
     destaque: false,
@@ -5334,7 +5272,6 @@ const ACHADINHOS = [
       conteudoKit: "1 peça",
       cuidados: "Lavar à mão e secar à sombra"
     },
-    medidasTipo: "body",
     conjuntoPar: null,
     kit: null,
     destaque: false,
@@ -5413,7 +5350,6 @@ const ACHADINHOS = [
       conteudoKit: "1 peça",
       cuidados: "Lavar à mão e secar à sombra"
     },
-    medidasTipo: "acessorio",
     conjuntoPar: null,
     kit: null,
     destaque: false,
@@ -5495,7 +5431,6 @@ const ACHADINHOS = [
       conteudoKit: "1 peça",
       cuidados: "Lavar à mão com sabão neutro"
     },
-    medidasTipo: "acessorio",
     conjuntoPar: null,
     kit: null,
     destaque: false,
@@ -5573,7 +5508,6 @@ const ACHADINHOS = [
       conteudoKit: "3 peças (cores conforme a foto)",
       cuidados: "Lavar à mão e secar à sombra"
     },
-    medidasTipo: "acessorio",
     conjuntoPar: null,
     kit: {
       quantidade: 3,

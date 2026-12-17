@@ -594,7 +594,6 @@
       ocasioes: (Array.isArray(bruto.ocasioes) ? bruto.ocasioes : [])
         .map(function (o) { return String(o || "").trim(); }).filter(Boolean),
       ficha: (bruto.ficha && typeof bruto.ficha === "object") ? bruto.ficha : {},
-      medidasTipo: textoOuNulo(bruto.medidasTipo),
       conjuntoPar: bruto.conjuntoPar != null ? String(bruto.conjuntoPar) : null,
       kit: (bruto.kit && typeof bruto.kit === "object" &&
           Number(bruto.kit.quantidade) > 1)
@@ -676,7 +675,6 @@
     categoria: "todas",
     paginaCategoria: null, // nome da categoria aberta como pagina propria
     paginaFavoritos: false, // pagina propria Minha lista de desejos aberta
-    paginaGuia: false, // pagina propria Guia de tamanho aberta
     origemCategoria: "todas", // todas | proprio | achadinho
     ordenacao: "destaque",
     filtroCores: {},
@@ -1622,90 +1620,8 @@
     if (estado.paginaFavoritos) renderizarPaginaFavoritos();
   }
 
-  /* ------------- Guia de medidas + descobrir tamanho -------------
-     Tabelas de EXEMPLO em cm, a confirmar com o fornecedor de cada
-     peca real antes de divulgar. Nada aqui e medida de marca alguma. */
-  var TABELAS_MEDIDAS = {
-    sutia: { titulo: "Sutiã / top", colunas: ["Tamanho", "Abaixo do busto (cm)", "Busto (cm)"],
-      linhas: [["P", "68–74", "82–88"], ["M", "75–81", "89–95"],
-               ["G", "82–88", "96–102"], ["GG", "89–96", "103–110"]] },
-    calcinha: { titulo: "Calcinha", colunas: ["Tamanho", "Cintura (cm)", "Quadril (cm)"],
-      linhas: [["P", "64–70", "88–94"], ["M", "71–77", "95–101"],
-               ["G", "78–84", "102–108"], ["GG", "85–93", "109–116"]] },
-    conjunto: { titulo: "Conjunto (sutiã + calcinha)",
-      colunas: ["Tamanho", "Abaixo do busto (cm)", "Busto (cm)", "Quadril (cm)"],
-      linhas: [["P", "68–74", "82–88", "88–94"], ["M", "75–81", "89–95", "95–101"],
-               ["G", "82–88", "96–102", "102–108"], ["GG", "89–96", "103–110", "109–116"]] },
-    body: { titulo: "Body / modelador",
-      colunas: ["Tamanho", "Busto (cm)", "Cintura (cm)", "Quadril (cm)"],
-      linhas: [["P", "82–88", "64–70", "88–94"], ["M", "89–95", "71–77", "95–101"],
-               ["G", "96–102", "78–84", "102–108"], ["GG", "103–110", "85–93", "109–116"]] },
-    pijama: { titulo: "Pijama / camisola / robe",
-      colunas: ["Tamanho", "Busto (cm)", "Cintura (cm)", "Quadril (cm)"],
-      linhas: [["P", "84–90", "66–72", "90–96"], ["M", "91–97", "73–79", "97–103"],
-               ["G", "98–104", "80–86", "104–110"], ["GG", "105–112", "87–95", "111–118"]] },
-    acessorio: { titulo: "Acessório / tamanho único",
-      colunas: ["Tamanho", "Observação"],
-      linhas: [["Único", "Peça de tamanho único — confira a descrição"]] },
-    geral: { titulo: "Tabela geral",
-      colunas: ["Tamanho", "Busto (cm)", "Cintura (cm)", "Quadril (cm)"],
-      linhas: [["P", "82–88", "64–70", "88–94"], ["M", "89–95", "71–77", "95–101"],
-               ["G", "96–102", "78–84", "102–108"], ["GG", "103–110", "85–93", "109–116"]] }
-  };
-  function tipoMedidasDoProduto(produto) {
-    var bruto = normalizar(produto && (produto.medidasTipo || produto.tipoPeca ||
-      produto.categoria) || "");
-    if (/sutia|top|bojo/.test(bruto)) return "sutia";
-    if (/calcinha|calcola|fio|calsinha/.test(bruto)) return "calcinha";
-    if (/conjunto/.test(bruto)) return "conjunto";
-    if (/body|modelador/.test(bruto)) return "body";
-    if (/acessorio|meia|laco|mascara|cinta-liga/.test(bruto)) return "acessorio";
-    if (/pijama|camisola|robe|short ?doll|roupa/.test(bruto)) return "pijama";
-    return "geral";
-  }
-  function tabelaMedidasHTML(tipo) {
-    var tabela = TABELAS_MEDIDAS[tipo] || TABELAS_MEDIDAS.geral;
-    return '<div class="guia-tabela-wrap"><table class="guia-tabela">' +
-      "<caption>" + escaparHTML(tabela.titulo) +
-      " — medidas de exemplo, a confirmar com o fornecedor</caption><thead><tr>" +
-      tabela.colunas.map(function (c) {
-        return "<th scope=\"col\">" + escaparHTML(c) + "</th>";
-      }).join("") + "</tr></thead><tbody>" +
-      tabela.linhas.map(function (linha) {
-        return "<tr>" + linha.map(function (celula, i) {
-          return i === 0 ? '<th scope="row">' + escaparHTML(celula) + "</th>"
-            : "<td>" + escaparHTML(celula) + "</td>";
-        }).join("") + "</tr>";
-      }).join("") + "</tbody></table></div>";
-  }
-  function comoMedirHTML() {
-    return '<div class="como-medir">' +
-      '<svg class="como-medir__desenho" viewBox="0 0 120 90" role="img" ' +
-      'aria-label="Desenho simples: fita métrica ao redor do corpo, abaixo do busto">' +
-      '<ellipse cx="60" cy="34" rx="26" ry="24" fill="none" stroke="#b23a5e" stroke-width="2.5"/>' +
-      '<path d="M30 52h60" stroke="#7a1233" stroke-width="3" stroke-dasharray="5 3"/>' +
-      '<path d="M30 52v10M90 52v10" stroke="#7a1233" stroke-width="2"/>' +
-      '<text x="60" y="80" text-anchor="middle" font-size="9" fill="#5c0a24">fita justa, sem apertar</text></svg>' +
-      "<ol>" +
-      "<li><strong>Abaixo do busto:</strong> passe a fita logo abaixo dos seios, reta nas costas.</li>" +
-      "<li><strong>Busto:</strong> passe a fita na parte mais cheia, sem apertar.</li>" +
-      "<li><strong>Cintura:</strong> meça na parte mais fina, acima do umbigo.</li>" +
-      "<li><strong>Quadril:</strong> meça na parte mais larga do bumbum.</li>" +
-      "</ol>" +
-      "<p>Sem fita métrica? Use um <strong>cordão ou cadarço</strong>: marque onde ele fecha no corpo e meça o pedaço numa <strong>régua</strong>.</p>" +
-      '<button type="button" class="button button--ghost" data-acao="imprimir-fita">Imprimir fita métrica de papel</button>' +
-      '<div class="fita-imprimivel" aria-hidden="true"><span class="fita-imprimivel__regua"></span>' +
-      "<small>Fita de papel para imprimir (confira com uma régua: cada marca maior é 1 cm). Recorte e cole as pontas se precisar de mais comprimento.</small></div>" +
-      "</div>";
-  }
-  function guiaMedidasHTML(produto) {
-    var tipo = produto ? tipoMedidasDoProduto(produto) : "geral";
-    return '<section class="produto-extra guia-medidas" id="guia-medidas-produto">' +
-      "<h3>Guia de tamanho (medidas em cm)</h3>" + tabelaMedidasHTML(tipo) +
-      "<h4>Como medir</h4>" + comoMedirHTML() +
-      '<p class="exemplo-aviso">Tabela de exemplo em centímetros — a dona confirma as medidas reais com o fornecedor de cada peça. Entre dois tamanhos? Pergunte no WhatsApp antes de fechar.</p>' +
-      "</section>";
-  }
+  /* ------------- Descobrir meu tamanho (molde) -------------
+     O molde calcula a partir das medidas digitadas. */
   function tamanhoPorFaixa(valor, faixas) {
     if (!valor || !isFinite(valor)) return null;
     for (var i = 0; i < faixas.length; i++) {
@@ -1821,8 +1737,7 @@
     var frase = (produto.descricao || "").split(/(?<=[.!?])\s/)[0] || "";
     if (!frase) {
       frase = "Peça de " + (produto.tecido || produto.categoria || "tecido macio") +
-        (ehCelular() ? " pensada para o seu conforto."
-          : " pensada para o seu conforto, com medidas em cm nesta página.");
+        " pensada para o seu conforto.";
     }
     var tags = [];
     [produto.bojo, produto.aro,
@@ -1923,13 +1838,11 @@
           produto.nome + "\".")) + '">Perguntar no WhatsApp</a>') +
       "</div></section>" +
       trocaEnvioPagamentoHTML(produto) +
-      /* Celular (pedido do Edvaldo): sem guia de tamanho e sem
-         "Compare modelos" dentro do produto — o guia vai para outra
-         opção a decidir; molde da home e PC ficam como estavam. */
+      /* Celular (pedido do Edvaldo): sem "Compare modelos"
+         dentro do produto. PC como estava. */
       (ehCelular() ? "" : comparativoHTML(produto)) +
       completeConjuntoHTML(produto) +
-      fichaTecnicaHTML(produto) +
-      (ehCelular() ? "" : guiaMedidasHTML(produto));
+      fichaTecnicaHTML(produto);
     /* Breadcrumb clicavel: Inicio > Categoria > Produto */
     var breadcrumb = $("[data-breadcrumb]", el.modal);
     if (breadcrumb) {
@@ -2619,24 +2532,19 @@
         : pixParcelasTexto(precoAtual) + ".");
       precoExtra.textContent = partesExtra.join(" ");
     }
-    /* Celular: no lugar do link "Guia de tamanho (cm)" (a seção do
-       guia saiu do produto), botãozinho discreto "Descobrir meu
-       tamanho" ao lado dos tamanhos, abrindo o molde compacto sobre
-       a tela. PC mantém o link do guia como estava. */
-    var linkGuia = $(".guia-medidas-link", m);
-    if (linkGuia) linkGuia.hidden = ehCelular();
+    /* "Descobrir meu tamanho" ao lado dos tamanhos, celular e PC,
+       abrindo o molde compacto sobre a tela. */
     var miniTamanho = $(".descobrir-tamanho-mini", m);
-    if (miniTamanho) miniTamanho.hidden = !ehCelular();
+    if (miniTamanho) miniTamanho.hidden = false;
     var regraCaimento = $("[data-regra-caimento]", m);
     if (regraCaimento) {
       /* Celular: parágrafo "Entre dois tamanhos?..." fora da tela do
-         produto (apontava para o guia removido e era texto demais,
-         cortando na borda). PC mantém como estava. */
+         produto da loja (era texto demais, cortando na borda). */
       var semParagrafo = ehCelular() && !ehAchadinho;
       regraCaimento.hidden = semParagrafo;
       regraCaimento.textContent = semParagrafo ? "" : ehAchadinho
-        ? "Confira a tabela de medidas do anúncio na Shopee antes de comprar."
-        : "Entre dois tamanhos? Como orientação de exemplo, prefira o maior para conforto — e confirme suas medidas no guia em cm abaixo ou no WhatsApp.";
+        ? "Confira as medidas do anúncio na Shopee antes de comprar."
+        : "Entre dois tamanhos? Como orientação de exemplo, prefira o maior para conforto — na dúvida, confirme no WhatsApp.";
     }
     var descricao = campo("#product-modal-description");
     if (descricao) {
@@ -2970,10 +2878,8 @@
             quickOpcoesHTML(produto.tamanhos, "quick-tamanho",
               estado.quickTamanho, false) +
             "</div>" +
-            (ehCelular()
-              ? '<button type="button" class="descobrir-tamanho-mini" ' +
-                'data-acao="abrir-molde-tamanho">Descobrir meu tamanho</button>'
-              : "") +
+            '<button type="button" class="descobrir-tamanho-mini" ' +
+            'data-acao="abrir-molde-tamanho">Descobrir meu tamanho</button>' +
             "</div>"
           : "") +
         (ehAchadinho
@@ -6170,7 +6076,6 @@
     snapshot = snapshot || {};
     estado.paginaFavoritos = false;
     estado.paginaAjuda = false;
-    estado.paginaGuia = false;
     estado.paginaCategoria = nome;
     estado.origemCategoria = snapshot.origem || "todas";
     estado.ordenacao = snapshot.ordenacao ||
@@ -6237,11 +6142,9 @@
     estado.paginaCategoria = null;
     estado.paginaFavoritos = false;
     estado.paginaAjuda = false;
-    estado.paginaGuia = false;
     $$("main > section").forEach(function (secao) {
       secao.hidden = secao.id === "pagina-categoria" ||
-        secao.id === "pagina-favoritos" || secao.id === "pagina-ajuda" ||
-        secao.id === "pagina-guia";
+        secao.id === "pagina-favoritos" || secao.id === "pagina-ajuda";
     });
     document.body.classList.remove("em-categoria", "em-favoritos", "em-achadinhos",
       "pagina-achadinhos-shopee", "pagina-destaques-loja",
@@ -6286,7 +6189,6 @@
     estado.paginaCategoria = null;
     estado.paginaFavoritos = false;
     estado.paginaAjuda = true;
-    estado.paginaGuia = false;
     $$("main > section").forEach(function (secao) {
       secao.hidden = secao.id !== "pagina-ajuda";
     });
@@ -6307,30 +6209,6 @@
     if (telaAtualEh("ajuda") && estado.paginaAjuda) return;
     if (telaAtualEh("ajuda")) { mostrarAjudaVisual(); return; }
     empurrarTela({ tipo: "ajuda" });
-  }
-  function mostrarGuiaVisual() {
-    rolarInstantaneo(0);
-    estado.paginaCategoria = null;
-    estado.paginaFavoritos = false;
-    estado.paginaAjuda = false;
-    estado.paginaGuia = true;
-    $$("main > section").forEach(function (secao) {
-      secao.hidden = secao.id !== "pagina-guia";
-    });
-    document.body.classList.remove("em-categoria", "em-favoritos", "em-achadinhos",
-      "pagina-achadinhos-shopee", "pagina-destaques-loja",
-      "categoria-shopee-fundo", "categoria-loja-fundo");
-    var salvo = meuTamanhoSalvo();
-    $$("[data-guia-linha]").forEach(function (linha) {
-      linha.classList.toggle("is-meu-tamanho",
-        !!salvo && linha.getAttribute("data-guia-linha") === salvo);
-    });
-    atualizarContadores();
-    atualizarNavAtiva();
-  }
-  function abrirPaginaGuia() {
-    if (telaAtualEh("guia")) return;
-    empurrarTela({ tipo: "guia" });
   }
   function abrirPaginaCategoria(nome, origem, preset) {
     if (telaAtualEh("categoria") &&
@@ -6521,7 +6399,6 @@
     estado.paginaCategoria = null;
     estado.paginaFavoritos = true;
     estado.paginaAjuda = false;
-    estado.paginaGuia = false;
     estado.somenteFavoritos = false;
     $$("main > section").forEach(function (secao) {
       secao.hidden = secao.id !== "pagina-favoritos";
@@ -6603,7 +6480,6 @@
       case "desejos": return "#lista-de-desejos";
       case "produto": return "#produto-" + tela.produtoTipo + "-" + tela.produtoId;
       case "ajuda": return "#ajuda";
-      case "guia": return "#guia-de-tamanho";
       case "secao": return tela.secao || "#inicio";
       case "busca": case "carrinho": case "contato":
         return hashDaTela(tela.fundo);
@@ -6621,7 +6497,7 @@
   function paginaDaTela(tela) {
     if (!tela) return "home";
     if (tela.tipo === "categoria" || tela.tipo === "desejos" ||
-        tela.tipo === "ajuda" || tela.tipo === "guia") return tela.tipo;
+        tela.tipo === "ajuda") return tela.tipo;
     if (tela.tipo === "busca" || tela.tipo === "carrinho" ||
         tela.tipo === "contato" || tela.tipo === "produto") {
       return paginaDaTela(tela.fundo);
@@ -6656,8 +6532,7 @@
     var paginaDestino = paginaDaTela(tela);
     var paginaAtual = estado.paginaCategoria ? "categoria"
       : estado.paginaFavoritos ? "desejos"
-      : estado.paginaAjuda ? "ajuda"
-      : estado.paginaGuia ? "guia" : "home";
+      : estado.paginaAjuda ? "ajuda" : "home";
     var trocaPagina = paginaDestino !== paginaAtual;
     function executar() {
       aplicandoTela = true;
@@ -6666,8 +6541,6 @@
         mostrarPaginaCategoriaVisual(telaCategoria.nome, telaCategoria);
       } else if (paginaDestino === "ajuda") {
         mostrarAjudaVisual();
-      } else if (paginaDestino === "guia") {
-        mostrarGuiaVisual();
       } else if (paginaDestino === "desejos") {
         var telaDesejos = tela.tipo === "desejos" ? tela : tela.fundo;
         mostrarPaginaFavoritosVisual(telaDesejos ? telaDesejos.scrollY : 0);
@@ -6797,7 +6670,7 @@
     gravarHistorico(false);
     /* Menu/mega fecham já no clique, junto da transição de página. */
     if (tela.fundo.tipo === "menu" &&
-        ["categoria", "desejos", "secao", "ajuda", "guia"].indexOf(tela.tipo) !== -1) {
+        ["categoria", "desejos", "secao", "ajuda"].indexOf(tela.tipo) !== -1) {
       alternarMenuVisual(false);
     }
     if ((tela.fundo.tipo === "mega" || tela.fundo.tipo === "dropdown")) {
@@ -6837,10 +6710,6 @@
   function navegarSecao(hash) {
     if (hash === "#ajuda" || hash === "#sobre" || hash === "#beneficios") {
       abrirPaginaAjuda();
-      return;
-    }
-    if (hash === "#guia-de-medidas" || hash === "#guia-de-tamanho") {
-      abrirPaginaGuia();
       return;
     }
     if (hash === "#achadinhos") {
@@ -6932,12 +6801,6 @@
       gravarHistorico(true);
       mostrarHomeVisual();
       rolarInstantaneo(0);
-    } else if (hashInicial === "#guia-de-medidas" ||
-               hashInicial === "#guia-de-tamanho") {
-      pilhaTelas.push({ tipo: "guia", fundo: pilhaTelas[0] });
-      indiceTela = 1;
-      gravarHistorico(false);
-      aplicarTela(telaAtual(), "avancar");
     } else if (hashInicial === "#descubra-seu-tamanho") {
       abrirMoldeTamanho();
     } else if (hashInicial && hashInicial !== "#inicio" && $(hashInicial)) {
@@ -7102,7 +6965,7 @@
     return false;
   }
 
-  /* ------- Home: colecoes, guia, quiz, vistos, FAQ ------- */
+  /* ------- Home: colecoes, quiz, vistos, FAQ ------- */
   var ATALHOS_MENU = [
     { rotulo: "Novidades", categoria: "Novidades" },
     { rotulo: "Ofertas", categoria: "Ofertas" },
@@ -7188,20 +7051,6 @@
         : '<p class="secao-subtitulo">As coleções por ocasião aparecem aqui assim que o catálogo tiver ocasiões cadastradas nas peças.</p>';
     }
   }
-  function renderizarGuiaGeral() {
-    var caixa = $("[data-guia-medidas-geral]");
-    if (!caixa) return;
-    caixa.innerHTML =
-      '<div class="guia-tipos" role="group" aria-label="Tipo de peça do guia">' +
-      Object.keys(TABELAS_MEDIDAS).map(function (tipo) {
-        return '<button type="button" class="search-chip" data-acao="guia-tipo" data-tipo-guia="' +
-          tipo + '" aria-pressed="' + (tipo === "geral") + '">' +
-          escaparHTML(TABELAS_MEDIDAS[tipo].titulo) + "</button>";
-      }).join("") + "</div>" +
-      '<div data-guia-tabela>' + tabelaMedidasHTML("geral") + "</div>" +
-      "<h3>Como medir</h3>" + comoMedirHTML() +
-      '<p class="exemplo-aviso">Tabelas de exemplo em centímetros — a dona confirma com o fornecedor de cada peça real.</p>';
-  }
   function renderizarMeuTamanho() {
     var caixa = $("[data-meu-tamanho]");
     if (!caixa) return;
@@ -7232,7 +7081,7 @@
   var FAQ_CATEGORIAS = [
     { titulo: "Tamanhos", itens: [
       ["Como sei meu tamanho?",
-       "Use o Descubra seu tamanho e o guia de medidas aqui do site. Na dúvida, fale com a loja e passe suas medidas."],
+       "Use o Descobrir meu tamanho aqui do site: informe suas medidas e ele sugere o tamanho. Na dúvida, fale com a loja."],
       ["Estou entre dois tamanhos, e agora?",
        "Depende da peça: renda estica mais, modelador aperta mais. Fale com a loja antes de fechar que a gente ajuda a escolher."]] },
     { titulo: "Entrega e frete", itens: [
@@ -7254,7 +7103,7 @@
     caixa.innerHTML = FAQ_CATEGORIAS.map(function (categoria) {
       return '<h3 class="faq-categoria">' + escaparHTML(categoria.titulo) +
         "</h3>" + categoria.itens.map(function (item) {
-          return '<details class="guia-item"><summary>' +
+          return '<details class="detalhe-item"><summary>' +
             escaparHTML(item[0]) + "</summary><p>" + escaparHTML(item[1]) +
             '</p></details>';
         }).join("");
@@ -7412,7 +7261,7 @@
           (sugestao.sutia ? " · sutiã " + escaparHTML(sugestao.sutia) : "") +
           (sugestao.calcinha ? " · calcinha " + escaparHTML(sugestao.calcinha) : "") +
           (sugestao.copa ? " · " + escaparHTML(sugestao.copa) : "") + "</p>" +
-          '<p class="exemplo-aviso">Sugestão a partir de tabela de exemplo — confira a tabela de cada peça. Seu tamanho ficou salvo neste aparelho.</p>' +
+          '<p class="exemplo-aviso">Sugestão a partir das medidas que você informou — confira o caimento de cada peça. Seu tamanho ficou salvo neste aparelho.</p>' +
           '<div class="quiz-acoes">' +
           '<a class="button button--whatsapp" target="_blank" rel="noopener" href="' +
           escaparHTML(linkWhatsApp("Olá! Descobri meu tamanho no site: " +
@@ -7531,16 +7380,11 @@
             }
             return;
           }
-          var linkGuia = evento.target.closest(
-            'a[href="#guia-de-medidas"], a[href="#guia-de-tamanho"], ' +
+          var linkDescobrir = evento.target.closest(
             'a[href="#descubra-seu-tamanho"]');
-          if (linkGuia) {
+          if (linkDescobrir) {
             evento.preventDefault();
-            if (linkGuia.getAttribute("href") === "#descubra-seu-tamanho") {
-              abrirMoldeTamanho();
-            } else {
-              abrirPaginaGuia();
-            }
+            abrirMoldeTamanho();
             return;
           }
           var linkSecao = evento.target.closest(
@@ -8013,29 +7857,6 @@
         case "fechar-zoom":
           fecharZoomFoto();
           return;
-        case "abrir-guia-medidas":
-          abrirPaginaGuia();
-          return;
-        case "imprimir-fita": {
-          var area = $("#area-impressao");
-          if (!area) {
-            area = criarElemento("div", "area-impressao", "");
-            document.body.appendChild(area);
-          }
-          area.innerHTML = "<h1>Guia de medidas — SUA MARCA</h1>" +
-            tabelaMedidasHTML(estado.modalProduto
-              ? tipoMedidasDoProduto(estado.modalProduto) : "geral") +
-            '<div class="fita-imprimivel"><span class="fita-imprimivel__regua"></span>' +
-            "<p>Fita de papel: confira com uma régua (cada marca maior é 1 cm), " +
-            "recorte e cole as pontas se precisar de mais comprimento. " +
-            "Tabela de exemplo, a confirmar com o fornecedor.</p></div>";
-          document.body.classList.add("imprimindo-guia");
-          window.print();
-          window.setTimeout(function () {
-            document.body.classList.remove("imprimindo-guia");
-          }, 500);
-          return;
-        }
         case "breadcrumb-inicio":
           substituirTelaAtual({ tipo: "secao", secao: "#inicio", scrollY: 0 });
           return;
@@ -8057,16 +7878,6 @@
           fecharDropdowns();
           navegarSecao(alvo.getAttribute("data-secao"));
           return;
-        case "guia-tipo": {
-          var tipoGuia = alvo.getAttribute("data-tipo-guia");
-          var caixaTabela = $("[data-guia-tabela]");
-          if (caixaTabela) caixaTabela.innerHTML = tabelaMedidasHTML(tipoGuia);
-          $$("[data-tipo-guia]").forEach(function (botao) {
-            botao.setAttribute("aria-pressed",
-              botao === alvo ? "true" : "false");
-          });
-          return;
-        }
         case "abrir-molde-tamanho":
           evento.preventDefault();
           abrirMoldeTamanho();
@@ -8296,7 +8107,6 @@
     renderizarHero();
     renderizarMenuCategorias();
     renderizarMenuDoisNiveis();
-    renderizarGuiaGeral();
     renderizarMeuTamanho();
     renderizarVistos();
     renderizarFaq();
