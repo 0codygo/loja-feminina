@@ -4813,3 +4813,17 @@ body .videos-achadinhos-home__ver *{pointer-events:none}
   body .achadinhos-home-destaques__rotulo{margin:0 0 2px;line-height:1.45}
   body .achadinhos-home-destaques__titulo{margin:0;line-height:1.18}
 }
+
+/* Afundada no card inteiro + vizinho sem texto cortado (2026-12-17) */
+body .video-card__placeholder:active{transform:none!important}
+body .video-card:active{transform:scale(calc(var(--vid-sc,1)*.985))}
+body .video-card:not(.is-central) .video-card__em-breve,
+body .video-card:not(.is-central) .video-card__faixa,
+body .video-card:not(.is-central) .video-card__breve{opacity:0;transition:opacity .3s ease;pointer-events:none}
+body .video-card.is-central .video-card__em-breve,
+body .video-card.is-central .video-card__faixa{opacity:1;transition:opacity .3s ease}
+
+/* Botão Ajuda clicável de verdade (2026-12-17) */
+body .duo-card--ajuda .duo-card__button{position:relative;z-index:6;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
+body .duo-card--ajuda .duo-card__button *{pointer-events:none}
+body .duo-card--ajuda .duo-card__coracao{pointer-events:none}

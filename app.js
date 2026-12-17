@@ -5476,7 +5476,8 @@
     atualizarNavAtiva();
   }
   function abrirPaginaAjuda() {
-    if (telaAtualEh("ajuda")) return;
+    if (telaAtualEh("ajuda") && estado.paginaAjuda) return;
+    if (telaAtualEh("ajuda")) { mostrarAjudaVisual(); return; }
     empurrarTela({ tipo: "ajuda" });
   }
   function mostrarGuiaVisual() {
@@ -6094,10 +6095,12 @@
       }
     } else if (hashInicial === "#ajuda" || hashInicial === "#sobre" ||
                hashInicial === "#beneficios") {
-      pilhaTelas.push({ tipo: "ajuda", fundo: pilhaTelas[0] });
-      indiceTela = 1;
-      gravarHistorico(false);
-      aplicarTela(telaAtual(), "avancar");
+      /* Recarregamento/atualizacao nunca cai em Ajuda: volta para a
+         home e limpa a ancora antiga. Ajuda abre so pelo clique. */
+      pilhaTelas[0].secao = "#inicio";
+      gravarHistorico(true);
+      mostrarHomeVisual();
+      rolarInstantaneo(0);
     } else if (hashInicial === "#guia-de-medidas" ||
                hashInicial === "#guia-de-tamanho") {
       pilhaTelas.push({ tipo: "guia", fundo: pilhaTelas[0] });
@@ -6953,6 +6956,10 @@
       }
 
       switch (acao) {
+        case "ver-ajuda":
+          evento.preventDefault();
+          abrirPaginaAjuda();
+          return;
         case "ver-achadinhos":
           evento.preventDefault();
           navegarSecao("#achadinhos");
