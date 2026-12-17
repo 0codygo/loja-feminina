@@ -5409,3 +5409,18 @@ body.em-achadinhos .filtros-gaveta__fechar:hover,
 body .quickview__painel--shopee .quickview__fechar:hover,
 body .product-modal--shopee .product-modal__close:hover{
   background:linear-gradient(180deg,#d92c0d,#b92408);color:#fff}
+
+/* Quick View e galeria do produto: peca inteira, sem corte
+   (print Edvaldo 2026-12-17, Kit 5 Calcinhas cortada no Quick View).
+   contain + fundo claro combinando com o fundo das fotos; vale
+   loja e Shopee, celular e PC. Arrastar/loop/bolinhas/setas nao
+   mudam: so o enquadramento da imagem dentro do slide. */
+body .quickview__foto,
+body .quickview__slide,
+body .product-gallery,
+body .product-gallery__slide{background:#f7f1f2}
+body .quickview__foto img,
+body .quickview__slide img,
+body .product-gallery__slide img,
+body .quickview__miniatura img{
+  object-fit:contain;object-position:center}

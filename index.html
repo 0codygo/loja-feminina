@@ -6,7 +6,7 @@
 <title>SUA MARCA | Moda Feminina e Achadinhos da Shopee</title>
 <meta name="description" content="Lingerie, pijamas, bodies e moda feminina na Loja Própria, mais achadinhos selecionados da Shopee. Site de teste com produtos fictícios.">
 <meta name="robots" content="noindex, nofollow">
-<meta name="loja-versao" content="20261217-015531">
+<meta name="loja-versao" content="20261217-020216">
 <meta name="theme-color" content="#ffffff">
 <meta property="og:type" content="website"><meta property="og:locale" content="pt_BR">
 <meta property="og:site_name" content="SUA MARCA">
@@ -1338,7 +1338,20 @@ body.carregando-ativo{overflow:hidden}
   var meta = document.querySelector('meta[name="loja-versao"]');
   var atual = meta ? meta.getAttribute("content") : "";
   if (!atual || !window.fetch) return;
-  var pendente = null, ultimaInteracao = Date.now(), contagem = null, pilula = null, detectadoEm = 0;
+  var pendente = null, ultimaInteracao = Date.now(), contagem = null, pilula = null, detectadoEm = 0, aguardando = false, recarregando = false;
+  /* Uma vez por versao: a versao ja vista/aplicada fica gravada.
+     Se o cache devolver a pagina antiga depois do recarregamento,
+     a versao remota continua igual a vista e o vigia fica em
+     silencio total — sem pilula repetida e sem ciclo de reload. */
+  function lerVista(){
+    try { return localStorage.getItem("loja-vigia-vista") || sessionStorage.getItem("loja-vigia-vista") || ""; }
+    catch (e) { return ""; }
+  }
+  function gravarVista(v){
+    try { localStorage.setItem("loja-vigia-vista", v); } catch (e) {}
+    try { sessionStorage.setItem("loja-vigia-vista", v); } catch (e) {}
+  }
+  if (!lerVista() || lerVista() < atual) gravarVista(atual);
   ["pointerdown","keydown","touchstart","wheel"].forEach(function(ev){
     window.addEventListener(ev, function(){ ultimaInteracao = Date.now(); }, {passive:true});
   });
@@ -1376,8 +1389,10 @@ body.carregando-ativo{overflow:hidden}
       var r = abertos[i].getBoundingClientRect();
       if (r.width > 0 && r.height > 0) return true;
     }
-    var videos = document.querySelectorAll("video");
-    for (var j = 0; j < videos.length; j++) if (!videos[j].paused && !videos[j].ended) return true;
+    /* Video do carrossel tocando NAO conta como ocupado: na home
+       ele toca sozinho e segurava a atualizacao para sempre, com a
+       pilula presa na tela. Video em tela cheia e um dialog aberto,
+       ja coberto pela checagem acima. */
     return false;
   }
   function mostrarPilula(texto, clicavel){
@@ -1392,22 +1407,16 @@ body.carregando-ativo{overflow:hidden}
     pilula.textContent = texto;
     pilula.style.cursor = clicavel ? "pointer" : "default";
   }
+  function esconderPilula(){
+    if (pilula) { pilula.remove(); pilula = null; }
+  }
   function recarregar(manual){
-    try {
-      var chave = "loja-vigia-recarregou";
-      var antes = JSON.parse(sessionStorage.getItem(chave) || "null");
-      var tentativas = (antes && antes.versao === pendente) ? (antes.tentativas || 1) : 0;
-      if (!manual && tentativas >= 3 && Date.now() - antes.quando < 600000) {
-        mostrarPilula("Nova versão da loja — toque para atualizar", true);
-        return;
-      }
-      if (!manual && tentativas > 0 && Date.now() - antes.quando < 20000) {
-        mostrarPilula("Nova versão da loja — toque para atualizar", true);
-        setTimeout(function(){ recarregar(false); }, 20000);
-        return;
-      }
-      sessionStorage.setItem(chave, JSON.stringify({versao: pendente, quando: Date.now(), tentativas: tentativas + 1}));
-    } catch (e) {}
+    if (!pendente || recarregando) return;
+    recarregando = true;
+    /* Grava a versao ANTES de recarregar: uma tentativa por versao.
+       Se voltar a pagina antiga do cache, verificar() ve a remota
+       igual a vista e nao mostra pilula nem recarrega de novo. */
+    gravarVista(pendente);
     /* Atualizacao sempre cai na tela inicial/home: nunca preserva
        ancora antiga (#ajuda etc.) do recarregamento. */
     var destino = new URL(location.href);
@@ -1456,19 +1465,24 @@ body.carregando-ativo{overflow:hidden}
       destino.hostname !== "raw.githubusercontent.com" &&
       searchOk;
     if (!seguro) {
+      /* Unico caso com pilula: uma vez por versao (a vista ja foi
+         gravada acima) e ela some sozinha em 8s, sem ficar presa. */
       mostrarPilula("Nova versão da loja — feche e abra de novo para atualizar", false);
+      setTimeout(esconderPilula, 8000);
+      pendente = null; recarregando = false;
       return;
     }
     location.replace(destino.toString());
   }
   function tentarAtualizar(){
-    if (!pendente || contagem) return;
-    /* Cliques nao adiam para sempre: no maximo 12s apos detectar,
-       troca sozinho (so molde/video/digitacao/aba oculta seguram). */
+    if (!pendente || contagem || aguardando) return;
+    /* Recarrega SOZINHO, sem pilula pedindo toque. Enquanto houver
+       molde aberto/digitacao/aba oculta, espera em silencio e tenta
+       de novo; cliques nao adiam para sempre (teto de 12s). */
     var estourouPrazo = detectadoEm && Date.now() - detectadoEm >= 12000;
     if (ocupado() || (!estourouPrazo && Date.now() - ultimaInteracao < 2500)) {
-      mostrarPilula("Nova versão — toque para atualizar", true);
-      setTimeout(tentarAtualizar, 2000);
+      aguardando = true;
+      setTimeout(function(){ aguardando = false; tentarAtualizar(); }, 2000);
       return;
     }
     mostrarPilula("Nova versão — atualizando...", false);
@@ -1476,22 +1490,29 @@ body.carregando-ativo{overflow:hidden}
     contagem = setInterval(function(){
       if (ocupado()) {
         clearInterval(contagem); contagem = null;
-        mostrarPilula("Nova versão — toque para atualizar", true);
-        setTimeout(tentarAtualizar, 2000);
+        esconderPilula();
+        aguardando = true;
+        setTimeout(function(){ aguardando = false; tentarAtualizar(); }, 2000);
         return;
       }
       if (Date.now() - inicio >= 1200) { clearInterval(contagem); contagem = null; recarregar(false); }
     }, 300);
   }
   function verificar(){
+    if (recarregando) return;
     fetch(urlVersao(), {cache: "no-store"}).then(function(r){
       if (!r.ok) throw new Error(r.status);
       return r.json();
     }).then(function(d){
-      if (d && d.versao && d.versao !== atual && d.versao !== pendente) {
-        pendente = String(d.versao); detectadoEm = Date.now();
-        tentarAtualizar();
+      if (!d || !d.versao) return;
+      var remota = String(d.versao);
+      /* Ja esta nesta versao, ou ela ja foi vista/aplicada uma vez:
+         silencio total — nada de pilula, nada de recarregar. */
+      if (remota === atual || remota === lerVista()) {
+        pendente = null; esconderPilula(); return;
       }
+      if (remota !== pendente) { pendente = remota; detectadoEm = Date.now(); }
+      tentarAtualizar();
     }).catch(function(){ /* sem rede ou arquivo ausente: tenta no proximo ciclo */ });
   }
   setTimeout(verificar, 5000);
