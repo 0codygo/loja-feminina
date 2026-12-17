@@ -2866,12 +2866,16 @@
     trilho.innerHTML = itens.map(function (item) {
       var v = item.dados, produto = item.produto;
       var poster = v.poster || produto.imagem || "";
+      var temVideo = !!v.video || (Array.isArray(v.sequencias) &&
+        v.sequencias.some(function (s) { return s && s.video; }));
       var midia = '<button type="button" class="video-card__placeholder" data-acao="abrir-molde-videos"' +
           ' data-video-id="' + escaparHTML(v.id || "") + '"' +
-          ' aria-label="Vídeo de ' + escaparHTML(produto.nome) + ' em breve">' +
+          ' aria-label="' + (temVideo ? "Assistir vídeo de " : "Vídeo de ") +
+            escaparHTML(produto.nome) + (temVideo ? "" : " em breve") + '">' +
           '<img src="' + escaparHTML(poster) + '" alt="" loading="lazy" decoding="async">' +
           '<span class="video-card__play" aria-hidden="true">▶</span>' +
-          '<span class="video-card__breve">Vídeo em breve</span></button>';
+          (temVideo ? "" : '<span class="video-card__breve">Vídeo em breve</span>') +
+          '</button>';
       return '<article class="video-card">' + midia +
         '<button type="button" class="video-card__produto" data-acao="abrir-quickview"' +
         ' data-tipo="' + produto.tipo + '" data-id="' +
