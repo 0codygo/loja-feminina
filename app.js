@@ -948,9 +948,10 @@
     return "";
   }
 
-  /* Preco exato (comparativo item 5): sem "a partir de" generico.
-     Se o preco muda por tamanho/cor, o card mostra a faixa exata
-     "R$ X-R$ Y"; no produto, o preco exato da variacao escolhida. */
+  /* Preco do item: so o valor final (sem faixa "R$ X-R$ Y", que
+     parecia subtracao — pedido do Edvaldo). Junto vao apenas o
+     preco original riscado e o desconto em %. No produto/Quick
+     View, ao escolher tamanho/cor, vale o preco exato da variacao. */
   function faixaPreco(produto) {
     var valores = [produto.preco];
     [produto.precosPorTamanho, produto.precosPorCor].forEach(function (mapa) {
@@ -962,9 +963,7 @@
              max: Math.max.apply(null, valores) };
   }
   function precoTexto(produto) {
-    var faixa = faixaPreco(produto);
-    return faixa.min === faixa.max ? formatarPreco(faixa.min)
-      : formatarPreco(faixa.min) + "\u2013" + formatarPreco(faixa.max);
+    return formatarPreco(faixaPreco(produto).min);
   }
   function kitTexto(produto, precoExato) {
     if (!produto.kit) return "";
@@ -976,11 +975,8 @@
         " o kit \u00b7 sai " + formatarPreco(porPeca) + " cada";
     }
     var faixa = faixaPreco(produto);
-    var total = faixa.min === faixa.max ? formatarPreco(faixa.min)
-      : formatarPreco(faixa.min) + "\u2013" + formatarPreco(faixa.max);
-    var cadaMin = Math.round(faixa.min / qtd), cadaMax = Math.round(faixa.max / qtd);
-    var cada = cadaMin === cadaMax ? formatarPreco(cadaMin)
-      : formatarPreco(cadaMin) + "\u2013" + formatarPreco(cadaMax);
+    var total = formatarPreco(faixa.min);
+    var cada = formatarPreco(Math.round(faixa.min / qtd));
     return "Kit com " + qtd + " peças: " + total + " o kit \u00b7 sai " +
       cada + " cada";
   }
@@ -1006,7 +1002,7 @@
       ? Math.round((1 - faixa.min / produto.precoAntigo) * 100) : 0;
     var desconto = pctDesconto > 0
       ? '<span class="produto-desconto">-' + pctDesconto + "%</span>" : "";
-    return '<div class="produto-precos' + (faixa.min !== faixa.max ? ' produto-precos--faixa' : '') + '">' +
+    return '<div class="produto-precos">' +
       '<span class="produto-preco-linha"><span class="produto-preco preco">' +
       precoTexto(produto) + "</span>" + antigo + desconto + "</span>" +
       kit + pix + "</div>";
@@ -2220,7 +2216,7 @@
     var variacaoEscolhida = !!(estado.modalTamanho || estado.modalCor) ||
       !temVariacaoPreco(produto);
     if (preco) {
-      /* Exato da variacao escolhida; faixa exata ate escolher. */
+      /* Valor final; exato da variacao ao escolher tamanho/cor. */
       preco.textContent = variacaoEscolhida
         ? formatarPreco(precoAtual) : precoTexto(produto);
     }
@@ -3165,7 +3161,11 @@
     var antigo = produto.precoAntigo && produto.precoAntigo > faixa.min
       ? '<s class="video-card__preco-antigo">' +
         formatarPreco(produto.precoAntigo) + "</s>" : "";
-    return antigo + '<strong class="video-card__preco">' +
+    var pct = produto.precoAntigo && produto.precoAntigo > faixa.min
+      ? Math.round((1 - faixa.min / produto.precoAntigo) * 100) : 0;
+    var desconto = pct > 0
+      ? '<span class="produto-desconto">-' + pct + "%</span>" : "";
+    return antigo + desconto + '<strong class="video-card__preco">' +
       precoTexto(produto) + "</strong>";
   }
   var VIDEO_TESTE_POR_CATEGORIA = {
