@@ -2135,68 +2135,83 @@
       var contador = $("[data-zoom-contador]", zoom);
       if (contador) contador.textContent = (atual + 1) + "/" + fotos.length;
     }
-    function ir(i, animar) {
-      trilho.scrollTo({ left: posicaoDe(i) * trilho.clientWidth,
-        behavior: animar && !semAnimacao() ? "smooth" : "auto" });
+    /* Foto cheia fluida (Edvaldo 01:40): nada de rolagem do
+       navegador no gesto. Antes o trilho rolava (scrollLeft) com
+       scroll-snap obrigatorio: ao soltar, o snap reativava e
+       puxava a foto de volta pro lado oposto antes de ir pro alvo,
+       e a zona morta de 6px dava um salto inicial. Agora o trilho
+       anda por transform: segue o dedo/mouse 1:1 desde o primeiro
+       pixel e, ao soltar, desliza suave ate a foto alvo (loop
+       pelos clones das pontas, troca instantanea no clone). */
+    var posAtual = posicaoDe(zoomFotoEstado.indice);
+    var timerClone = null;
+    function larguraZoom() {
+      return trilho.clientWidth || zoom.clientWidth || window.innerWidth;
+    }
+    function aplicarPx(px, animar) {
+      trilho.style.transition = animar && !semAnimacao()
+        ? "transform .34s cubic-bezier(.22,.61,.36,1)" : "none";
+      trilho.style.transform = "translate3d(" + px + "px,0,0)";
+    }
+    function indiceDePos(pos) {
+      if (fotos.length < 2) return 0;
+      if (pos <= 0) return fotos.length - 1;
+      if (pos >= fotos.length + 1) return 0;
+      return pos - 1;
+    }
+    function corrigirClone() {
+      if (fotos.length < 2) return;
+      if (posAtual === 0) posAtual = fotos.length;
+      else if (posAtual === fotos.length + 1) posAtual = 1;
+      else return;
+      aplicarPx(-posAtual * larguraZoom(), false);
+    }
+    function irPos(pos, animar) {
+      posAtual = pos;
+      zoomFotoEstado.indice = indiceDePos(pos);
+      pintar();
+      aplicarPx(-pos * larguraZoom(), animar);
+      window.clearTimeout(timerClone);
+      if (animar && !semAnimacao()) {
+        timerClone = window.setTimeout(corrigirClone, 360);
+      } else {
+        corrigirClone();
+      }
     }
     zoom._irFoto = function (i) {
-      zoomFotoEstado.indice = ((i % fotos.length) + fotos.length) % fotos.length;
-      ir(zoomFotoEstado.indice, true); pintar();
-    };
-    var timerScroll = null;
-    trilho.onscroll = function () {
-      /* Bolinhas e contador acompanham o arrastar na hora. */
-      if (trilho.clientWidth && fotos.length > 1) {
-        var posAgora = Math.round(trilho.scrollLeft / trilho.clientWidth);
-        var indiceAgora = posAgora === 0 ? fotos.length - 1
-          : posAgora === fotos.length + 1 ? 0
-          : Math.max(0, Math.min(fotos.length - 1, posAgora - 1));
-        if (indiceAgora !== zoomFotoEstado.indice) {
-          zoomFotoEstado.indice = indiceAgora;
-          pintar();
-        }
-      }
-      window.clearTimeout(timerScroll);
-      timerScroll = window.setTimeout(function () {
-        if (!trilho.clientWidth) return;
-        var pos = Math.round(trilho.scrollLeft / trilho.clientWidth);
-        if (fotos.length > 1 && (pos === 0 || pos === fotos.length + 1)) {
-          /* Clone da ponta: volta ao equivalente sem salto (loop). */
-          zoomFotoEstado.indice = pos === 0 ? fotos.length - 1 : 0;
-          ir(zoomFotoEstado.indice, false);
-        } else {
-          zoomFotoEstado.indice = Math.max(0, Math.min(fotos.length - 1,
-            fotos.length > 1 ? pos - 1 : pos));
-        }
-        pintar();
-      }, 90);
+      var alvo = ((i % fotos.length) + fotos.length) % fotos.length;
+      irPos(posicaoDe(alvo), true);
     };
     $$("[data-zoom-foto]", zoom).forEach(function (ponto) {
       ponto.addEventListener("click", function () {
         zoom._irFoto(Number(ponto.getAttribute("data-zoom-foto")));
       });
     });
-    /* Arrastar com o dedo (ou mouse): swipe MANUAL com pointer
-       events para todo tipo de toque. A rolagem nativa com
-       touch-action pan-x nao arrastou no Lemur do Edvaldo (o snap
-       obrigatorio brigava com o gesto), entao o CSS usa
-       touch-action:none e quem move o trilho e este codigo: a foto
-       segue o dedo, ao soltar encaixa na foto alvo (loop pelos
-       clones das pontas), sem botao/seta aparecendo ao tocar. */
     trilho.addEventListener("dragstart", function (ev) {
       ev.preventDefault();
     });
     if (fotos.length > 1) {
-      var arrastando = false, ponteiroId = null, gestoHorizontal = false;
-      var inicioX = 0, inicioY = 0, inicioScroll = 0, deltaX = 0;
+      var arrastando = false, ponteiroId = null;
+      var inicioX = 0, inicioPx = 0, deltaX = 0;
+      var ultimoX = 0, ultimoT = 0, velocidade = 0, rafPendente = false;
+      function pxAtual() {
+        var m = window.getComputedStyle(trilho).transform;
+        if (m && m !== "none") {
+          var partes = m.match(/matrix\(([^)]+)\)/);
+          if (partes) return parseFloat(partes[1].split(",")[4]) || 0;
+        }
+        return -posAtual * larguraZoom();
+      }
       trilho.addEventListener("pointerdown", function (ev) {
         if (ev.pointerType === "mouse" && ev.button !== 0) return;
-        arrastando = true; gestoHorizontal = false;
+        /* Segurar no meio da animacao: congela onde esta, sem salto. */
+        window.clearTimeout(timerClone);
+        inicioPx = pxAtual();
+        aplicarPx(inicioPx, false);
+        arrastando = true;
         ponteiroId = ev.pointerId;
-        inicioX = ev.clientX; inicioY = ev.clientY; deltaX = 0;
-        inicioScroll = trilho.scrollLeft;
-        /* Snap desligado ja no toque: ele puxava o trilho de volta
-           a cada movimento e o arrastar nao saia do lugar. */
+        inicioX = ultimoX = ev.clientX;
+        ultimoT = ev.timeStamp; velocidade = 0; deltaX = 0;
         trilho.classList.add("is-arrastando");
         if (trilho.setPointerCapture) {
           try { trilho.setPointerCapture(ponteiroId); } catch (e) {}
@@ -2204,33 +2219,49 @@
       });
       trilho.addEventListener("pointermove", function (ev) {
         if (!arrastando || ev.pointerId !== ponteiroId) return;
-        deltaX = ev.clientX - inicioX;
-        var deltaY = ev.clientY - inicioY;
-        if (!gestoHorizontal) {
-          if (Math.abs(deltaX) < 6 && Math.abs(deltaY) < 6) return;
-          if (Math.abs(deltaY) > Math.abs(deltaX)) {
-            /* Gesto vertical: nao e troca de foto, solta o gesto. */
-            arrastando = false;
-            trilho.classList.remove("is-arrastando");
-            return;
-          }
-          gestoHorizontal = true;
-        }
         if (ev.cancelable) ev.preventDefault();
-        trilho.scrollLeft = inicioScroll - deltaX;
+        deltaX = ev.clientX - inicioX;
+        var dt = ev.timeStamp - ultimoT;
+        if (dt > 0) {
+          velocidade = 0.7 * velocidade +
+            0.3 * ((ev.clientX - ultimoX) / dt);
+        }
+        ultimoX = ev.clientX; ultimoT = ev.timeStamp;
+        if (!rafPendente) {
+          rafPendente = true;
+          window.requestAnimationFrame(function () {
+            rafPendente = false;
+            if (!arrastando) return;
+            /* 1:1 com o dedo, sem zona morta nem salto. */
+            var px = inicioPx + deltaX;
+            aplicarPx(px, false);
+            var pos = Math.round(-px / larguraZoom());
+            var idx = indiceDePos(pos);
+            if (idx !== zoomFotoEstado.indice) {
+              zoomFotoEstado.indice = idx; pintar();
+            }
+          });
+        }
       }, { passive: false });
       function soltar(ev, cancelado) {
         if (!arrastando || (ev && ev.pointerId !== ponteiroId)) return;
         arrastando = false;
         trilho.classList.remove("is-arrastando");
-        if (!trilho.clientWidth) return;
-        var largura = trilho.clientWidth;
-        var posInicio = Math.round(inicioScroll / largura);
-        var pos = cancelado || !gestoHorizontal ? posInicio
-          : alvoSwipeZoom(posInicio, deltaX, largura, fotos.length + 2);
-        trilho.scrollTo({ left: pos * largura,
-          behavior: semAnimacao() ? "auto" : "smooth" });
-        gestoHorizontal = false; deltaX = 0;
+        var largura = larguraZoom();
+        var posInicio = Math.round(-inicioPx / largura);
+        var pos;
+        if (cancelado) {
+          pos = posInicio;
+        } else if (Math.abs(velocidade) > 0.35 && Math.abs(deltaX) > 12) {
+          /* Empurraozinho rapido: troca uma foto na direcao dele. */
+          pos = posInicio + (velocidade < 0 ? 1 : -1);
+          pos = Math.max(0, Math.min(fotos.length + 1, pos));
+        } else {
+          pos = alvoSwipeZoom(posInicio, deltaX, largura,
+            fotos.length + 2);
+        }
+        irPos(pos, true);
+        deltaX = 0; velocidade = 0;
       }
       trilho.addEventListener("pointerup", function (ev) {
         soltar(ev, false);
@@ -2238,11 +2269,18 @@
       trilho.addEventListener("pointercancel", function (ev) {
         soltar(ev, true);
       });
+      window.addEventListener("resize", function () {
+        if (trilho.isConnected && !arrastando) {
+          aplicarPx(-posAtual * larguraZoom(), false);
+        }
+      });
     }
     zoom.hidden = false;
     abrirPainelVisual(zoom, $(".zoom-foto__fechar", zoom));
+    aplicarPx(-posAtual * larguraZoom(), false);
+    pintar();
     window.requestAnimationFrame(function () {
-      ir(zoomFotoEstado.indice, false); pintar();
+      aplicarPx(-posAtual * larguraZoom(), false); pintar();
     });
     pararGaleria();
   }

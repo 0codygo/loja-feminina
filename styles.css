@@ -5212,3 +5212,12 @@ body .zoom-foto__img{touch-action:none;cursor:grab;pointer-events:none;
   -webkit-user-drag:none;user-select:none;-webkit-user-select:none}
 body .zoom-foto__trilho.is-arrastando{cursor:grabbing;scroll-snap-type:none}
 body .zoom-foto__trilho.is-arrastando .zoom-foto__img{cursor:grabbing}
+
+/* Foto cheia fluida (Edvaldo 01:40): trilho anda por transform no
+   app.js, seguindo o dedo 1:1. Sem rolagem nem snap brigando com
+   o gesto (era o snap que puxava pro lado oposto ao soltar). */
+body .zoom-foto{overflow:hidden}
+body .zoom-foto__trilho{overflow:visible;scroll-snap-type:none;
+  scroll-behavior:auto;will-change:transform}
+body .zoom-foto__slide{scroll-snap-align:none}
+body .zoom-foto__trilho.is-arrastando{scroll-snap-type:none}
