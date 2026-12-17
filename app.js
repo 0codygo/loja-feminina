@@ -1239,6 +1239,8 @@
     if (trilhoDestaques && rolagemDestaques) {
       trilhoDestaques.scrollLeft = rolagemDestaques;
     }
+    ligarPontinhosTrilho(trilhoDestaques,
+      { rotulo: "Escolher destaque da loja" });
     restaurarFoco();
 
     if (el.resultadosInfo) {
@@ -1771,6 +1773,105 @@
   function semAnimacao() {
     return !!(window.matchMedia &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }
+  /* Pontinhos que esticam (pedido do Edvaldo): mesmo efeito do hero
+     em toda fileira que arrasta para o lado. Um pontinho por item
+     (clones de loop ficam fora da conta); o ativo estica virando
+     pilula e acompanha o arrastar/rolar. Clicar num pontinho leva
+     o item dele para o comeco da fileira. Na Shopee, laranja. */
+  function ligarPontinhosTrilho(trilho, opcoes) {
+    if (!trilho) return;
+    opcoes = opcoes || {};
+    var itens = Array.prototype.filter.call(trilho.children, function (el) {
+      return !el.getAttribute("data-clone");
+    });
+    var caixa = trilho.nextElementSibling;
+    if (!caixa || !caixa.classList.contains("pontinhos-trilho")) {
+      caixa = document.createElement("div");
+      caixa.className = "pontinhos-trilho";
+      caixa.setAttribute("role", "group");
+      caixa.setAttribute("aria-label", opcoes.rotulo || "Escolher item");
+      trilho.parentNode.insertBefore(caixa, trilho.nextSibling);
+    }
+    caixa.classList.toggle("pontinhos-trilho--shopee", !!opcoes.shopee);
+    if (itens.length < 2 ||
+        trilho.scrollWidth <= trilho.clientWidth + 4) {
+      caixa.innerHTML = "";
+      caixa.hidden = true;
+      return;
+    }
+    caixa.hidden = false;
+    if (caixa.children.length !== itens.length) {
+      caixa.innerHTML = itens.map(function (_, i) {
+        return '<button type="button" class="pontinhos-trilho__ponto" ' +
+          'data-pontinho="' + i + '" aria-label="Ir para o item ' +
+          (i + 1) + " de " + itens.length + '"></button>';
+      }).join("");
+    }
+    function ativo() {
+      var meio = trilho.scrollLeft + trilho.clientWidth / 2;
+      var melhor = 0, menorDist = Infinity;
+      itens.forEach(function (item, i) {
+        var centro = item.offsetLeft + item.offsetWidth / 2;
+        /* Loop com clones: a mesma posicao se repete a cada conjunto;
+           vale a copia mais perto do centro visivel. */
+        if (opcoes.larguraConjunto) {
+          var volta = opcoes.larguraConjunto();
+          if (volta > 0) {
+            while (centro - volta > meio) centro -= volta;
+            while (centro + volta < meio) centro += volta;
+          }
+        }
+        var dist = Math.abs(centro - meio);
+        if (dist < menorDist) { menorDist = dist; melhor = i; }
+      });
+      return melhor;
+    }
+    function pintar() {
+      var atual = ativo();
+      Array.prototype.forEach.call(caixa.children, function (ponto, i) {
+        ponto.classList.toggle("is-active", i === atual);
+        if (i === atual) ponto.setAttribute("aria-current", "true");
+        else ponto.removeAttribute("aria-current");
+      });
+    }
+    if (!trilho.getAttribute("data-pontinhos-ligado")) {
+      trilho.setAttribute("data-pontinhos-ligado", "1");
+      var aguardando = false;
+      trilho.addEventListener("scroll", function () {
+        if (aguardando) return;
+        aguardando = true;
+        window.requestAnimationFrame(function () {
+          aguardando = false;
+          var c = trilho.nextElementSibling;
+          if (c && c.classList.contains("pontinhos-trilho") &&
+              trilho._pintarPontinhos) trilho._pintarPontinhos();
+        });
+      }, { passive: true });
+      caixa.addEventListener("click", function (ev) {
+        var ponto = ev.target.closest ?
+          ev.target.closest("[data-pontinho]") : null;
+        if (!ponto || !trilho._irPontinho) return;
+        trilho._irPontinho(Number(ponto.getAttribute("data-pontinho")));
+      });
+    }
+    trilho._pintarPontinhos = pintar;
+    trilho._irPontinho = function (i) {
+      var item = itens[i];
+      if (!item) return;
+      var destino = item.offsetLeft -
+        Math.max(0, (trilho.clientWidth - item.offsetWidth) / 2);
+      if (opcoes.larguraConjunto) {
+        var volta = opcoes.larguraConjunto();
+        if (volta > 0) {
+          while (destino < trilho.scrollLeft - volta / 2) destino += volta;
+          while (destino > trilho.scrollLeft + volta / 2) destino -= volta;
+        }
+      }
+      trilho.scrollTo({ left: destino,
+        behavior: semAnimacao() ? "auto" : "smooth" });
+    };
+    pintar();
   }
   function totalFotos() {
     return estado.modalProduto ? estado.modalProduto.imagens.length : 0;
@@ -2409,7 +2510,17 @@
             ? '<button type="button" class="quickview__seta quickview__seta--antes" data-acao="quick-foto-antes" aria-label="Foto anterior">‹</button>' +
               '<button type="button" class="quickview__seta quickview__seta--depois" data-acao="quick-foto-depois" aria-label="Próxima foto">›</button>' +
               '<span class="quickview__contador" data-quick-contador aria-live="polite">' +
-              (estado.quickFoto + 1) + "/" + fotos.length + "</span>"
+              (estado.quickFoto + 1) + "/" + fotos.length + "</span>" +
+              '<div class="quickview__pontinhos" role="group" ' +
+              'aria-label="Escolher foto">' +
+              fotos.map(function (_, i) {
+                return '<button type="button" ' +
+                  'class="pontinhos-trilho__ponto' +
+                  (i === estado.quickFoto ? " is-active" : "") +
+                  '" data-acao="quick-foto" data-valor="' + i +
+                  '" aria-label="Ver foto ' + (i + 1) + " de " +
+                  fotos.length + '"></button>';
+              }).join("") + "</div>"
             : "") +
           (pct > 0 ? '<span class="quickview__selo">-' + pct + "%</span>" : "") +
         "</div>" +
@@ -2553,6 +2664,12 @@
       mini.classList.toggle("is-ativa", i === destino);
       mini.setAttribute("aria-current", String(i === destino));
     });
+    $$(".quickview__pontinhos .pontinhos-trilho__ponto", $("#quickview"))
+      .forEach(function (ponto, i) {
+        ponto.classList.toggle("is-active", i === destino);
+        if (i === destino) ponto.setAttribute("aria-current", "true");
+        else ponto.removeAttribute("aria-current");
+      });
   }
   function atualizarQuickPreco() {
     var produto = estado.quickProduto;
@@ -2785,27 +2902,10 @@
     mostrarErroQuick("");
     adicionarAoCarrinho(produto, estado.quickTamanho, estado.quickCor,
       estado.quickQuantidade);
-    if (!ehCelular()) { // PC: comportamento anterior, sem mudança
-      fecharQuickView();
-      mostrarMiniResumo(produto.nome);
-      return;
-    }
-    /* Painel continua aberto, na mesma posição e com as seleções:
-       só o botão confirma e o contador da sacola atualiza. */
-    var botao = $('[data-acao="quick-adicionar"]', $("#quickview"));
-    if (botao) {
-      var rotuloOriginal = botao.innerHTML;
-      botao.classList.add("is-adicionado");
-      botao.innerHTML = "Adicionado à sacola ✓";
-      window.clearTimeout(quickBotaoTimer);
-      quickBotaoTimer = window.setTimeout(function () {
-        if (document.body.contains(botao)) {
-          botao.classList.remove("is-adicionado");
-          botao.innerHTML = rotuloOriginal;
-        }
-      }, 1800);
-    }
-    mostrarToast("Adicionado à sacola · " + produto.nome);
+    /* Pedido do Edvaldo: adicionou, a sacola entra deslizando da
+       direita para a esquerda (gaveta lateral), celular e PC. */
+    fecharQuickView();
+    abrirSacolaAposAdicionar();
   }
 
   /* ------------- Frete por CEP (interface, valores de EXEMPLO) -------------
@@ -2895,6 +2995,10 @@
         "</span></button></article>";
     }).join("");
     iniciarVideosAutomatico(trilho, itens.length);
+    ligarPontinhosTrilho(trilho, {
+      rotulo: "Escolher vídeo da loja",
+      larguraConjunto: function () { return trilho.scrollWidth / 3; }
+    });
   }
 
   /* Fileira "Vídeos da loja" andando sozinha devagar, em loop infinito
@@ -3197,8 +3301,21 @@
     if (falta) { erroModal(falta); return; }
     adicionarAoCarrinho(produto, estado.modalTamanho, estado.modalCor,
       estado.modalQuantidade);
-    fecharModal(); /* volta para a tela de onde veio */
-    mostrarMiniResumo(produto.nome);
+    abrirSacolaAposAdicionar(); /* sacola desliza da direita */
+  }
+
+  /* Sacola deslizando da direita ao adicionar (pedido do Edvaldo):
+     a gaveta ja entra com translateX(105%) -> 0 (styles.css); aqui
+     so abrimos a sacola no lugar do mini-resumo. Vindo da tela do
+     produto, a sacola SUBSTITUI o produto na pilha: Voltar sai
+     direto para a tela de onde a pessoa entrou no item. */
+  function abrirSacolaAposAdicionar() {
+    fecharMiniResumo();
+    if (!aplicandoTela && telaAtualEh("produto")) {
+      substituirTelaAtual({ tipo: "carrinho" });
+    } else {
+      abrirCarrinho();
+    }
   }
 
   var miniResumoTimer = null;
@@ -3267,8 +3384,7 @@
     adicionarAoCarrinho(produto, estado.modalTamanho, estado.modalCor,
       estado.modalQuantidade);
     adicionarAoCarrinho(par, estado.conjuntoTamanho, estado.conjuntoCor, 1);
-    fecharModal();
-    mostrarMiniResumo(produto.nome + " + " + par.nome);
+    abrirSacolaAposAdicionar(); /* sacola desliza da direita */
   }
   function urlCompartilhavel(hash) {
     /* Caminho relativo resolvido pelo navegador: funciona em arquivo
@@ -4500,6 +4616,11 @@
                 indiceFileira++);
             }).join("") + "</div></section>";
         }).join("");
+        $$(".fileira-achadinhos__trilho", grade).forEach(function (trilho) {
+          ligarPontinhosTrilho(trilho, {
+            rotulo: "Escolher achadinho", shopee: true
+          });
+        });
       } else {
         grade.innerHTML =
           disponiveis.map(function (p, i) {
@@ -6847,6 +6968,31 @@
     lista.appendChild(clonar(li));
   });
   var itens = Array.prototype.slice.call(lista.children);
+  /* Pontinhos que esticam (mesmo efeito do hero) sob o Por categoria:
+     um por categoria, o da central estica virando pilula. */
+  var caixaPontinhos = document.createElement("div");
+  caixaPontinhos.className = "pontinhos-trilho pontinhos-categorias";
+  caixaPontinhos.setAttribute("role", "group");
+  caixaPontinhos.setAttribute("aria-label", "Escolher categoria");
+  caixaPontinhos.innerHTML = itensOriginais.map(function (li, i) {
+    var nome = (li.textContent || "").trim().replace(/\s+/g, " ");
+    return '<button type="button" class="pontinhos-trilho__ponto" ' +
+      'data-pontinho-categoria="' + i + '" aria-label="Ir para ' +
+      nome.replace(/"/g, "") + '"></button>';
+  }).join("");
+  lista.parentNode.insertBefore(caixaPontinhos, lista.nextSibling);
+  caixaPontinhos.addEventListener("click", function (ev) {
+    var ponto = ev.target.closest ?
+      ev.target.closest("[data-pontinho-categoria]") : null;
+    if (!ponto) return;
+    var alvo = CLONES + Number(ponto.getAttribute("data-pontinho-categoria"));
+    /* Caminho mais curto no circulo, sem atravessar todas de volta. */
+    while (alvo - indice > total / 2) alvo -= total;
+    while (indice - alvo > total / 2) alvo += total;
+    pararAutoplay();
+    irPara(alvo, true);
+    pausarEretomar();
+  });
   lista.setAttribute("aria-roledescription", "carrossel");
   lista.setAttribute("aria-label", "Categorias, arraste para o lado");
 
@@ -6870,6 +7016,12 @@
     return posicao;
   }
   function pintar(posicaoContinua) {
+    var central = ((Math.round(posicaoContinua) - CLONES) % total + total) % total;
+    Array.prototype.forEach.call(caixaPontinhos.children, function (ponto, i) {
+      ponto.classList.toggle("is-active", i === central);
+      if (i === central) ponto.setAttribute("aria-current", "true");
+      else ponto.removeAttribute("aria-current");
+    });
     itens.forEach(function (li, i) {
       /* Distância CIRCULAR: cópias da mesma categoria (original e clones)
          recebem sempre a mesma transparência/escala, em qualquer ponto
