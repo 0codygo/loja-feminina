@@ -3725,3 +3725,74 @@ body .categoria-filtros__opcoes--lingerie .categoria-filtro-opcao__badge{
   body .categoria-filtros__opcoes--lingerie .categoria-filtro-opcao{
     flex-basis:calc(33.333% - 6px);font-size:15px}
 }
+
+/* ===== Achadinhos em tons laranja da Shopee (pedido do Edvaldo) =====
+   Estilo da referencia dele, sem copiar formatacao e sem coroa:
+   Nossa Loja em vinho, Shopee em laranja com sacolinha S. Ao entrar
+   nos Achadinhos a pagina muda para laranja; item achadinho aberto
+   (quick view e tela do produto) tambem. Fora daqui, vinho atual. */
+.loja-switch{display:flex;gap:10px;margin:14px 0 4px}
+.loja-switch[hidden]{display:none!important}
+.loja-switch__btn{flex:1 1 0;min-width:0;min-height:52px;padding:8px 10px;
+  border-radius:999px;font-family:inherit;font-size:16px;font-weight:700;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  cursor:pointer;transition:transform .15s ease,background .2s ease;
+  overflow-wrap:anywhere}
+.loja-switch__btn:active{transform:scale(.97)}
+.loja-switch__btn--nossa{background:#fff;color:#5c0a24;border:1.5px solid #7a1233}
+.loja-switch__btn--nossa.is-active{background:linear-gradient(180deg,#7a1233,#5c0a24);
+  color:#fff;border-color:#5c0a24;box-shadow:0 8px 18px rgba(122,18,51,.25)}
+.loja-switch__btn--shopee{background:#fff;color:#d63d1e;border:1.5px solid #ee4d2d}
+.loja-switch__btn--shopee.is-active{background:linear-gradient(180deg,#f65a35,#e0441f);
+  color:#fff;border-color:#d63d1e;box-shadow:0 8px 18px rgba(238,77,45,.32)}
+.loja-switch__icone{width:24px;height:24px;flex:none;color:#ee4d2d}
+.loja-switch__btn--shopee.is-active .loja-switch__icone{color:#fff}
+@media(max-width:430px){
+  .loja-switch{gap:8px}
+  .loja-switch__btn{min-height:50px;font-size:15px;padding:8px 6px}
+  .loja-switch__icone{width:22px;height:22px}
+}
+@media(min-width:821px){
+  .loja-switch{max-width:560px}
+  .loja-switch__btn{min-height:54px;font-size:16.5px}
+}
+/* Icone sacolinha S nos selos e botoes Shopee */
+.selo-shopee-icone{width:15px;height:15px;vertical-align:-2.5px;margin-right:5px;color:#ee4d2d}
+.btn-shopee-icone{width:20px;height:20px;flex:none;vertical-align:-4px;margin-right:6px}
+body .btn-ver-oferta.btn-achadinho,body .lista-lateral__botao--shopee,
+body .button--shopee{background:linear-gradient(180deg,#f65a35,#e0441f);
+  background-image:linear-gradient(180deg,#f65a35,#e0441f);color:#fff;
+  box-shadow:0 6px 16px rgba(238,77,45,.30)}
+body .selo-origem--shopee{background:#fff0e6;color:#a83a12;
+  border:1px solid #ffd3bd}
+body .selo-meu-tamanho--shopee{background:linear-gradient(180deg,#f65a35,#e0441f)}
+body .achadinho-card .produto-preco,body .lista-lateral__item .selo-origem--shopee{color:#c93a17}
+body .achadinho-card .produto-categoria{color:#d63d1e}
+body .achadinho-card{border-color:#ffd3bd}
+/* Pagina dos Achadinhos: destaque laranja, sem mexer na formatacao */
+body.em-achadinhos .categoria-pagina__titulo{color:#c93a17}
+body.em-achadinhos .categoria-pagina__contagem{color:#d63d1e}
+body.em-achadinhos .categoria-pagina__voltar{color:#c93a17}
+body.em-achadinhos .categoria-pagina__filtrar{border-color:#ee4d2d;color:#a83a12}
+body.em-achadinhos .categoria-pagina__filtrar .icon{color:#ee4d2d}
+body.em-achadinhos .categoria-pagina__origem button[data-origem="achadinho"].is-active{
+  background:linear-gradient(180deg,#f65a35,#e0441f);border-color:#d63d1e;color:#fff}
+body.em-achadinhos .fileira-achadinhos__titulo{color:#c93a17}
+body.em-achadinhos .fileira-achadinhos__titulo small{color:#b45a3a}
+body.em-achadinhos .categoria-pagina__badge{background:#ee4d2d}
+/* Quick view e tela do produto de achadinho em laranja */
+body .quickview__painel--shopee .quickview__categoria{color:#d63d1e}
+body .quickview__painel--shopee .quickview__preco{color:#c93a17}
+body .quickview__painel--shopee .quickview__opcao.is-escolhida{
+  border-color:#ee4d2d;background:#fff0e6;color:#a83a12}
+body .quickview__painel--shopee .quickview__detalhes{
+  border-color:#ee4d2d;color:#c93a17}
+body .quickview__painel--shopee .descobrir-tamanho-mini{color:#c93a17}
+body .product-modal--shopee .product-modal__price{color:#c93a17}
+body .product-modal--shopee .product-modal__category{color:#d63d1e}
+body .product-modal--shopee .product-modal__assurances .icon{color:#ee4d2d}
+body .product-modal--shopee .produto-breadcrumb button{color:#c93a17}
+body .product-modal--shopee .descobrir-tamanho-mini{color:#c93a17}
+body .product-modal--shopee .selo-origem--shopee{border:1px solid #ffd3bd}
+/* Explicacao do tamanho salvo: leitura facil, sem apertar no celular */
+body .meu-tamanho-salvo{line-height:1.55;font-size:15px}
