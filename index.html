@@ -6,7 +6,7 @@
 <title>SUA MARCA | Moda Feminina e Achadinhos da Shopee</title>
 <meta name="description" content="Lingerie, pijamas, bodies e moda feminina na Loja Própria, mais achadinhos selecionados da Shopee. Site de teste com produtos fictícios.">
 <meta name="robots" content="noindex, nofollow">
-<meta name="loja-versao" content="20261217-031000">
+<meta name="loja-versao" content="20261217-031500">
 <meta name="theme-color" content="#ffffff">
 <meta property="og:type" content="website"><meta property="og:locale" content="pt_BR">
 <meta property="og:site_name" content="SUA MARCA">
@@ -70,7 +70,7 @@ body.carregando-ativo{overflow:hidden}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Great+Vibes&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Great+Vibes&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="styles.css?v=20261217-031000" id="css-principal" onload="window.__cssPrincipalOk=true" onerror="window.__cssPrincipalErro=true">
+<link rel="stylesheet" href="styles.css?v=20261217-031500" id="css-principal" onload="window.__cssPrincipalOk=true" onerror="window.__cssPrincipalErro=true">
 </head>
 <body class="carregando-ativo">
 <div id="carregando" role="status" aria-live="polite" aria-label="Carregando a loja">
@@ -1200,8 +1200,8 @@ body.carregando-ativo{overflow:hidden}
     id="aviso-cookies-ok">Entendi</button>
 </div>
 
-<script src="produtos.js?v=20261217-031000"></script>
-<script src="app.js?v=20261217-031000"></script>
+<script src="produtos.js?v=20261217-031500"></script>
+<script src="app.js?v=20261217-031500"></script>
 
 <!-- ═══ MOLDE DE TAMANHO: abre sobre a tela, sem rolar a pagina ═══ -->
 <div class="molde-tamanho" id="molde-tamanho" role="dialog" aria-modal="true"
@@ -1303,6 +1303,30 @@ body.carregando-ativo{overflow:hidden}
   }
   var marcador = marcadorUrl();
   if (marcador && marcador.versao > atual) gravarVista(marcador.versao);
+  /* Tentativas por versao (Edvaldo: atualizar DE VERDADE): antes,
+     uma tentativa so -- se o cache do htmlpreview devolvia a
+     pagina antiga, a versao ficava gravada como vista e o vigia
+     calava para sempre, mesmo sem a pagina nova ter chegado.
+     Agora tenta ate 3 vezes, espacadas de 15s, com contador no
+     armazenamento E marcador na URL. Depois de 3, silencio por
+     10 min (sem loop); a proxima abertura limpa tenta de novo. */
+  function lerTentativas(){
+    var bruto = "";
+    try { bruto = localStorage.getItem("loja-vigia-tentativas") || ""; } catch (e) {}
+    if (!bruto) { try { bruto = sessionStorage.getItem("loja-vigia-tentativas") || ""; } catch (e) {} }
+    var partes = bruto.split(":");
+    return partes.length === 3
+      ? { versao: partes[0], n: Number(partes[1]) || 0, quando: Number(partes[2]) || 0 }
+      : { versao: "", n: 0, quando: 0 };
+  }
+  function gravarTentativa(v){
+    var t = lerTentativas();
+    var n = t.versao === v ? t.n + 1 : 1;
+    var valor = v + ":" + n + ":" + Date.now();
+    try { localStorage.setItem("loja-vigia-tentativas", valor); } catch (e) {}
+    try { sessionStorage.setItem("loja-vigia-tentativas", valor); } catch (e) {}
+    return n;
+  }
   if (!lerVista() || lerVista() < atual) gravarVista(atual);
   ["pointerdown","keydown","touchstart","wheel"].forEach(function(ev){
     window.addEventListener(ev, function(){ ultimaInteracao = Date.now(); }, {passive:true});
@@ -1336,7 +1360,9 @@ body.carregando-ativo{overflow:hidden}
     if (document.hidden) return true;
     var a = document.activeElement;
     if (a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)) return true;
-    var abertos = document.querySelectorAll('[role="dialog"]:not([hidden]), .is-open:not([hidden]), .aberto:not([hidden])');
+    /* So dialog de verdade bloqueia: .is-open generico pegava item
+       de menu/dropdown aberto e segurava a atualizacao a toa. */
+    var abertos = document.querySelectorAll('[role="dialog"]:not([hidden])');
     for (var i = 0; i < abertos.length; i++) {
       var r = abertos[i].getBoundingClientRect();
       if (r.width > 0 && r.height > 0) return true;
@@ -1369,6 +1395,7 @@ body.carregando-ativo{overflow:hidden}
        Se voltar a pagina antiga do cache, verificar() ve a remota
        igual a vista e nao mostra pilula nem recarrega de novo. */
     gravarVista(pendente);
+    var tentativa = gravarTentativa(pendente);
     /* Atualizacao sempre cai na tela inicial/home: nunca preserva
        ancora antiga (#ajuda etc.) do recarregamento. */
     var destino = new URL(location.href);
@@ -1382,11 +1409,11 @@ body.carregando-ativo{overflow:hidden}
          pessoa caia no dashboard do GitHub em vez de voltar a loja. */
       var alvo = extrairAlvo(location.search);
       if (alvo) {
-        destino.search = "?" + alvo + "?v=" + pendente + "-" + Date.now();
+        destino.search = "?" + alvo + "?v=" + pendente + "-" + Date.now() + "-" + tentativa;
       }
       /* alvo estranho: mantem a URL atual como esta, so troca a ancora */
     } else {
-      destino.searchParams.set("v", pendente + "-" + Date.now());
+      destino.searchParams.set("v", pendente + "-" + Date.now() + "-" + tentativa);
     }
     destino.hash = "#inicio";
     /* TRAVA DE SEGURANCA: so navega se o destino final continuar
@@ -1458,20 +1485,30 @@ body.carregando-ativo{overflow:hidden}
     }).then(function(d){
       if (!d || !d.versao) return;
       var remota = String(d.versao);
-      /* Silencio total quando: ja esta nesta versao (ou mais nova),
-         ela ja foi vista/aplicada, OU o marcador na URL mostra que
-         ja recarregamos uma vez por esta versao (cache antigo +
-         armazenamento falhando nao gera ciclo). Uma vez so. */
-      if (remota <= atual || remota === lerVista() ||
-          (marcador && marcador.versao >= remota)) {
+      /* Silencio quando: ja esta nesta versao (ou mais nova), o
+         marcador e de versao futura, OU ja foram 3 tentativas
+         recentes por esta versao (anti-loop). Se o cache devolveu
+         a pagina antiga, tenta de novo apos 15s, ate 3 vezes --
+         atualizar de verdade, sem ciclo infinito. */
+      if (remota <= atual || (marcador && marcador.versao > remota)) {
         pendente = null; esconderPilula(); return;
+      }
+      var tent = lerTentativas();
+      if (tent.versao === remota && tent.n > 0) {
+        var desdeTentativa = Date.now() - tent.quando;
+        if (tent.n >= 3 && desdeTentativa < 600000) {
+          pendente = null; esconderPilula(); return;
+        }
+        if (desdeTentativa < 15000) {
+          pendente = null; esconderPilula(); return;
+        }
       }
       if (remota !== pendente) { pendente = remota; detectadoEm = Date.now(); }
       tentarAtualizar();
     }).catch(function(){ /* sem rede ou arquivo ausente: tenta no proximo ciclo */ });
   }
-  setTimeout(verificar, 5000);
-  setInterval(verificar, 20000);
+  setTimeout(verificar, 2500);
+  setInterval(verificar, 15000);
   document.addEventListener("visibilitychange", function(){ if (!document.hidden) verificar(); });
   window.addEventListener("focus", verificar);
 })();

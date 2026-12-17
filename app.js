@@ -2036,6 +2036,36 @@
      e só então reposiciona sem transição — sem salto, sem recarregar. */
   var galeriaVisual = 1; // posição no trilho (1..total; 0/total+1 = clone)
   var galeriaNormalizaTimer = null;
+  /* Cliques/teclas rapidos (Edvaldo): fila de passos, um por
+     transicao. Sem isso, apertar avancar varias vezes no clone
+     fazia o trilho voltar pelo caminho longo/errado. */
+  var galeriaFila = 0, galeriaAnimando = false, galeriaFilaTimer = null;
+  var galeriaDaFila = false;
+  function cancelarFilaGaleria() {
+    galeriaFila = 0; galeriaAnimando = false;
+    if (galeriaFilaTimer) { window.clearTimeout(galeriaFilaTimer); galeriaFilaTimer = null; }
+  }
+  function executarFilaGaleria() {
+    if (galeriaAnimando || !galeriaFila) return;
+    var passo = galeriaFila > 0 ? 1 : -1;
+    galeriaFila -= passo;
+    galeriaAnimando = true;
+    galeriaDaFila = true;
+    irParaFoto(estado.galeriaIndice + passo, true);
+    galeriaDaFila = false;
+    galeriaFilaTimer = window.setTimeout(function () {
+      galeriaAnimando = false; galeriaFilaTimer = null;
+      normalizarGaleria(); executarFilaGaleria();
+    }, semAnimacao() ? 0 : 470);
+  }
+  function passoGaleria(delta) {
+    var total = totalFotos();
+    if (total < 2) return;
+    galeriaFila += delta;
+    if (galeriaFila > total) galeriaFila = total;
+    if (galeriaFila < -total) galeriaFila = -total;
+    executarFilaGaleria();
+  }
   function posicionarGaleria(animar, deltaPx) {
     var trilho = $("#product-gallery-track", el.modal);
     if (!trilho) return;
@@ -2060,6 +2090,7 @@
       return;
     }
     if (deltaPx) { posicionarGaleria(false, deltaPx); return; }
+    if (!galeriaDaFila) cancelarFilaGaleria();
     window.clearTimeout(galeriaNormalizaTimer);
     normalizarGaleria();
     var destino = ((indice % total) + total) % total;
@@ -2172,8 +2203,8 @@
       arrastando = false; galeriaInteragindo = false;
       if (moveu) {
         var limite = Math.max(40, viewport.clientWidth * 0.18);
-        if (deltaX <= -limite) irParaFoto(estado.galeriaIndice + 1, true);
-        else if (deltaX >= limite) irParaFoto(estado.galeriaIndice - 1, true);
+        if (deltaX <= -limite) passoGaleria(1);
+        else if (deltaX >= limite) passoGaleria(-1);
         else irParaFoto(estado.galeriaIndice, true);
       }
       pausarGaleriaEretomar();
@@ -2920,6 +2951,33 @@
   }
   var quickVisual = 1; // posição no trilho (1..total; 0/total+1 = clone)
   var quickNormalizaTimer = null;
+  /* Setas do Quick View com cliques rapidos: mesma fila do hero,
+     um passo por transicao, sem voltar pelo caminho longo. */
+  var quickFila = 0, quickAnimando = false, quickFilaTimer = null;
+  function cancelarFilaQuick() {
+    quickFila = 0; quickAnimando = false;
+    if (quickFilaTimer) { window.clearTimeout(quickFilaTimer); quickFilaTimer = null; }
+  }
+  function executarFilaQuick() {
+    if (quickAnimando || !quickFila) return;
+    var passo = quickFila > 0 ? 1 : -1;
+    quickFila -= passo;
+    quickAnimando = true;
+    estado.quickFoto += passo;
+    atualizarQuickFoto(passo);
+    quickFilaTimer = window.setTimeout(function () {
+      quickAnimando = false; quickFilaTimer = null;
+      normalizarQuick(); executarFilaQuick();
+    }, semAnimacao() ? 0 : 400);
+  }
+  function passoQuick(delta) {
+    var total = quickFotos().length;
+    if (total < 2) return;
+    quickFila += delta;
+    if (quickFila > total) quickFila = total;
+    if (quickFila < -total) quickFila = -total;
+    executarFilaQuick();
+  }
   function posicionarQuick(animar, deltaPx) {
     var trilho = $("[data-quick-trilho]", $("#quickview"));
     if (!trilho) return;
@@ -3250,9 +3308,9 @@
           var limite = Math.max(40,
             (areaFoto ? areaFoto.clientWidth : 300) * 0.18);
           if (deltaX <= -limite) {
-            estado.quickFoto += 1; atualizarQuickFoto(1);
+            passoQuick(1);
           } else if (deltaX >= limite) {
-            estado.quickFoto -= 1; atualizarQuickFoto(-1);
+            passoQuick(-1);
           } else {
             posicionarQuick(true);
           }
@@ -3303,6 +3361,7 @@
     var janela = $("#quickview");
     if (!janela) { abrirModal(tipo, id); return; }
     estado.quickProduto = produto;
+    cancelarFilaQuick();
     estado.quickFoto = 0;
     estado.quickCor = estado.cardCores[produto.id] ||
       (produto.cores.length === 1 ? produto.cores[0].nome : null);
@@ -5095,7 +5154,8 @@
   function slugCategoria(nome) {
     return normalizar(nome).replace(/\s+/g, "-");
   }
-  var heroEstado = { indice: 1, total: 0, arrastando: false };
+  var heroEstado = { indice: 1, total: 0, arrastando: false,
+    animando: false, fila: 0, alvo: null, timer: null };
   function slideHeroHTML(banner, clone) {
     return '<article class="hero__slide"' + (clone ? ' aria-hidden="true"' : "") + ">" +
       '<img class="hero__image" src="' + escaparHTML(banner.imagem) + '" alt=""' +
@@ -5112,6 +5172,8 @@
     if (!track || !banners.length) return;
     heroEstado.total = banners.length;
     heroEstado.indice = 1;
+    heroEstado.animando = false; heroEstado.fila = 0; heroEstado.alvo = null;
+    if (heroEstado.timer) { window.clearTimeout(heroEstado.timer); heroEstado.timer = null; }
     track.innerHTML = slideHeroHTML(banners[banners.length - 1], true) +
       banners.map(function (b) { return slideHeroHTML(b, false); }).join("") +
       slideHeroHTML(banners[0], true);
@@ -5139,17 +5201,54 @@
       else dot.removeAttribute("aria-current");
     });
   }
-  function irHero(destino) {
-    if (!heroEstado.total) return;
-    heroEstado.indice = destino;
+  /* Cliques rapidos nas setas (Edvaldo 03:03): antes cada clique
+     somava no indice sem trava -- clicar avancar varias vezes
+     levava o indice alem do clone (total+2, total+3...) e o
+     banner ficava EM BRANCO, porque a correcao so tratava
+     exatamente 0 e total+1. Agora: fila de passos, um por
+     transicao (.38s), indice sempre entre 0 e total+1, clone
+     normalizado antes do proximo passo. Fila limitada a uma
+     volta completa: clicar 100 vezes nao vira 100 animacoes. */
+  function normalizarHero() {
+    if (heroEstado.indice === 0) {
+      heroEstado.indice = heroEstado.total; posicionarHero(false);
+    } else if (heroEstado.indice === heroEstado.total + 1) {
+      heroEstado.indice = 1; posicionarHero(false);
+    }
+  }
+  function executarHero() {
+    if (!heroEstado.total || heroEstado.animando) return;
+    normalizarHero();
+    if (heroEstado.alvo !== null) {
+      var destino = heroEstado.alvo;
+      heroEstado.alvo = null; heroEstado.fila = 0;
+      if (destino === heroEstado.indice) return;
+      heroEstado.indice = destino;
+    } else if (heroEstado.fila !== 0) {
+      var passo = heroEstado.fila > 0 ? 1 : -1;
+      heroEstado.fila -= passo;
+      heroEstado.indice += passo;
+    } else return;
     posicionarHero(true);
-    window.setTimeout(function () {
-      if (heroEstado.indice === 0) {
-        heroEstado.indice = heroEstado.total; posicionarHero(false);
-      } else if (heroEstado.indice === heroEstado.total + 1) {
-        heroEstado.indice = 1; posicionarHero(false);
-      }
+    heroEstado.animando = true;
+    heroEstado.timer = window.setTimeout(function () {
+      heroEstado.animando = false; heroEstado.timer = null;
+      normalizarHero(); executarHero();
     }, semAnimacao() ? 0 : 400);
+  }
+  function passoHero(delta) {
+    if (!heroEstado.total) return;
+    heroEstado.alvo = null;
+    heroEstado.fila += delta;
+    if (heroEstado.fila > heroEstado.total) heroEstado.fila = heroEstado.total;
+    if (heroEstado.fila < -heroEstado.total) heroEstado.fila = -heroEstado.total;
+    executarHero();
+  }
+  function irHero(destino) { /* pontinhos: alvo direto, sem fila */
+    if (!heroEstado.total) return;
+    heroEstado.alvo = Math.max(1, Math.min(heroEstado.total, destino));
+    heroEstado.fila = 0;
+    executarHero();
   }
   function pararHero() {}
   function iniciarHero() {} /* sem autoplay: so dedo, setinhas e pontinhos */
@@ -5159,10 +5258,10 @@
     viewport.setAttribute("data-ligado", "1");
     var antes = $("[data-hero-antes]"), depois = $("[data-hero-depois]");
     if (antes) antes.addEventListener("click", function () {
-      irHero(heroEstado.indice - 1);
+      passoHero(-1);
     });
     if (depois) depois.addEventListener("click", function () {
-      irHero(heroEstado.indice + 1);
+      passoHero(1);
     });
     $$("[data-hero-ir]").forEach(function (dot) {
       dot.addEventListener("click", function () {
@@ -5196,8 +5295,8 @@
       if (!heroEstado.arrastando || (ev && ev.pointerId !== ponteiro)) return;
       heroEstado.arrastando = false;
       if (moveu && Math.abs(deltaX) > 40) {
-        irHero(heroEstado.indice + (deltaX < 0 ? 1 : -1));
-      } else {
+        passoHero(deltaX < 0 ? 1 : -1);
+      } else if (!heroEstado.animando) {
         posicionarHero(true);
       }
     }
@@ -7716,17 +7815,16 @@
         case "quick-foto": {
           var destinoFoto = parseInt(alvo.getAttribute("data-valor"), 10) || 0;
           var direcaoFoto = destinoFoto >= estado.quickFoto ? 1 : -1;
+          cancelarFilaQuick();
           estado.quickFoto = destinoFoto;
           atualizarQuickFoto(direcaoFoto);
           return;
         }
         case "quick-foto-antes":
-          estado.quickFoto -= 1;
-          atualizarQuickFoto(-1);
+          passoQuick(-1);
           return;
         case "quick-foto-depois":
-          estado.quickFoto += 1;
-          atualizarQuickFoto(1);
+          passoQuick(1);
           return;
         case "quick-cor":
           estado.quickCor = alvo.getAttribute("data-valor");
@@ -8065,8 +8163,7 @@
       if (evento.key === "Tab" && prenderFocoNoPainel(evento)) return;
       if (!el.modal.hidden && estado.modalProduto &&
           (evento.key === "ArrowRight" || evento.key === "ArrowLeft")) {
-        irParaFoto(estado.galeriaIndice +
-          (evento.key === "ArrowRight" ? 1 : -1), true);
+        passoGaleria(evento.key === "ArrowRight" ? 1 : -1);
         pausarGaleriaEretomar();
         return;
       }
