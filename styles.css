@@ -4927,3 +4927,16 @@ body .quickview__puxador{display:none}
   body .achadinhos-home-destaques__ver{order:2;margin-left:0;margin-right:auto;align-self:flex-start;position:relative;z-index:6;pointer-events:auto;cursor:pointer;visibility:visible;opacity:1}
   body .achadinhos-home-destaques__titulo{order:3;flex:1 1 100%;margin:0}
 }
+
+/* Bolinhas so no celular + sem setinhas no video (2026-12-17)
+   Print PC dos Destaques: no PC os itens aparecem de uma vez,
+   nao ha o que arrastar, entao os pontinhos dos carrosseis
+   (Destaques da loja, Destaques/fileiras dos Achadinhos) somem
+   no PC e ficam so no celular. Galerias de foto (hero, produto,
+   quick view, zoom) nao sao .pontinhos-trilho e nao mudam. */
+@media(min-width:821px){
+  body .pontinhos-trilho{display:none!important}
+}
+/* Setinhas do molde de videos removidas (botoes tirados do HTML);
+   regra final garante que nao voltem. Arrastar continua valendo. */
+body .molde-videos__seta{display:none!important}
