@@ -119,6 +119,8 @@
     typeof ACHADINHOS !== "undefined" ? ACHADINHOS : undefined, "ACHADINHOS");
   var bannersBrutos = comoArray(
     typeof BANNERS_HERO !== "undefined" ? BANNERS_HERO : undefined, "BANNERS_HERO");
+  var videosBrutos = comoArray(
+    typeof VIDEOS !== "undefined" ? VIDEOS : undefined, "VIDEOS");
 
   /* ------------------------------ Utilidades ------------------------------ */
 
@@ -409,6 +411,7 @@
 
   /* --------------------------------- Estado -------------------------------- */
 
+  var opcoesProdutoPendentes = null; // escolhas da quick view p/ a página completa
   var estado = {
     categoria: "todas",
     paginaCategoria: null, // nome da categoria aberta como pagina propria
@@ -437,7 +440,14 @@
     galeriaIndice: 0,
     modalTamanho: null,
     modalCor: null,
-    modalQuantidade: 1
+    modalQuantidade: 1,
+    /* Quick view (espiada sem sair da página) */
+    quickProduto: null,
+    quickFoto: 0,
+    quickCor: null,
+    quickTamanho: null,
+    quickQuantidade: 1,
+    cardCores: {} // cor escolhida no card, por id (vale na quick view)
   };
 
   (function carregarEstado() {
@@ -537,6 +547,11 @@
     vistos = vistos.filter(function (v) { return v !== chave; });
     vistos.unshift(chave);
     salvarStorage(CHAVE_VISTOS, vistos.slice(0, 12));
+    /* A seção da home acompanha na hora (sem precisar navegar),
+       sem aparecer por cima de categoria/favoritos/ajuda. */
+    if (typeof renderizarVistos === "function" &&
+        !estado.paginaCategoria && !estado.paginaFavoritos &&
+        !estado.paginaAjuda) renderizarVistos();
   }
   function produtosVistos() {
     var vistos = lerStorage(CHAVE_VISTOS, []);
@@ -984,27 +999,45 @@
       ? '<span class="produto-pix">' +
         escaparHTML(pixParcelasTexto(faixa.min)) + "</span>"
       : '<span class="produto-pix">Preço de referência na Shopee \u2014 confirme no anúncio</span>';
+    var pctDesconto = produto.precoAntigo && produto.precoAntigo > faixa.min
+      ? Math.round((1 - faixa.min / produto.precoAntigo) * 100) : 0;
+    var desconto = pctDesconto > 0
+      ? '<span class="produto-desconto">-' + pctDesconto + "%</span>" : "";
     return '<div class="produto-precos">' +
-      '<span class="produto-preco preco">' + precoTexto(produto) +
-      "</span>" + antigo + kit + pix + "</div>";
+      '<span class="produto-preco-linha"><span class="produto-preco preco">' +
+      precoTexto(produto) + "</span>" + antigo + desconto + "</span>" +
+      kit + pix + "</div>";
   }
   /* Card que decide sem abrir (item 6): bolinhas de cor reais
      (coresDetalhe hex) e tamanhos em texto pequeno. Sem coracao
      no card: regra expressa do Edvaldo, coracao so no produto. */
+  /* Seletor de cores do card: bolinha clicável (indisponível riscada).
+     A cor escolhida aqui já entra escolhida na quick view. */
   function coresBolinhasHTML(produto) {
     if (!produto.cores.length) return "";
-    var nomes = produto.cores.map(function (c) { return c.nome; }).join(", ");
-    return '<p class="produto-cores" aria-label="Cores: ' +
-      escaparHTML(nomes) + '">' + produto.cores.map(function (cor) {
+    var escolhida = estado.cardCores[produto.id] || null;
+    return '<div class="produto-cores" role="group" aria-label="Escolha a cor de ' +
+      escaparHTML(produto.nome) + '">' + produto.cores.map(function (cor) {
         var hex = cor.hex || (typeof CORES_HEX !== "undefined"
-          ? CORES_HEX[normalizar(cor.nome)] : null) || "#e8a7ba";
-        return '<span class="produto-cor-bolinha' +
+          ? CORES_HEX[normalizar(cor.nome)] : null) || "#d8c3c9";
+        var ativa = escolhida === cor.nome;
+        return '<button type="button" class="produto-cor-bolinha' +
           (cor.disponivel ? "" : " is-indisponivel") +
-          '" style="background:' + escaparHTML(hex) + '" title="' +
-          escaparHTML(cor.nome + (cor.disponivel ? "" : " (indisponível)")) +
-          '" aria-hidden="true"></span>';
+          (ativa ? " is-escolhida" : "") +
+          '" style="background:' + escaparHTML(hex) + '"' +
+          ' data-acao="card-cor" data-tipo="' + produto.tipo +
+          '" data-id="' + escaparHTML(produto.id) +
+          '" data-valor="' + escaparHTML(cor.nome) + '"' +
+          ' aria-pressed="' + (ativa ? "true" : "false") + '"' +
+          ' aria-label="Cor ' + escaparHTML(cor.nome) +
+          (cor.disponivel ? "" : " (indisponível)") + '"' +
+          ' title="' + escaparHTML(cor.nome +
+            (cor.disponivel ? "" : " (indisponível)")) + '"' +
+          (cor.disponivel ? "" : " disabled") + "></button>";
       }).join("") + '<span class="produto-cores__nomes">' +
-      escaparHTML(nomes) + "</span></p>";
+      escaparHTML(escolhida || produto.cores.map(function (c) {
+        return c.nome;
+      }).join(", ")) + "</span></div>";
   }
   function tamanhosCardHTML(produto) {
     if (!produto.tamanhos.length) return "";
@@ -1033,26 +1066,26 @@
   function cardProprioHTML(produto, indisponivel, indiceEntrada, variante) {
     return '<article class="produto-card product-card item-entrando' + (indisponivel ? " is-indisponivel" : "") + '"' + estiloEntrada(indiceEntrada) + ' data-product-card data-id="' + escaparHTML(produto.id) + '">' +
       (indisponivel ? '<span class="produto-selo produto-selo--indisponivel">Indisponível</span>' : seloHTML(produto)) +
-      '<button type="button" class="produto-visual-button" data-acao="abrir-modal" data-tipo="proprio" data-id="' +
-        escaparHTML(produto.id) + '" aria-label="Ver detalhes de ' + escaparHTML(produto.nome) + '">' +
+      '<button type="button" class="produto-visual-button" data-acao="abrir-quickview" data-tipo="proprio" data-id="' +
+        escaparHTML(produto.id) + '" aria-label="Espiar ' + escaparHTML(produto.nome) + '">' +
         visualHTML(produto) + "</button>" +
       '<div class="produto-info">' +
         (produto.categoria
           ? '<span class="produto-categoria">' + escaparHTML(produto.categoria) + "</span>" : "") +
-        '<button type="button" class="produto-nome-button" data-acao="abrir-modal" data-tipo="proprio" data-id="' +
+        '<button type="button" class="produto-nome-button" data-acao="abrir-quickview" data-tipo="proprio" data-id="' +
           escaparHTML(produto.id) + '" aria-label="Ver detalhes de ' + escaparHTML(produto.nome) + '">' +
           '<h3 class="produto-nome">' + escaparHTML(produto.nome) + "</h3></button>" +
         coresBolinhasHTML(produto) + tamanhosCardHTML(produto) +
         precoHTML(produto) + origemHTML(produto) + meuTamanhoHTML(produto) +
-        '<div class="produto-acoes"><button type="button" class="btn-adicionar btn btn-comprar" data-acao="abrir-modal" data-action="add-to-cart"' +
+        '<div class="produto-acoes"><button type="button" class="btn-adicionar btn btn-comprar" data-acao="abrir-quickview" data-tipo="proprio"' +
           ' data-id="' + escaparHTML(produto.id) + '"' +
-          (variante === "vitrine" && !produto.esgotado && !indisponivel
-            ? ' aria-label="Adicionar ao pedido: ' + escaparHTML(produto.nome) + '"' : "") +
+          (!produto.esgotado && !indisponivel
+            ? ' aria-label="Adicionar ao carrinho: ' + escaparHTML(produto.nome) +
+              ' (escolha cor e tamanho)"' : "") +
           (produto.esgotado || indisponivel ? " disabled" : "") + ">" +
           (indisponivel ? "Indisponível" : produto.esgotado ? "Esgotado"
-            : variante === "vitrine"
-              ? '<svg class="icon btn-adicionar__icon" aria-hidden="true"><use href="#icon-carrinho"/></svg>Adicionar'
-              : "Adicionar ao pedido") + "</button></div>" +
+            : '<svg class="icon btn-adicionar__icon" aria-hidden="true"><use href="#icon-carrinho"/></svg>Adicionar') +
+          "</button></div>" +
       "</div></article>";
   }
 
@@ -1061,13 +1094,13 @@
     return '<article class="produto-card product-card achadinho-card item-entrando' + (indisponivel ? " is-indisponivel" : "") + '"' + estiloEntrada(indiceEntrada) + ' data-product-card data-id="' +
       escaparHTML(produto.id) + '">' +
       (indisponivel ? '<span class="produto-selo produto-selo--indisponivel">Indisponível</span>' : seloHTML(produto)) +
-      '<button type="button" class="produto-visual-button" data-acao="abrir-modal" data-tipo="achadinho" data-id="' +
-        escaparHTML(produto.id) + '" aria-label="Ver detalhes de ' + escaparHTML(produto.nome) + '">' +
+      '<button type="button" class="produto-visual-button" data-acao="abrir-quickview" data-tipo="achadinho" data-id="' +
+        escaparHTML(produto.id) + '" aria-label="Espiar ' + escaparHTML(produto.nome) + '">' +
         visualHTML(produto) + "</button>" +
       '<div class="produto-info">' +
         '<span class="produto-categoria">' +
           escaparHTML(produto.loja || produto.categoria || "Achadinho") + "</span>" +
-        '<button type="button" class="produto-nome-button" data-acao="abrir-modal" data-tipo="achadinho" data-id="' +
+        '<button type="button" class="produto-nome-button" data-acao="abrir-quickview" data-tipo="achadinho" data-id="' +
           escaparHTML(produto.id) + '" aria-label="Ver detalhes de ' + escaparHTML(produto.nome) + '">' +
           '<h3 class="produto-nome">' + escaparHTML(produto.nome) + "</h3></button>" +
         coresBolinhasHTML(produto) + tamanhosCardHTML(produto) +
@@ -1077,11 +1110,65 @@
           : '<a class="btn-ver-oferta btn btn-achadinho" href="' + escaparHTML(href) + '"' +
             ' target="_blank" rel="sponsored noopener noreferrer"' +
             ' data-acao="ver-oferta" data-id="' + escaparHTML(produto.id) + '">' +
-            "Ver oferta ↗</a>") + "</div>" +
+            "Ver na Shopee ↗</a>") + "</div>" +
         '<p class="achadinho-aviso">Compra feita na Shopee, fora da sacola ' +
           "daqui. Preço de referência: confirme no anúncio. Benefícios da " +
           "nossa loja não valem aqui.</p>" +
       "</div></article>";
+  }
+
+  /* Lista lateral (pedido do Edvaldo, igual às fotos da AMARO):
+     foto pequena à esquerda, nome/preço/parcelas no meio e botão
+     Comprar/Adicionar à direita. Vale para painéis de lista
+     (vistos recentemente/histórico, favoritos e Ofertas); a
+     vitrine principal continua em grade. Achadinho mantém o
+     botão para a Shopee e nunca entra na sacola daqui. */
+  function listaLateralHTML(produto, indisponivel, indiceEntrada) {
+    var ehAchadinho = produto.tipo === "achadinho";
+    var href = produto.url && /^https?:\/\//i.test(produto.url) ? produto.url : "#";
+    var acao = indisponivel || produto.esgotado
+      ? '<span class="lista-lateral__botao is-disabled" aria-disabled="true">' +
+        (indisponivel ? "Indisponível" : "Esgotado") + "</span>"
+      : ehAchadinho
+        ? '<a class="lista-lateral__botao lista-lateral__botao--shopee" href="' +
+          escaparHTML(href) + '" target="_blank" ' +
+          'rel="sponsored noopener noreferrer" data-acao="ver-oferta" data-id="' +
+          escaparHTML(produto.id) + '">Ver na Shopee ↗</a>'
+        : '<button type="button" class="lista-lateral__botao" ' +
+          'data-acao="abrir-quickview" data-tipo="proprio" data-id="' +
+          escaparHTML(produto.id) + '" aria-label="Adicionar ao carrinho: ' +
+          escaparHTML(produto.nome) + ' (escolha cor e tamanho)">' +
+          '<svg class="icon" aria-hidden="true"><use href="#icon-carrinho"/></svg>' +
+          "Comprar</button>";
+    return '<article class="lista-lateral__item item-entrando' +
+      (indisponivel ? " is-indisponivel" : "") + '"' +
+      estiloEntrada(indiceEntrada) + ' data-product-card data-id="' +
+      escaparHTML(produto.id) + '">' +
+      '<button type="button" class="lista-lateral__foto" ' +
+        'data-acao="abrir-quickview" data-tipo="' + produto.tipo +
+        '" data-id="' + escaparHTML(produto.id) +
+        '" aria-label="Espiar ' + escaparHTML(produto.nome) + '">' +
+        visualHTML(produto) +
+        (indisponivel
+          ? '<span class="produto-selo produto-selo--indisponivel">Indisponível</span>'
+          : seloHTML(produto)) +
+      "</button>" +
+      '<div class="lista-lateral__info">' +
+        '<span class="produto-categoria">' +
+          escaparHTML(ehAchadinho
+            ? (produto.loja || produto.categoria || "Achadinho")
+            : (produto.categoria || "")) + "</span>" +
+        '<button type="button" class="produto-nome-button" ' +
+          'data-acao="abrir-quickview" data-tipo="' + produto.tipo +
+          '" data-id="' + escaparHTML(produto.id) +
+          '" aria-label="Ver detalhes de ' + escaparHTML(produto.nome) + '">' +
+          '<h3 class="produto-nome">' + escaparHTML(produto.nome) +
+          "</h3></button>" +
+        coresBolinhasHTML(produto) +
+        precoHTML(produto) + origemHTML(produto) + meuTamanhoHTML(produto) +
+      "</div>" +
+      '<div class="lista-lateral__acao">' + acao + "</div>" +
+      "</article>";
   }
 
   /* --------------------------- Filtro, busca, grade -------------------------- */
@@ -1984,6 +2071,14 @@
         ? "Benefícios da nossa loja não valem neste item"
         : "Troca combinada, envio pelo CEP, Pix e embalagem discreta (exemplo — confirmar)";
     }
+    var disponibilidade = campo("#product-modal-disponibilidade");
+    if (disponibilidade) {
+      disponibilidade.textContent = produto.esgotado
+        ? "Disponibilidade: esgotado no momento"
+        : ehAchadinho
+          ? "Disponibilidade definida pela Shopee/vendedor no anúncio"
+          : "Disponibilidade: a loja confirma cor e tamanho no WhatsApp (exemplo — confirmar)";
+    }
 
     var grupoCores = campo("#product-modal-colors");
     if (grupoCores) {
@@ -2002,6 +2097,8 @@
     }
     var linhaQuantidade = campo("#product-modal-quantity-row");
     if (linhaQuantidade) linhaQuantidade.hidden = ehAchadinho;
+    var blocoCep = campo("[data-frete-cep]");
+    if (blocoCep) blocoCep.hidden = ehAchadinho;
     var variacoes = campo("#product-modal-variations");
     if (variacoes) {
       variacoes.hidden = ehAchadinho && !produto.cores.length &&
@@ -2087,21 +2184,31 @@
         "</div></div>";
   }
 
-  function abrirModal(tipo, id) {
+  function abrirModal(tipo, id, opcoes) {
     if (id == null) { id = tipo; tipo = "proprio"; } // chamada antiga abrirModal(id)
+    opcoes = opcoes || {};
     var produto = buscarProduto(tipo, id);
     if (!produto || produto.esgotado) return;
     if (!aplicandoTela && !telaAtualEh("produto", produto.tipo + ":" + produto.id)) {
+      opcoesProdutoPendentes = opcoes;
       empurrarTela({ tipo: "produto", produtoTipo: produto.tipo, produtoId: produto.id });
       return;
     }
+    if (!opcoes.cor && !opcoes.tamanho && opcoesProdutoPendentes) {
+      opcoes = opcoesProdutoPendentes;
+    }
+    opcoesProdutoPendentes = null;
     estado.modalProduto = produto;
     estado.modalTipo = produto.tipo;
     estado.galeriaIndice = 0;
-    estado.modalTamanho = produto.tamanhos.length === 1
-      ? produto.tamanhos[0].nome : null;
-    estado.modalCor = produto.cores.length === 1 ? produto.cores[0].nome : null;
-    estado.modalQuantidade = 1;
+    estado.modalTamanho = opcoes.tamanho ||
+      (produto.tamanhos.length === 1 ? produto.tamanhos[0].nome : null);
+    estado.modalCor = opcoes.cor ||
+      (produto.cores.length === 1 ? produto.cores[0].nome : null);
+    estado.modalQuantidade = Math.min(QUANTIDADE_MAXIMA,
+      Math.max(1, parseInt(opcoes.quantidade, 10) || 1));
+    var resultadoCep = $("[data-frete-cep-resultado]", el.modal);
+    if (resultadoCep) resultadoCep.textContent = "";
     estado.conjuntoTamanho = null;
     estado.conjuntoCor = null;
     registrarVisto(produto);
@@ -2138,6 +2245,291 @@
     mostrarToast(mensagem, true);
   }
 
+
+  /* ---------------- Quick view: espiada sem sair da página ----------------
+     Clique na foto/nome/Adicionar do card abre esta janela SOBRE a página
+     (sem redirecionar): celular = painel expansível de baixo para cima
+     ocupando boa parte da tela; PC = modal centralizado. Galeria com o
+     conjunto de fotos + contador, cor/tamanho/quantidade obrigatórios e
+     "Ver todos os detalhes" abre a página completa preservando escolhas. */
+  function quickOpcoesHTML(opcoes, acao, selecionada, ehCor) {
+    return opcoes.map(function (opcao) {
+      var ativa = selecionada === opcao.nome;
+      var hex = opcao.hex || (ehCor && typeof CORES_HEX !== "undefined"
+        ? CORES_HEX[normalizar(opcao.nome)] : null);
+      var amostra = ehCor
+        ? '<span class="amostra-cor" style="background:' +
+          escaparHTML(hex || "#d8c3c9") + '" aria-hidden="true"></span>' : "";
+      return '<button type="button" class="quickview__opcao' +
+        (ativa ? " is-escolhida" : "") +
+        (opcao.disponivel ? "" : " is-indisponivel") + '"' +
+        ' data-acao="' + acao + '" data-valor="' +
+        escaparHTML(opcao.nome) + '"' +
+        ' aria-pressed="' + (ativa ? "true" : "false") + '"' +
+        (opcao.disponivel ? "" : " disabled") + ">" + amostra +
+        '<span class="quickview__opcao-nome">' +
+        escaparHTML(opcao.nome) + "</span>" +
+        (opcao.disponivel ? ""
+          : '<span class="quickview__opcao-indisp">indisponível</span>') +
+        "</button>";
+    }).join("");
+  }
+
+  function renderizarQuickView(erro) {
+    var produto = estado.quickProduto;
+    var caixa = $("[data-quickview-caixa]");
+    if (!produto || !caixa) return;
+    var restaurar = capturarFoco(caixa);
+    var ehAchadinho = produto.tipo === "achadinho";
+    var fotos = produto.imagens.length ? produto.imagens
+      : [{ src: produto.imagem || "", alt: produto.nome }];
+    estado.quickFoto = ((estado.quickFoto % fotos.length) + fotos.length) %
+      fotos.length;
+    var foto = fotos[estado.quickFoto];
+    var precoAtual = precoVariacao(produto, estado.quickTamanho,
+      estado.quickCor);
+    var temAntigo = produto.precoAntigo && produto.precoAntigo > precoAtual;
+    var pct = temAntigo
+      ? Math.round((1 - precoAtual / produto.precoAntigo) * 100) : 0;
+    caixa.innerHTML =
+      '<div class="quickview__painel">' +
+      '<button type="button" class="quickview__fechar" data-acao="fechar-quickview" aria-label="Fechar espiada rápida">' +
+      '<svg class="icon" aria-hidden="true"><use href="#icon-fechar"/></svg></button>' +
+      '<div class="quickview__galeria">' +
+        '<div class="quickview__foto">' +
+          (foto.src
+            ? '<img src="' + escaparHTML(foto.src) + '" alt="' +
+              escaparHTML(foto.alt || produto.nome) +
+              '" width="800" height="1000" decoding="async">'
+            : '<span class="produto-sem-foto" aria-hidden="true">Foto em breve</span>') +
+          (fotos.length > 1
+            ? '<button type="button" class="quickview__seta quickview__seta--antes" data-acao="quick-foto-antes" aria-label="Foto anterior">‹</button>' +
+              '<button type="button" class="quickview__seta quickview__seta--depois" data-acao="quick-foto-depois" aria-label="Próxima foto">›</button>' +
+              '<span class="quickview__contador" aria-live="polite">' +
+              (estado.quickFoto + 1) + "/" + fotos.length + "</span>"
+            : "") +
+          (pct > 0 ? '<span class="quickview__selo">-' + pct + "%</span>" : "") +
+        "</div>" +
+        (fotos.length > 1
+          ? '<div class="quickview__miniaturas" role="group" aria-label="Escolher foto">' +
+            fotos.map(function (f, i) {
+              return '<button type="button" class="quickview__miniatura' +
+                (i === estado.quickFoto ? " is-ativa" : "") +
+                '" data-acao="quick-foto" data-valor="' + i +
+                '" aria-label="Ver foto ' + (i + 1) + " de " + fotos.length +
+                '" aria-current="' + (i === estado.quickFoto) + '">' +
+                '<img src="' + escaparHTML(f.src) + '" alt="" loading="lazy" decoding="async"></button>';
+            }).join("") + "</div>"
+          : "") +
+      "</div>" +
+      '<div class="quickview__info">' +
+        '<p class="quickview__categoria">' +
+          escaparHTML((ehAchadinho ? "Achadinhos da Shopee · " : "") +
+            (produto.categoria || "")) + "</p>" +
+        '<h2 class="quickview__titulo" id="quickview-titulo">' +
+          escaparHTML(produto.nome) + "</h2>" +
+        '<p class="quickview__precos">' +
+          '<span class="quickview__preco">' + formatarPreco(precoAtual) + "</span>" +
+          (temAntigo
+            ? '<span class="quickview__preco-antigo">' +
+              formatarPreco(produto.precoAntigo) + "</span>" +
+              '<span class="produto-desconto">-' + pct + "%</span>"
+            : "") +
+        "</p>" +
+        '<p class="quickview__pagamento">' + escaparHTML(ehAchadinho
+          ? "Preço de referência na Shopee — confirme no anúncio. Benefícios da nossa loja não valem aqui."
+          : pixParcelasTexto(precoAtual)) + "</p>" +
+        origemHTML(produto) +
+        (produto.cores.length
+          ? '<div class="quickview__grupo"><p class="quickview__rotulo">Cor' +
+            (estado.quickCor
+              ? ': <strong>' + escaparHTML(estado.quickCor) + "</strong>"
+              : ' <span class="quickview__obrigatorio">(escolha uma)</span>') +
+            '</p><div class="quickview__opcoes">' +
+            quickOpcoesHTML(produto.cores, "quick-cor", estado.quickCor, true) +
+            "</div></div>"
+          : "") +
+        (produto.tamanhos.length
+          ? '<div class="quickview__grupo"><p class="quickview__rotulo">Tamanho' +
+            (estado.quickTamanho
+              ? ': <strong>' + escaparHTML(estado.quickTamanho) + "</strong>"
+              : ' <span class="quickview__obrigatorio">(escolha um)</span>') +
+            '</p><div class="quickview__opcoes">' +
+            quickOpcoesHTML(produto.tamanhos, "quick-tamanho",
+              estado.quickTamanho, false) +
+            "</div></div>"
+          : "") +
+        (ehAchadinho
+          ? '<p class="quickview__nota">Cor, tamanho e quantidade você escolhe direto no anúncio da Shopee. Achadinho não entra no carrinho daqui.</p>'
+          : '<div class="quickview__grupo quickview__grupo--qtd">' +
+            '<p class="quickview__rotulo">Quantidade</p>' +
+            '<div class="seletor-quantidade quickview__qtd">' +
+            '<button type="button" data-acao="quick-diminuir" aria-label="Diminuir quantidade">−</button>' +
+            '<span class="quantidade-valor" aria-live="polite">' +
+            estado.quickQuantidade + "</span>" +
+            '<button type="button" data-acao="quick-aumentar" aria-label="Aumentar quantidade">+</button>' +
+            "</div></div>") +
+        '<p class="quickview__erro" data-quick-erro role="alert"' +
+          (erro ? "" : " hidden") + ">" + escaparHTML(erro || "") + "</p>" +
+        '<div class="quickview__acoes">' +
+          (ehAchadinho
+            ? '<a class="button button--shopee quickview__botao-principal" href="' +
+              escaparHTML(produto.url && /^https?:\/\//i.test(produto.url)
+                ? produto.url : "https://shopee.com.br") +
+              '" target="_blank" rel="sponsored noopener noreferrer" data-acao="ver-oferta" data-id="' +
+              escaparHTML(produto.id) + '">Ver na Shopee ↗</a>'
+            : '<button type="button" class="button button--primary quickview__botao-principal" data-acao="quick-adicionar">' +
+              '<svg class="icon" aria-hidden="true"><use href="#icon-carrinho"/></svg>' +
+              "Adicionar ao carrinho</button>") +
+          '<button type="button" class="quickview__detalhes" data-acao="quick-detalhes">Ver todos os detalhes</button>' +
+        "</div>" +
+      "</div></div>";
+    restaurar();
+  }
+
+  function abrirQuickView(tipo, id) {
+    var produto = buscarProduto(tipo, id);
+    if (!produto || produto.esgotado) return;
+    var janela = $("#quickview");
+    if (!janela) { abrirModal(tipo, id); return; }
+    estado.quickProduto = produto;
+    estado.quickFoto = 0;
+    estado.quickCor = estado.cardCores[produto.id] ||
+      (produto.cores.length === 1 ? produto.cores[0].nome : null);
+    estado.quickTamanho = produto.tamanhos.length === 1
+      ? produto.tamanhos[0].nome : null;
+    estado.quickQuantidade = 1;
+    registrarVisto(produto);
+    renderizarQuickView();
+    janela.hidden = false;
+    janela.setAttribute("aria-hidden", "false");
+    abrirPainelVisual(janela);
+    document.body.classList.add("sem-rolagem", "sem-scroll");
+    var fechar = $(".quickview__fechar", janela);
+    if (fechar) fechar.focus();
+  }
+
+  function fecharQuickView() {
+    var janela = $("#quickview");
+    estado.quickProduto = null;
+    if (!janela) return;
+    janela.setAttribute("aria-hidden", "true");
+    fecharPainelVisual(janela, function () { janela.hidden = true; });
+    if (!algumPainelAberto() && !telaAtualEh("produto")) {
+      document.body.classList.remove("sem-rolagem", "sem-scroll");
+    }
+  }
+
+  function quickViewAberta() {
+    var janela = $("#quickview");
+    return !!(janela && !janela.hidden && estado.quickProduto);
+  }
+
+  function confirmarAdicaoQuick() {
+    var produto = estado.quickProduto;
+    if (!produto || produto.tipo !== "proprio") return; // achadinho nunca entra
+    var falta = faltandoEscolhas(produto, estado.quickCor,
+      estado.quickTamanho);
+    if (falta) {
+      renderizarQuickView(falta);
+      mostrarToast(falta, true);
+      var erroEl = $("[data-quick-erro]");
+      if (erroEl && erroEl.scrollIntoView) {
+        erroEl.scrollIntoView({ block: "nearest" });
+      }
+      return; // NÃO adiciona sem cor + tamanho
+    }
+    adicionarAoCarrinho(produto, estado.quickTamanho, estado.quickCor,
+      estado.quickQuantidade);
+    fecharQuickView();
+    mostrarMiniResumo(produto.nome); // confirmação visual + contador
+  }
+
+  /* ------------- Frete por CEP (interface, valores de EXEMPLO) -------------
+     Sem transportadora de verdade: estima por região do CEP e marca
+     "exemplo" em toda resposta. O valor real é confirmado no WhatsApp. */
+  function calcularFreteCep() {
+    var campo = $("[data-frete-cep-campo]", el.modal);
+    var resultado = $("[data-frete-cep-resultado]", el.modal);
+    if (!campo || !resultado) return;
+    var digitos = String(campo.value || "").replace(/\D/g, "");
+    if (digitos.length !== 8) {
+      resultado.textContent =
+        "Digite o CEP com 8 números (ex.: 01310-100) para calcular.";
+      resultado.classList.add("is-erro");
+      campo.focus();
+      return;
+    }
+    campo.value = digitos.slice(0, 5) + "-" + digitos.slice(5);
+    resultado.classList.remove("is-erro");
+    var regiao = Number(digitos.charAt(0));
+    var tabela = [
+      { frete: 1490, prazo: "2 a 4 dias úteis" },   // 0 SP capital/região
+      { frete: 1690, prazo: "3 a 5 dias úteis" },   // 1 SP interior
+      { frete: 1890, prazo: "3 a 6 dias úteis" },   // 2 RJ/ES
+      { frete: 1990, prazo: "4 a 7 dias úteis" },   // 3 MG
+      { frete: 2290, prazo: "4 a 8 dias úteis" },   // 4 BA/SE
+      { frete: 2590, prazo: "5 a 9 dias úteis" },   // 5 PE/AL/PB/RN
+      { frete: 2790, prazo: "6 a 10 dias úteis" },  // 6 CE/PI/MA/PA/AP/AM/AC/RR
+      { frete: 2490, prazo: "5 a 9 dias úteis" },   // 7 DF/GO/TO/MT/MS/RO
+      { frete: 2190, prazo: "4 a 7 dias úteis" },   // 8 PR/SC
+      { frete: 2390, prazo: "5 a 8 dias úteis" }    // 9 RS
+    ];
+    var opcao = tabela[regiao] || tabela[5];
+    var subtotal = estado.modalProduto
+      ? precoVariacao(estado.modalProduto, estado.modalTamanho,
+          estado.modalCor) * estado.modalQuantidade : 0;
+    var gratis = subtotal >= META_FRETE_GRATIS;
+    resultado.innerHTML =
+      "Para o CEP <strong>" + escaparHTML(campo.value) + "</strong>: " +
+      (gratis
+        ? "<strong>frete grátis</strong> neste pedido (exemplo)"
+        : "frete de <strong>" + formatarPreco(opcao.frete) +
+          "</strong> (exemplo)") +
+      " · prazo estimado de " + opcao.prazo + " (exemplo). " +
+      "Valor e prazo reais são confirmados no WhatsApp antes de fechar.";
+  }
+
+  /* ------------- Vídeos curtos: sistema criado, PARADO -------------
+     VIDEOS em produtos.js com video vazio = placeholder elegante com
+     poster + play decorativo, SEM autoplay e sem tocar nada. Quando
+     video tiver caminho, vira <video controls preload="none"> e só
+     toca quando a pessoa apertar o play. */
+  function renderizarVideos() {
+    var trilho = $("[data-videos-trilho]");
+    if (!trilho) return;
+    var itens = videosBrutos.map(function (v) {
+      if (!v || typeof v !== "object") return null;
+      var produto = buscarProduto(v.tipo === "achadinho"
+        ? "achadinho" : "proprio", v.produtoId);
+      if (!produto) return null;
+      return { dados: v, produto: produto };
+    }).filter(Boolean);
+    var secao = $("#videos");
+    if (!itens.length) { if (secao) secao.hidden = true; return; }
+    trilho.innerHTML = itens.map(function (item) {
+      var v = item.dados, produto = item.produto;
+      var poster = v.poster || produto.imagem || "";
+      var midia = v.video
+        ? '<video class="video-card__midia" controls preload="none"' +
+          (poster ? ' poster="' + escaparHTML(poster) + '"' : "") +
+          ' playsinline src="' + escaparHTML(v.video) + '"></video>'
+        : '<button type="button" class="video-card__placeholder" data-acao="video-placeholder"' +
+          ' aria-label="Vídeo de ' + escaparHTML(produto.nome) + ' em breve">' +
+          '<img src="' + escaparHTML(poster) + '" alt="" loading="lazy" decoding="async">' +
+          '<span class="video-card__play" aria-hidden="true">▶</span>' +
+          '<span class="video-card__breve">Vídeo em breve</span></button>';
+      return '<article class="video-card">' + midia +
+        '<button type="button" class="video-card__produto" data-acao="abrir-quickview"' +
+        ' data-tipo="' + produto.tipo + '" data-id="' +
+        escaparHTML(produto.id) + '" aria-label="Espiar ' +
+        escaparHTML(produto.nome) + '">' +
+        '<span class="video-card__nome">' + escaparHTML(produto.nome) +
+        '</span><span class="video-card__preco">' + precoTexto(produto) +
+        "</span></button></article>";
+    }).join("");
+  }
+
   /* --------------------------------- Carrinho ------------------------------- */
 
   function adicionarAoCarrinho(produto, tamanho, cor, quantidade) {
@@ -2169,17 +2561,37 @@
     renderizarCarrinho();
   }
 
+  /* Seleção obrigatória: diz exatamente o que falta (cor, tamanho
+     ou os dois) e NÃO adiciona. Indisponível também bloqueia. */
+  function faltandoEscolhas(produto, cor, tamanho) {
+    var falta = [];
+    if (produto.cores.length && !cor) falta.push("a cor");
+    if (produto.tamanhos.length && !tamanho) falta.push("o tamanho");
+    if (falta.length) {
+      return "Falta escolher " + falta.join(" e ") +
+        " para adicionar ao carrinho.";
+    }
+    var corObj = produto.cores.filter(function (c) {
+      return c.nome === cor;
+    })[0];
+    if (cor && corObj && !corObj.disponivel) {
+      return "A cor " + cor + " está indisponível. Escolha outra cor.";
+    }
+    var tamObj = produto.tamanhos.filter(function (t) {
+      return t.nome === tamanho;
+    })[0];
+    if (tamanho && tamObj && !tamObj.disponivel) {
+      return "O tamanho " + tamanho +
+        " está indisponível. Escolha outro tamanho.";
+    }
+    return null;
+  }
+
   function confirmarAdicao() {
     var produto = estado.modalProduto;
     if (!produto || produto.tipo !== "proprio") return; // achadinho nunca entra no carrinho
-    if (produto.tamanhos.length && !estado.modalTamanho) {
-      erroModal("Escolha um tamanho para continuar. 👙");
-      return;
-    }
-    if (produto.cores.length && !estado.modalCor) {
-      erroModal("Escolha uma cor para continuar. 🎨");
-      return;
-    }
+    var falta = faltandoEscolhas(produto, estado.modalCor, estado.modalTamanho);
+    if (falta) { erroModal(falta); return; }
     adicionarAoCarrinho(produto, estado.modalTamanho, estado.modalCor,
       estado.modalQuantidade);
     fecharModal(); /* volta para a tela de onde veio */
@@ -2217,14 +2629,8 @@
   function validarEscolhasModal() {
     var produto = estado.modalProduto;
     if (!produto || produto.tipo !== "proprio") return null;
-    if (produto.tamanhos.length && !estado.modalTamanho) {
-      erroModal("Escolha um tamanho para continuar. 👙");
-      return null;
-    }
-    if (produto.cores.length && !estado.modalCor) {
-      erroModal("Escolha uma cor para continuar. 🎨");
-      return null;
-    }
+    var falta = faltandoEscolhas(produto, estado.modalCor, estado.modalTamanho);
+    if (falta) { erroModal(falta); return null; }
     return produto;
   }
   function pedirAgoraWhatsApp() {
@@ -2746,7 +3152,7 @@
     /* Sugestao: foto + nome, SEM preco (pedido do Edvaldo). */
     return '<button type="button" class="resultado-busca item-entrando"' +
       estiloEntrada(indice) +
-      ' data-acao="abrir-modal" data-tipo="' + produto.tipo + '" data-id="' +
+      ' data-acao="abrir-quickview" data-tipo="' + produto.tipo + '" data-id="' +
       escaparHTML(produto.id) + '">' +
       '<span class="resultado-busca__foto">' + foto + "</span>" +
       '<span class="resultado-busca__texto">' +
@@ -3417,14 +3823,21 @@
 
     var grade = $("#categoria-pagina-grade");
     if (grade) {
+      /* Ofertas (painel tipo AMARO): lista lateral. As demais
+         categorias seguem em grade, como a vitrine principal. */
+      var ehOfertas = normalizar(nome) === "ofertas";
+      grade.classList.toggle("lista-lateral", ehOfertas);
+      grade.classList.toggle("products-grid", !ehOfertas);
       grade.innerHTML =
         disponiveis.map(function (p, i) {
-          return p.tipo === "achadinho" ? cardAchadinhoHTML(p, false, i) : cardProprioHTML(p, false, i);
+          return ehOfertas ? listaLateralHTML(p, false, i)
+            : p.tipo === "achadinho" ? cardAchadinhoHTML(p, false, i) : cardProprioHTML(p, false, i);
         }).join("") +
         indisponiveis.map(function (p, i) {
-          return p.tipo === "achadinho"
-            ? cardAchadinhoHTML(p, true, disponiveis.length + i)
-            : cardProprioHTML(p, true, disponiveis.length + i);
+          return ehOfertas ? listaLateralHTML(p, true, disponiveis.length + i)
+            : p.tipo === "achadinho"
+              ? cardAchadinhoHTML(p, true, disponiveis.length + i)
+              : cardProprioHTML(p, true, disponiveis.length + i);
         }).join("");
     }
     var vazio = $("#categoria-pagina-vazio");
@@ -3606,20 +4019,20 @@
     if (normalizar(nome) === "achadinhos da shopee") {
       info = { descricao: "Os melhores achados, com preços incríveis! " +
         "Ao clicar, você compra direto na Shopee.",
-        imagem: "assets/ofertas.jpg", posicao: "center 30%" };
+        imagem: "assets/novo/cat-ofertas.webp", posicao: "center 25%" };
     } else if (normalizar(nome) === "loja propria") {
       info = { descricao: "Produtos selecionados com todo carinho para você!",
-        imagem: "assets/loja-propria.jpg", posicao: "center 35%" };
+        imagem: "assets/novo/hero-1.webp", posicao: "center 25%" };
     } else if (normalizar(nome) === "destaques da loja") {
       info = { descricao: "Seleção da vitrine de teste, reunida para você.",
-        imagem: "assets/hero.jpg", posicao: "72% 18%" };
+        imagem: "assets/novo/hero-1.webp", posicao: "center 25%" };
     } else if (normalizar(nome) === "kits") {
       info = { descricao: "Kits com a conta fechada: total do kit e quanto sai cada peça.",
-        imagem: "assets/hero.jpg", posicao: "72% 18%" };
+        imagem: "assets/novo/hero-3.webp", posicao: "center 25%" };
     }
     if (!info.descricao && !ehVistaEspecial(nome)) {
       info = { descricao: "Coleção por ocasião, montada das peças do catálogo.",
-        imagem: info.imagem || "assets/hero.jpg", posicao: "center 25%" };
+        imagem: info.imagem || "assets/novo/hero-2.webp", posicao: "center 25%" };
     }
     var grupoOrigem = $("[data-categoria-origem]");
     if (grupoOrigem) grupoOrigem.hidden = ehVistaEspecial(nome);
@@ -3807,10 +4220,9 @@
     var itens = itensFavoritos();
     var grade = $("#favoritos-pagina-grade");
     if (grade) {
+      /* Lista de desejos é painel de lista: formato lateral AMARO. */
       grade.innerHTML = itens.map(function (produto, i) {
-        return produto.tipo === "achadinho"
-          ? cardAchadinhoHTML(produto, false, i)
-          : cardProprioHTML(produto, false, i);
+        return listaLateralHTML(produto, false, i);
       }).join("");
       grade.hidden = itens.length === 0;
     }
@@ -4498,10 +4910,9 @@
     if (!secao || !grade) return;
     var vistos = produtosVistos().slice(0, 8);
     secao.hidden = !vistos.length;
+    /* Histórico/vistos: lista lateral AMARO, não grade. */
     grade.innerHTML = vistos.map(function (produto, i) {
-      return produto.tipo === "achadinho"
-        ? cardAchadinhoHTML(produto, false, i)
-        : cardProprioHTML(produto, false, i);
+      return listaLateralHTML(produto, false, i);
     }).join("");
   }
   var FAQ_CATEGORIAS = [
@@ -5020,6 +5431,79 @@
           abrirModal(alvo.getAttribute("data-tipo") || "proprio",
             alvo.getAttribute("data-id"));
           return;
+        case "abrir-quickview":
+          if (estado.busca.trim()) registrarBuscaRecente(estado.busca);
+          fecharBusca();
+          abrirQuickView(alvo.getAttribute("data-tipo") || "proprio",
+            alvo.getAttribute("data-id"));
+          return;
+        case "fechar-quickview":
+          fecharQuickView();
+          return;
+        case "quick-foto":
+          estado.quickFoto = parseInt(alvo.getAttribute("data-valor"), 10) || 0;
+          renderizarQuickView();
+          return;
+        case "quick-foto-antes":
+          estado.quickFoto -= 1;
+          renderizarQuickView();
+          return;
+        case "quick-foto-depois":
+          estado.quickFoto += 1;
+          renderizarQuickView();
+          return;
+        case "quick-cor":
+          estado.quickCor = alvo.getAttribute("data-valor");
+          if (estado.quickProduto) {
+            estado.cardCores[estado.quickProduto.id] = estado.quickCor;
+          }
+          renderizarQuickView();
+          return;
+        case "quick-tamanho":
+          estado.quickTamanho = alvo.getAttribute("data-valor");
+          renderizarQuickView();
+          return;
+        case "quick-aumentar":
+          estado.quickQuantidade = Math.min(QUANTIDADE_MAXIMA,
+            estado.quickQuantidade + 1);
+          renderizarQuickView();
+          return;
+        case "quick-diminuir":
+          estado.quickQuantidade = Math.max(1, estado.quickQuantidade - 1);
+          renderizarQuickView();
+          return;
+        case "quick-adicionar":
+          confirmarAdicaoQuick();
+          return;
+        case "quick-detalhes": {
+          var qp = estado.quickProduto;
+          if (qp) {
+            var escolhas = { cor: estado.quickCor,
+              tamanho: estado.quickTamanho,
+              quantidade: estado.quickQuantidade };
+            fecharQuickView();
+            abrirModal(qp.tipo, qp.id, escolhas);
+          }
+          return;
+        }
+        case "card-cor": {
+          var idCor = alvo.getAttribute("data-id");
+          var valorCor = alvo.getAttribute("data-valor");
+          if (estado.cardCores[idCor] === valorCor) {
+            delete estado.cardCores[idCor]; // tocar de novo desmarca
+          } else {
+            estado.cardCores[idCor] = valorCor;
+          }
+          renderizarGrades();
+          renderizarPaginaCategoria();
+          return;
+        }
+        case "calcular-frete":
+          calcularFreteCep();
+          return;
+        case "video-placeholder":
+          mostrarToast("Vídeos em breve 💗 Toque no nome da peça para espiar as fotos.");
+          return;
         case "galeria-foto":
           galeriaInteragindo = false;
           irParaFoto(parseInt(alvo.getAttribute("data-indice"), 10) || 0, true);
@@ -5295,6 +5779,7 @@
         return;
       }
       if (evento.key === "Escape") {
+        if (quickViewAberta()) { fecharQuickView(); return; }
         var zoomAberto = $("#zoom-foto");
         if (zoomAberto && painelAberto(zoomAberto)) {
           fecharZoomFoto();
@@ -5371,6 +5856,13 @@
     ligarSacolaExtras();
     renderizarFiltros();
     renderizarGrades();
+    renderizarVideos();
+    var campoCep = $("[data-frete-cep-campo]");
+    if (campoCep) {
+      campoCep.addEventListener("keydown", function (ev) {
+        if (ev.key === "Enter") { ev.preventDefault(); calcularFreteCep(); }
+      });
+    }
     renderizarCarrinho();
     atualizarContadores();
     ligarEventos();
@@ -5398,6 +5890,8 @@
     fecharContato: fecharContato,
     fecharCarrinho: fecharCarrinho,
     abrirProduto: abrirModal,
+    abrirQuickView: abrirQuickView,
+    fecharQuickView: fecharQuickView,
     aplicarCategoria: function (nome) { abrirPaginaCategoria(nome, "todas"); },
     abrirCategoria: abrirPaginaCategoria,
     fecharCategoria: function () { fecharPaginaCategoria(); },
@@ -5585,11 +6079,9 @@
       document.body.classList.contains("em-favoritos");
   }
   function iniciarAutoplay() {
+    /* SEM rolagem automática (regra do Edvaldo): categorias só se
+       movem com o dedo/mouse/teclado, nunca sozinhas. */
     pararAutoplay();
-    if (mqCalmo.matches || document.hidden || interagindo) return;
-    timer = window.setInterval(function () {
-      if (!homeOculta()) avancar(); /* pausa com a home oculta */
-    }, 3000);
   }
   function pausarEretomar() {
     pararAutoplay();

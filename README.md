@@ -14,11 +14,26 @@ Site de vitrine em HTML/CSS/JS puro, sem servidor e sem banco de dados, feito pa
 ## O que tem nesta versão
 
 - Home enxuta, só o essencial que vende (reorganização de 2026-12-16): **hero de destaques arrastável** em loop circular (dedo/setinhas/pontinhos, **sem autoplay** — o Edvaldo mandou voltar), faixa de confiança fina, **Por categoria**, **Destaques da loja**, **O que você procura?** (atalhos certeiros), **Comprar por ocasião**, vistos recentemente (se houver) e cards de entrada **Achadinhos da Shopee** + **Ajuda e trocas**. Nada de página infinita: guia de tamanho é **molde compacto sobre a tela** (simula, escolhe a categoria e vê as peças no tamanho, sem rolar a página) e benefícios/quem vende/FAQ/newsletter vivem na **tela própria Ajuda e sobre**, aberta com a animação leve de troca de tela e voltar à mesma tela. Texto curto e direto na vitrine; detalhe longo só onde a pessoa foi procurar (FAQ/políticas abertos por ela).
-- Catálogo fictício completo: **48 produtos próprios** (8 por categoria: Lingerie, Calcinhas, Pijamas, Roupas, Bodies, Acessórios) + **18 achadinhos** (3 por categoria), com tamanhos P/M/G/GG/Único, disponibilidade por tamanho, preços de exemplo por categoria (com variação por tamanho/cor em alguns itens) e ilustrações vetoriais próprias em `assets/catalogo/` — trocar por fotos autorizadas quando os produtos forem reais.
+- Catálogo fictício completo: **48 produtos próprios** (8 por categoria: Lingerie, Calcinhas, Pijamas, Roupas, Bodies, Acessórios) + **18 achadinhos** (3 por categoria), com tamanhos P/M/G/GG/Único, disponibilidade por tamanho e preços de exemplo por categoria (com variação por tamanho/cor em alguns itens). Fotos de exemplo geradas em `assets/novo/` (hero, categorias e conjunto de 4 por categoria) — trocar por fotos autorizadas quando os produtos forem reais.
 - Funções da pesquisa de lojas famosas (2026-12-16): guia de medidas por peça + como medir + fita para imprimir, molde "Descubra seu tamanho" com "meu tamanho" salvo no navegador e botão "Ver peças no meu tamanho" por categoria, selo de origem Loja Própria × Achadinhos, barra de benefícios/selos de confiança, trocas/higiene + FAQ com perguntas prontas no WhatsApp, filtros de lingerie (bojo/aro/modelo/tecido/sustentação/plus/só disponíveis) com chips removíveis, "Complete o conjunto" e kits com preço por peça, "Pedir agora no WhatsApp" separado da sacola, barra fixa no produto, breadcrumb, ficha técnica, galeria com zoom, barra de frete grátis/brinde e cupom de primeira compra (**valores de exemplo, a confirmar pela dona** — centralizados no topo do `app.js`), busca completa com sugestões foto+nome sem preço e sinônimos, coleções por ocasião, menu em 2 níveis, "Avise-me" por tamanho, vistos recentemente, lista de desejos compartilhável, embalagem discreta/presente, guias educativos curtos na tela de ajuda e bloco "Quem vende" (identidade de exemplo). **Vale-presente removido a pedido do Edvaldo (2026-12-16) — não recolocar.**
 - Sacola no navegador com grupos separados (achadinho nunca entra no total), persistente, e finalização simulada pelo WhatsApp (número fictício) só para produtos próprios. Benefício da loja própria nunca vale para Achadinhos/Shopee.
 - Sem avaliações (loja começando), coração só dentro do produto, preço exato por tamanho/cor (faixa exata no card quando varia), `noindex` ligado enquanto for teste.
-- Fora desta versão (fase backend, sem simular): checkout Pix/cartão, frete por CEP, login Google, banco/pedidos/estoque, painel da dona, avaliações verificadas e provador com IA.
+- Fora desta versão (fase backend, sem simular): checkout Pix/cartão, frete real por transportadora (a interface de CEP existe, com valores de **exemplo** marcados), login Google, banco/pedidos/estoque, painel da dona, avaliações verificadas e provador com IA.
+
+## Rodada AMARO — funcionamento (2026-12-16, noite)
+
+Referência só de **funcionamento** (nada de marca/foto/texto copiados):
+
+- **Identidade nova:** vermelho (ação/botões/destaques) + branco predominante + vinho sofisticado/secundário, consistente no site inteiro; o rosa predominante saiu.
+- **Imagens novas** em `assets/novo/`: `hero-1..3.webp` (hero de destaques arrastável, **sem autoplay**), `cat-{lingerie,calcinhas,pijamas,roupas,bodies,acessorios,ofertas}.webp` (categorias em foto circular, sem ícone) e `prod-<categoria>-1..4.webp` atribuídas por ordem dentro da categoria (achadinhos reutilizam o conjunto; galeria de cada item = as 4 fotos do conjunto, começando na foto dele). Catálogo intacto: 48 próprios + 18 achadinhos fictícios.
+- **Card que decide:** foto, nome, **seletor de cores clicável** (indisponível riscada; a cor do card já entra escolhida na quick view), preço riscado, preço promocional, **% de desconto**, Pix/parcelas de exemplo e botão **Adicionar**.
+- **Quick view** ao clicar na foto/nome/Adicionar (e na busca e nos vídeos): janela sobre a página, sem redirecionar — celular painel expansível de baixo para cima (94% da tela), PC modal centralizado; galeria com setas/miniaturas/contador 1/4, nome, preços/desconto, cor+tamanho+quantidade, fechar, **“Adicionar ao carrinho” grande e centralizado** (60–62px, fonte 17,5–18,5px) e **“Ver todos os detalhes”** também grande/centralizado, os dois **fixos no rodapé do painel** (visíveis na abertura, sem corte pelo fim da tela — reforço expresso do Edvaldo, conferido em 360/390/430px e PC). “Ver todos os detalhes” abre a página completa preservando cor/tamanho/quantidade.
+- **Seleção obrigatória** cor+tamanho+quantidade no card rápido/quick view/produto: sem escolher, **não adiciona** e avisa certeiro o que falta (“Falta escolher a cor e o tamanho…”); indisponível riscado/esmaecido e bloqueado. Achadinhos nunca entram no carrinho (**Ver na Shopee**).
+- **Carrinho sem recarregar:** contador, confirmação visual (mini-resumo), variações preservadas, totais automáticos, alterar quantidade/remover; finalização pelo WhatsApp mantida (número de exemplo).
+- **Página completa do produto:** galeria 1/4, descrição, preços/pagamento, cores/tamanhos, guia de medidas (molde), disponibilidade, **frete por CEP funcionando como interface** (valores/prazos de **exemplo** marcados, sem fingir transportadora; achadinho não mostra), entrega/troca, adicionar, selos curtos, comprar pelo WhatsApp, coração só dentro do produto.
+- **Vídeos curtos criados, mas PARADOS:** seção “Vídeos da loja” em carrossel, card com nome+preço sobre placeholder elegante (poster `prod-*` + play decorativo + “Vídeo em breve”), **sem autoplay e sem vídeo tocando**; tocar no placeholder avisa “vídeos em breve” e tocar no produto abre a quick view. Estrutura pronta em `VIDEOS` (`produtos.js`, campo `video` vazio): preencher o caminho depois e o app mostra `<video controls preload="none">`, que só toca no toque da pessoa.
+- **Preservado:** molde “Descobrir meu tamanho” perto dos destaques (ao voltar não reaparece), busca foto+nome sem preço, favoritos, cookies/persistência, Achadinhos fora da home como produtos + selo de origem, vale-presente fora, `noindex`, sem avaliações inventadas, sem urgência falsa, benefício da loja própria nunca para Achadinhos, menos texto/solução rápida, telas separadas com animação leve e **nada de rolagem automática** (o carrossel de categorias também parou de andar sozinho — só dedo/mouse/teclado).
+- **Testes desta rodada:** jsdom 53/53 (quick view abre/fecha/galeria, seleção obrigatória bloqueia, carrinho sincroniza, achadinho fora, vídeos parados, CEP, sem autoplay em 3,6s) + Chromium real medindo proporção em **360/390/430/1280px** (botões 60–62px, fontes 17,5–18,5/16,5–17,5px, frases inteiras e centralizadas, visíveis na abertura, zero rolagem horizontal, imagens carregando) + prints conferidos (home, quick view, vídeos, categoria, produto).
 
 ## Como visualizar localmente
 
@@ -90,12 +105,17 @@ site/
   clicar leva à página da categoria. No painel: trocar foto/textos, reordenar,
   adicionar/remover banners.
 - **`CATEGORIAS`** — `{ nome, icone, imagem, posicao, descricao, virtual }`.
-  `imagem` é a foto do cartão no menu (três risquinhos) e no mega-menu do PC;
-  `descricao` aparece no topo da página da categoria. `virtual: true` =
-  página montada por regra: **Novidades** (todos, do mais novo ao mais antigo)
-  e **Ofertas** (desconto real via `precoAntigo`/`selo` + achadinhos).
-  Calcinhas/Acessórios usam fotos de ambiente da loja como provisórias —
-  trocar por fotos próprias no painel.
+  `imagem` (`assets/novo/cat-*.webp`) é a foto circular de “Por categoria”,
+  do cartão no menu (três risquinhos), do mega-menu do PC e do topo da página
+  da categoria; `descricao` aparece no topo da página da categoria.
+  `virtual: true` = página montada por regra: **Novidades** (todos, do mais
+  novo ao mais antigo) e **Ofertas** (desconto real via
+  `precoAntigo`/`selo` + achadinhos).
+- **`VIDEOS`** — carrossel de vídeos curtos, **parado**: cada item
+  `{ id, produtoId, tipo, titulo, poster, video }` com `video: ""` mostra
+  placeholder (poster + play decorativo, sem autoplay). Para ligar um vídeo,
+  preencher `video` com o caminho/URL do arquivo curto — ele só toca quando a
+  pessoa apertar o play (`controls preload="none"`).
 - **Produtos** — `cores[]` e `tamanhos[]` alimentam "Filtrar e ordenar" da
   página da categoria (cor com contagem, botões de tamanho, faixa de preço;
   quem não tem o tamanho escolhido aparece esmaecido com selo
@@ -108,16 +128,16 @@ site/
   preencher os campos no painel quando os anúncios reais entrarem.
 
 
-## Design (comparativo de lojas famosas, 2026-12-16)
+## Design (rodada AMARO, 2026-12-16 — substitui o comparativo anterior)
 
-Fundo off-white rosado em ~90% da página com vinho como acento e gradiente
-só como exceção (nunca atrás de produto); script só numa palavra, Playfair
-só em título grande, Poppins em preço/botão/texto; card 4:5 com bolinhas
-de cor, tamanhos disponíveis e preço forte (sem coração no card — coração
-só dentro do produto); produto com "por que você vai amar", regra de
-caimento, medidas em cm, políticas sob o botão e comparativo entre
-modelos; navegação por necessidade (com/sem bojo, com/sem aro, fio,
-cintura alta, kit); rodapé e políticas completos com identidade de
+**Vermelho** para ação/botões/destaques, **branco** predominante e **vinho**
+sofisticado/secundário; rosa predominante fora. Script só numa palavra,
+Playfair só em título grande, Poppins em preço/botão/texto; card 4:5 com
+seletor de cores, tamanhos disponíveis, preço forte e % de desconto (sem
+coração no card — coração só dentro do produto); produto com "por que você
+vai amar", regra de caimento, medidas em cm, políticas sob o botão e
+comparativo entre modelos; navegação por necessidade (com/sem bojo, com/sem
+aro, fio, cintura alta, kit); rodapé e políticas completos com identidade de
 exemplo a preencher. Aviso de **cookies e armazenamento do navegador**:
 sacola, favoritos, meu tamanho, vistos e buscas recentes ficam no
 aparelho da cliente (localStorage), sem rastreamento de terceiros.

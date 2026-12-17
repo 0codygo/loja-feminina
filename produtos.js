@@ -25,44 +25,28 @@
 
 const BANNERS_HERO = [
   {
-    imagem: "assets/hero.jpg",
-    posicao: "72% 18%",
+    imagem: "assets/novo/hero-1.webp",
+    posicao: "center 25%",
     titulo: "Seu estilo, sua essência",
     subtitulo: "Lingerie, moda feminina e muito mais para você se sentir ainda mais incrível!",
     categoria: "Lingerie",
     botao: "Explorar coleção"
   },
   {
-    imagem: "assets/produto-pijama.jpg",
-    posicao: "center 22%",
+    imagem: "assets/novo/hero-2.webp",
+    posicao: "center 25%",
     titulo: "Leveza para dormir",
     subtitulo: "Pijamas acetinados e camisolas fresquinhas, do seu jeitinho.",
     categoria: "Pijamas",
     botao: "Ver pijamas"
   },
   {
-    imagem: "assets/produto-robe.jpg",
-    posicao: "center 22%",
-    titulo: "Toque de elegância",
-    subtitulo: "Robes e peças fluidas para compor o seu momento.",
-    categoria: "Roupas",
-    botao: "Ver roupas"
-  },
-  {
-    imagem: "assets/produto-body.jpg",
-    posicao: "center 22%",
+    imagem: "assets/novo/hero-3.webp",
+    posicao: "center 25%",
     titulo: "Renda que valoriza",
     subtitulo: "Bodies versáteis, sozinhos ou com o seu jeans favorito.",
     categoria: "Bodies",
     botao: "Ver bodies"
-  },
-  {
-    imagem: "assets/ofertas.jpg",
-    posicao: "78% 30%",
-    titulo: "Ofertas especiais",
-    subtitulo: "Achadinhos e preços que valem a pena, selecionados com carinho.",
-    categoria: "Ofertas",
-    botao: "Ver ofertas"
   }
 ];
 
@@ -70,58 +54,58 @@ const CATEGORIAS = [
   {
     nome: "Lingerie",
     icone: "👙",
-    imagem: "assets/catalogo/conjunto-aurora-de-renda.svg",
-    posicao: "center 42%",
+    imagem: "assets/novo/cat-lingerie.webp",
+    posicao: "center 25%",
     descricao: "Renda delicada e caimento que valoriza."
   },
   {
     nome: "Calcinhas",
     icone: "🩲",
-    imagem: "assets/catalogo/kit-3-calcinhas-brisa-de-algodao.svg",
-    posicao: "center 42%",
+    imagem: "assets/novo/cat-calcinhas.webp",
+    posicao: "center 25%",
     descricao: "Conforto macio para o dia a dia."
   },
   {
     nome: "Pijamas",
     icone: "🌙",
-    imagem: "assets/catalogo/pijama-cetim-aurora.svg",
-    posicao: "center 42%",
+    imagem: "assets/novo/cat-pijamas.webp",
+    posicao: "center 25%",
     descricao: "Leveza e frescor para dormir bem."
   },
   {
     nome: "Roupas",
     icone: "👗",
-    imagem: "assets/catalogo/vestido-slip-violeta-de-cetim.svg",
-    posicao: "center 42%",
+    imagem: "assets/novo/cat-roupas.webp",
+    posicao: "center 25%",
     descricao: "Peças fluidas e elegantes."
   },
   {
     nome: "Bodies",
     icone: "✨",
-    imagem: "assets/catalogo/body-aurora-de-renda.svg",
-    posicao: "center 42%",
+    imagem: "assets/novo/cat-bodies.webp",
+    posicao: "center 25%",
     descricao: "Versáteis, do íntimo ao look."
   },
   {
     nome: "Acessórios",
     icone: "🎀",
-    imagem: "assets/catalogo/cinta-liga-aurora-de-renda.svg",
-    posicao: "center 42%",
+    imagem: "assets/novo/cat-acessorios.webp",
+    posicao: "center 25%",
     descricao: "O toque final da produção."
   },
   {
     nome: "Ofertas",
     icone: "🏷️",
-    imagem: "assets/ofertas.jpg",
-    posicao: "center 30%",
+    imagem: "assets/novo/cat-ofertas.webp",
+    posicao: "center 25%",
     descricao: "Preços especiais e achadinhos.",
     virtual: true
   },
   {
     nome: "Novidades",
     icone: "🌸",
-    imagem: "assets/catalogo/pijama-jardim-estampado.svg",
-    posicao: "center 42%",
+    imagem: "assets/novo/hero-3.webp",
+    posicao: "center 25%",
     descricao: "O que chegou por último na loja.",
     virtual: true
   }
@@ -161,24 +145,27 @@ const PRODUTOS_PROPRIOS = [
         hex: "#d9b08c"
       }
     ],
-    imagem: "assets/catalogo/conjunto-aurora-de-renda.svg",
+    imagem: "assets/novo/prod-lingerie-1.webp",
     imagens: [
       {
-        src: "assets/catalogo/conjunto-aurora-de-renda.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Conjunto Aurora de Renda"
+        src: "assets/novo/prod-lingerie-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Conjunto Aurora de Renda (1 de 4)"
       },
       {
-        src: "assets/catalogo/conjunto-aurora-de-renda.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Conjunto Aurora de Renda"
+        src: "assets/novo/prod-lingerie-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Conjunto Aurora de Renda (2 de 4)"
       },
       {
-        src: "assets/catalogo/conjunto-aurora-de-renda.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Conjunto Aurora de Renda"
+        src: "assets/novo/prod-lingerie-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Conjunto Aurora de Renda (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-lingerie-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Conjunto Aurora de Renda (4 de 4)"
       }
     ],
     emoji: "👙",
@@ -242,24 +229,27 @@ const PRODUTOS_PROPRIOS = [
         hex: "#faf5ef"
       }
     ],
-    imagem: "assets/catalogo/sutia-serena-de-microfibra.svg",
+    imagem: "assets/novo/prod-lingerie-2.webp",
     imagens: [
       {
-        src: "assets/catalogo/sutia-serena-de-microfibra.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Sutiã Serena de Microfibra"
+        src: "assets/novo/prod-lingerie-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Sutiã Serena de Microfibra (1 de 4)"
       },
       {
-        src: "assets/catalogo/sutia-serena-de-microfibra.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Sutiã Serena de Microfibra"
+        src: "assets/novo/prod-lingerie-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Sutiã Serena de Microfibra (2 de 4)"
       },
       {
-        src: "assets/catalogo/sutia-serena-de-microfibra.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Sutiã Serena de Microfibra"
+        src: "assets/novo/prod-lingerie-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Sutiã Serena de Microfibra (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-lingerie-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Sutiã Serena de Microfibra (4 de 4)"
       }
     ],
     emoji: "👙",
@@ -325,24 +315,27 @@ const PRODUTOS_PROPRIOS = [
         hex: "#e8cfa8"
       }
     ],
-    imagem: "assets/catalogo/sutia-perola-com-bojo-removivel.svg",
+    imagem: "assets/novo/prod-lingerie-3.webp",
     imagens: [
       {
-        src: "assets/catalogo/sutia-perola-com-bojo-removivel.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Sutiã Pérola com Bojo Removível"
+        src: "assets/novo/prod-lingerie-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Sutiã Pérola com Bojo Removível (1 de 4)"
       },
       {
-        src: "assets/catalogo/sutia-perola-com-bojo-removivel.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Sutiã Pérola com Bojo Removível"
+        src: "assets/novo/prod-lingerie-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Sutiã Pérola com Bojo Removível (2 de 4)"
       },
       {
-        src: "assets/catalogo/sutia-perola-com-bojo-removivel.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Sutiã Pérola com Bojo Removível"
+        src: "assets/novo/prod-lingerie-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Sutiã Pérola com Bojo Removível (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-lingerie-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Sutiã Pérola com Bojo Removível (4 de 4)"
       }
     ],
     emoji: "👙",
@@ -404,24 +397,27 @@ const PRODUTOS_PROPRIOS = [
         hex: "#2b2430"
       }
     ],
-    imagem: "assets/catalogo/conjunto-violeta-de-renda.svg",
+    imagem: "assets/novo/prod-lingerie-4.webp",
     imagens: [
       {
-        src: "assets/catalogo/conjunto-violeta-de-renda.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Conjunto Violeta de Renda"
+        src: "assets/novo/prod-lingerie-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Conjunto Violeta de Renda (1 de 4)"
       },
       {
-        src: "assets/catalogo/conjunto-violeta-de-renda.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Conjunto Violeta de Renda"
+        src: "assets/novo/prod-lingerie-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Conjunto Violeta de Renda (2 de 4)"
       },
       {
-        src: "assets/catalogo/conjunto-violeta-de-renda.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Conjunto Violeta de Renda"
+        src: "assets/novo/prod-lingerie-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Conjunto Violeta de Renda (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-lingerie-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Conjunto Violeta de Renda (4 de 4)"
       }
     ],
     emoji: "👙",
@@ -485,24 +481,27 @@ const PRODUTOS_PROPRIOS = [
         hex: "#efa8bc"
       }
     ],
-    imagem: "assets/catalogo/sutia-brisa-de-algodao.svg",
+    imagem: "assets/novo/prod-lingerie-1.webp",
     imagens: [
       {
-        src: "assets/catalogo/sutia-brisa-de-algodao.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Sutiã Brisa de Algodão"
+        src: "assets/novo/prod-lingerie-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Sutiã Brisa de Algodão (1 de 4)"
       },
       {
-        src: "assets/catalogo/sutia-brisa-de-algodao.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Sutiã Brisa de Algodão"
+        src: "assets/novo/prod-lingerie-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Sutiã Brisa de Algodão (2 de 4)"
       },
       {
-        src: "assets/catalogo/sutia-brisa-de-algodao.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Sutiã Brisa de Algodão"
+        src: "assets/novo/prod-lingerie-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Sutiã Brisa de Algodão (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-lingerie-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Sutiã Brisa de Algodão (4 de 4)"
       }
     ],
     emoji: "👙",
@@ -567,24 +566,27 @@ const PRODUTOS_PROPRIOS = [
         hex: "#2b2430"
       }
     ],
-    imagem: "assets/catalogo/conjunto-lotus-de-tule-bordado.svg",
+    imagem: "assets/novo/prod-lingerie-2.webp",
     imagens: [
       {
-        src: "assets/catalogo/conjunto-lotus-de-tule-bordado.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Conjunto Lótus de Tule Bordado"
+        src: "assets/novo/prod-lingerie-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Conjunto Lótus de Tule Bordado (1 de 4)"
       },
       {
-        src: "assets/catalogo/conjunto-lotus-de-tule-bordado.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Conjunto Lótus de Tule Bordado"
+        src: "assets/novo/prod-lingerie-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Conjunto Lótus de Tule Bordado (2 de 4)"
       },
       {
-        src: "assets/catalogo/conjunto-lotus-de-tule-bordado.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Conjunto Lótus de Tule Bordado"
+        src: "assets/novo/prod-lingerie-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Conjunto Lótus de Tule Bordado (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-lingerie-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Conjunto Lótus de Tule Bordado (4 de 4)"
       }
     ],
     emoji: "👙",
@@ -650,24 +652,27 @@ const PRODUTOS_PROPRIOS = [
         hex: "#7a4a35"
       }
     ],
-    imagem: "assets/catalogo/sutia-ambar-de-sustentacao.svg",
+    imagem: "assets/novo/prod-lingerie-3.webp",
     imagens: [
       {
-        src: "assets/catalogo/sutia-ambar-de-sustentacao.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Sutiã Âmbar de Sustentação"
+        src: "assets/novo/prod-lingerie-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Sutiã Âmbar de Sustentação (1 de 4)"
       },
       {
-        src: "assets/catalogo/sutia-ambar-de-sustentacao.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Sutiã Âmbar de Sustentação"
+        src: "assets/novo/prod-lingerie-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Sutiã Âmbar de Sustentação (2 de 4)"
       },
       {
-        src: "assets/catalogo/sutia-ambar-de-sustentacao.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Sutiã Âmbar de Sustentação"
+        src: "assets/novo/prod-lingerie-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Sutiã Âmbar de Sustentação (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-lingerie-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Sutiã Âmbar de Sustentação (4 de 4)"
       }
     ],
     emoji: "👙",
@@ -730,24 +735,27 @@ const PRODUTOS_PROPRIOS = [
         hex: "#faf5ef"
       }
     ],
-    imagem: "assets/catalogo/top-jardim-de-renda.svg",
+    imagem: "assets/novo/prod-lingerie-4.webp",
     imagens: [
       {
-        src: "assets/catalogo/top-jardim-de-renda.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Top Jardim de Renda"
+        src: "assets/novo/prod-lingerie-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Top Jardim de Renda (1 de 4)"
       },
       {
-        src: "assets/catalogo/top-jardim-de-renda.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Top Jardim de Renda"
+        src: "assets/novo/prod-lingerie-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Top Jardim de Renda (2 de 4)"
       },
       {
-        src: "assets/catalogo/top-jardim-de-renda.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Top Jardim de Renda"
+        src: "assets/novo/prod-lingerie-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Top Jardim de Renda (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-lingerie-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Top Jardim de Renda (4 de 4)"
       }
     ],
     emoji: "👙",
@@ -811,24 +819,27 @@ const PRODUTOS_PROPRIOS = [
         hex: "#faf5ef"
       }
     ],
-    imagem: "assets/catalogo/calcinha-serena-biquini.svg",
+    imagem: "assets/novo/prod-calcinhas-1.webp",
     imagens: [
       {
-        src: "assets/catalogo/calcinha-serena-biquini.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Calcinha Serena Biquíni"
+        src: "assets/novo/prod-calcinhas-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Calcinha Serena Biquíni (1 de 4)"
       },
       {
-        src: "assets/catalogo/calcinha-serena-biquini.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Calcinha Serena Biquíni"
+        src: "assets/novo/prod-calcinhas-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Calcinha Serena Biquíni (2 de 4)"
       },
       {
-        src: "assets/catalogo/calcinha-serena-biquini.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Calcinha Serena Biquíni"
+        src: "assets/novo/prod-calcinhas-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Calcinha Serena Biquíni (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-calcinhas-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Calcinha Serena Biquíni (4 de 4)"
       }
     ],
     emoji: "🩲",
@@ -888,24 +899,27 @@ const PRODUTOS_PROPRIOS = [
         hex: "#7a1f3d"
       }
     ],
-    imagem: "assets/catalogo/calcinha-aurora-fio-de-renda.svg",
+    imagem: "assets/novo/prod-calcinhas-2.webp",
     imagens: [
       {
-        src: "assets/catalogo/calcinha-aurora-fio-de-renda.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Calcinha Aurora Fio de Renda"
+        src: "assets/novo/prod-calcinhas-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Calcinha Aurora Fio de Renda (1 de 4)"
       },
       {
-        src: "assets/catalogo/calcinha-aurora-fio-de-renda.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Calcinha Aurora Fio de Renda"
+        src: "assets/novo/prod-calcinhas-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Calcinha Aurora Fio de Renda (2 de 4)"
       },
       {
-        src: "assets/catalogo/calcinha-aurora-fio-de-renda.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Calcinha Aurora Fio de Renda"
+        src: "assets/novo/prod-calcinhas-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Calcinha Aurora Fio de Renda (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-calcinhas-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Calcinha Aurora Fio de Renda (4 de 4)"
       }
     ],
     emoji: "🩲",
@@ -969,24 +983,27 @@ const PRODUTOS_PROPRIOS = [
         hex: "#9aa0a6"
       }
     ],
-    imagem: "assets/catalogo/kit-3-calcinhas-brisa-de-algodao.svg",
+    imagem: "assets/novo/prod-calcinhas-3.webp",
     imagens: [
       {
-        src: "assets/catalogo/kit-3-calcinhas-brisa-de-algodao.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Kit 3 Calcinhas Brisa de Algodão"
+        src: "assets/novo/prod-calcinhas-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Kit 3 Calcinhas Brisa de Algodão (1 de 4)"
       },
       {
-        src: "assets/catalogo/kit-3-calcinhas-brisa-de-algodao.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Kit 3 Calcinhas Brisa de Algodão"
+        src: "assets/novo/prod-calcinhas-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Kit 3 Calcinhas Brisa de Algodão (2 de 4)"
       },
       {
-        src: "assets/catalogo/kit-3-calcinhas-brisa-de-algodao.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Kit 3 Calcinhas Brisa de Algodão"
+        src: "assets/novo/prod-calcinhas-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Kit 3 Calcinhas Brisa de Algodão (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-calcinhas-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Kit 3 Calcinhas Brisa de Algodão (4 de 4)"
       }
     ],
     emoji: "🩲",
@@ -1051,24 +1068,27 @@ const PRODUTOS_PROPRIOS = [
         hex: "#2b2430"
       }
     ],
-    imagem: "assets/catalogo/calcinha-perola-cintura-alta.svg",
+    imagem: "assets/novo/prod-calcinhas-4.webp",
     imagens: [
       {
-        src: "assets/catalogo/calcinha-perola-cintura-alta.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Calcinha Pérola Cintura Alta"
+        src: "assets/novo/prod-calcinhas-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Calcinha Pérola Cintura Alta (1 de 4)"
       },
       {
-        src: "assets/catalogo/calcinha-perola-cintura-alta.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Calcinha Pérola Cintura Alta"
+        src: "assets/novo/prod-calcinhas-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Calcinha Pérola Cintura Alta (2 de 4)"
       },
       {
-        src: "assets/catalogo/calcinha-perola-cintura-alta.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Calcinha Pérola Cintura Alta"
+        src: "assets/novo/prod-calcinhas-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Calcinha Pérola Cintura Alta (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-calcinhas-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Calcinha Pérola Cintura Alta (4 de 4)"
       }
     ],
     emoji: "🩲",
@@ -1128,24 +1148,27 @@ const PRODUTOS_PROPRIOS = [
         hex: "#faf5ef"
       }
     ],
-    imagem: "assets/catalogo/calcinha-jardim-de-renda.svg",
+    imagem: "assets/novo/prod-calcinhas-1.webp",
     imagens: [
       {
-        src: "assets/catalogo/calcinha-jardim-de-renda.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Calcinha Jardim de Renda"
+        src: "assets/novo/prod-calcinhas-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Calcinha Jardim de Renda (1 de 4)"
       },
       {
-        src: "assets/catalogo/calcinha-jardim-de-renda.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Calcinha Jardim de Renda"
+        src: "assets/novo/prod-calcinhas-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Calcinha Jardim de Renda (2 de 4)"
       },
       {
-        src: "assets/catalogo/calcinha-jardim-de-renda.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Calcinha Jardim de Renda"
+        src: "assets/novo/prod-calcinhas-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Calcinha Jardim de Renda (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-calcinhas-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Calcinha Jardim de Renda (4 de 4)"
       }
     ],
     emoji: "🩲",
@@ -1202,24 +1225,27 @@ const PRODUTOS_PROPRIOS = [
         hex: "#2b2430"
       }
     ],
-    imagem: "assets/catalogo/calcinha-violeta-fio-de-renda.svg",
+    imagem: "assets/novo/prod-calcinhas-2.webp",
     imagens: [
       {
-        src: "assets/catalogo/calcinha-violeta-fio-de-renda.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Calcinha Violeta Fio de Renda"
+        src: "assets/novo/prod-calcinhas-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Calcinha Violeta Fio de Renda (1 de 4)"
       },
       {
-        src: "assets/catalogo/calcinha-violeta-fio-de-renda.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Calcinha Violeta Fio de Renda"
+        src: "assets/novo/prod-calcinhas-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Calcinha Violeta Fio de Renda (2 de 4)"
       },
       {
-        src: "assets/catalogo/calcinha-violeta-fio-de-renda.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Calcinha Violeta Fio de Renda"
+        src: "assets/novo/prod-calcinhas-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Calcinha Violeta Fio de Renda (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-calcinhas-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Calcinha Violeta Fio de Renda (4 de 4)"
       }
     ],
     emoji: "🩲",
@@ -1284,24 +1310,27 @@ const PRODUTOS_PROPRIOS = [
         hex: "#efa8bc"
       }
     ],
-    imagem: "assets/catalogo/kit-5-calcinhas-essencial-sem-costura.svg",
+    imagem: "assets/novo/prod-calcinhas-3.webp",
     imagens: [
       {
-        src: "assets/catalogo/kit-5-calcinhas-essencial-sem-costura.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Kit 5 Calcinhas Essencial Sem Costura"
+        src: "assets/novo/prod-calcinhas-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Kit 5 Calcinhas Essencial Sem Costura (1 de 4)"
       },
       {
-        src: "assets/catalogo/kit-5-calcinhas-essencial-sem-costura.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Kit 5 Calcinhas Essencial Sem Costura"
+        src: "assets/novo/prod-calcinhas-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Kit 5 Calcinhas Essencial Sem Costura (2 de 4)"
       },
       {
-        src: "assets/catalogo/kit-5-calcinhas-essencial-sem-costura.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Kit 5 Calcinhas Essencial Sem Costura"
+        src: "assets/novo/prod-calcinhas-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Kit 5 Calcinhas Essencial Sem Costura (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-calcinhas-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Kit 5 Calcinhas Essencial Sem Costura (4 de 4)"
       }
     ],
     emoji: "🩲",
@@ -1370,24 +1399,27 @@ const PRODUTOS_PROPRIOS = [
         hex: "#2b2430"
       }
     ],
-    imagem: "assets/catalogo/calcinha-lotus-calecon.svg",
+    imagem: "assets/novo/prod-calcinhas-4.webp",
     imagens: [
       {
-        src: "assets/catalogo/calcinha-lotus-calecon.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Calcinha Lótus Caleçon"
+        src: "assets/novo/prod-calcinhas-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Calcinha Lótus Caleçon (1 de 4)"
       },
       {
-        src: "assets/catalogo/calcinha-lotus-calecon.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Calcinha Lótus Caleçon"
+        src: "assets/novo/prod-calcinhas-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Calcinha Lótus Caleçon (2 de 4)"
       },
       {
-        src: "assets/catalogo/calcinha-lotus-calecon.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Calcinha Lótus Caleçon"
+        src: "assets/novo/prod-calcinhas-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Calcinha Lótus Caleçon (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-calcinhas-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Calcinha Lótus Caleçon (4 de 4)"
       }
     ],
     emoji: "🩲",
@@ -1452,24 +1484,27 @@ const PRODUTOS_PROPRIOS = [
         hex: "#2b2430"
       }
     ],
-    imagem: "assets/catalogo/pijama-cetim-aurora.svg",
+    imagem: "assets/novo/prod-pijamas-1.webp",
     imagens: [
       {
-        src: "assets/catalogo/pijama-cetim-aurora.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Pijama Cetim Aurora"
+        src: "assets/novo/prod-pijamas-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Pijama Cetim Aurora (1 de 4)"
       },
       {
-        src: "assets/catalogo/pijama-cetim-aurora.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Pijama Cetim Aurora"
+        src: "assets/novo/prod-pijamas-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Pijama Cetim Aurora (2 de 4)"
       },
       {
-        src: "assets/catalogo/pijama-cetim-aurora.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Pijama Cetim Aurora"
+        src: "assets/novo/prod-pijamas-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Pijama Cetim Aurora (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-pijamas-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Pijama Cetim Aurora (4 de 4)"
       }
     ],
     emoji: "🌙",
@@ -1532,24 +1567,27 @@ const PRODUTOS_PROPRIOS = [
         hex: "#faf5ef"
       }
     ],
-    imagem: "assets/catalogo/camisola-serena-de-cetim.svg",
+    imagem: "assets/novo/prod-pijamas-2.webp",
     imagens: [
       {
-        src: "assets/catalogo/camisola-serena-de-cetim.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Camisola Serena de Cetim"
+        src: "assets/novo/prod-pijamas-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Camisola Serena de Cetim (1 de 4)"
       },
       {
-        src: "assets/catalogo/camisola-serena-de-cetim.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Camisola Serena de Cetim"
+        src: "assets/novo/prod-pijamas-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Camisola Serena de Cetim (2 de 4)"
       },
       {
-        src: "assets/catalogo/camisola-serena-de-cetim.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Camisola Serena de Cetim"
+        src: "assets/novo/prod-pijamas-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Camisola Serena de Cetim (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-pijamas-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Camisola Serena de Cetim (4 de 4)"
       }
     ],
     emoji: "🌙",
@@ -1612,24 +1650,27 @@ const PRODUTOS_PROPRIOS = [
         hex: "#efa8bc"
       }
     ],
-    imagem: "assets/catalogo/pijama-brisa-de-algodao.svg",
+    imagem: "assets/novo/prod-pijamas-3.webp",
     imagens: [
       {
-        src: "assets/catalogo/pijama-brisa-de-algodao.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Pijama Brisa de Algodão"
+        src: "assets/novo/prod-pijamas-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Pijama Brisa de Algodão (1 de 4)"
       },
       {
-        src: "assets/catalogo/pijama-brisa-de-algodao.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Pijama Brisa de Algodão"
+        src: "assets/novo/prod-pijamas-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Pijama Brisa de Algodão (2 de 4)"
       },
       {
-        src: "assets/catalogo/pijama-brisa-de-algodao.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Pijama Brisa de Algodão"
+        src: "assets/novo/prod-pijamas-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Pijama Brisa de Algodão (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-pijamas-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Pijama Brisa de Algodão (4 de 4)"
       }
     ],
     emoji: "🌙",
@@ -1690,24 +1731,27 @@ const PRODUTOS_PROPRIOS = [
         hex: "#2b2430"
       }
     ],
-    imagem: "assets/catalogo/camisola-violeta-de-renda.svg",
+    imagem: "assets/novo/prod-pijamas-4.webp",
     imagens: [
       {
-        src: "assets/catalogo/camisola-violeta-de-renda.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Camisola Violeta de Renda"
+        src: "assets/novo/prod-pijamas-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Camisola Violeta de Renda (1 de 4)"
       },
       {
-        src: "assets/catalogo/camisola-violeta-de-renda.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Camisola Violeta de Renda"
+        src: "assets/novo/prod-pijamas-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Camisola Violeta de Renda (2 de 4)"
       },
       {
-        src: "assets/catalogo/camisola-violeta-de-renda.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Camisola Violeta de Renda"
+        src: "assets/novo/prod-pijamas-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Camisola Violeta de Renda (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-pijamas-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Camisola Violeta de Renda (4 de 4)"
       }
     ],
     emoji: "🌙",
@@ -1767,24 +1811,27 @@ const PRODUTOS_PROPRIOS = [
         hex: "#faf5ef"
       }
     ],
-    imagem: "assets/catalogo/short-doll-lotus-de-viscose.svg",
+    imagem: "assets/novo/prod-pijamas-1.webp",
     imagens: [
       {
-        src: "assets/catalogo/short-doll-lotus-de-viscose.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Short Doll Lótus de Viscose"
+        src: "assets/novo/prod-pijamas-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Short Doll Lótus de Viscose (1 de 4)"
       },
       {
-        src: "assets/catalogo/short-doll-lotus-de-viscose.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Short Doll Lótus de Viscose"
+        src: "assets/novo/prod-pijamas-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Short Doll Lótus de Viscose (2 de 4)"
       },
       {
-        src: "assets/catalogo/short-doll-lotus-de-viscose.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Short Doll Lótus de Viscose"
+        src: "assets/novo/prod-pijamas-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Short Doll Lótus de Viscose (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-pijamas-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Short Doll Lótus de Viscose (4 de 4)"
       }
     ],
     emoji: "🌙",
@@ -1844,24 +1891,27 @@ const PRODUTOS_PROPRIOS = [
         hex: "#efa8bc"
       }
     ],
-    imagem: "assets/catalogo/pijama-longo-perola.svg",
+    imagem: "assets/novo/prod-pijamas-2.webp",
     imagens: [
       {
-        src: "assets/catalogo/pijama-longo-perola.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Pijama Longo Pérola"
+        src: "assets/novo/prod-pijamas-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Pijama Longo Pérola (1 de 4)"
       },
       {
-        src: "assets/catalogo/pijama-longo-perola.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Pijama Longo Pérola"
+        src: "assets/novo/prod-pijamas-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Pijama Longo Pérola (2 de 4)"
       },
       {
-        src: "assets/catalogo/pijama-longo-perola.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Pijama Longo Pérola"
+        src: "assets/novo/prod-pijamas-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Pijama Longo Pérola (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-pijamas-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Pijama Longo Pérola (4 de 4)"
       }
     ],
     emoji: "🌙",
@@ -1921,24 +1971,27 @@ const PRODUTOS_PROPRIOS = [
         hex: "#b91c3c"
       }
     ],
-    imagem: "assets/catalogo/camisola-ambar-de-tule-e-renda.svg",
+    imagem: "assets/novo/prod-pijamas-3.webp",
     imagens: [
       {
-        src: "assets/catalogo/camisola-ambar-de-tule-e-renda.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Camisola Âmbar de Tule e Renda"
+        src: "assets/novo/prod-pijamas-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Camisola Âmbar de Tule e Renda (1 de 4)"
       },
       {
-        src: "assets/catalogo/camisola-ambar-de-tule-e-renda.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Camisola Âmbar de Tule e Renda"
+        src: "assets/novo/prod-pijamas-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Camisola Âmbar de Tule e Renda (2 de 4)"
       },
       {
-        src: "assets/catalogo/camisola-ambar-de-tule-e-renda.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Camisola Âmbar de Tule e Renda"
+        src: "assets/novo/prod-pijamas-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Camisola Âmbar de Tule e Renda (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-pijamas-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Camisola Âmbar de Tule e Renda (4 de 4)"
       }
     ],
     emoji: "🌙",
@@ -1997,24 +2050,27 @@ const PRODUTOS_PROPRIOS = [
         hex: "#efa8bc"
       }
     ],
-    imagem: "assets/catalogo/pijama-jardim-estampado.svg",
+    imagem: "assets/novo/prod-pijamas-4.webp",
     imagens: [
       {
-        src: "assets/catalogo/pijama-jardim-estampado.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Pijama Jardim Estampado"
+        src: "assets/novo/prod-pijamas-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Pijama Jardim Estampado (1 de 4)"
       },
       {
-        src: "assets/catalogo/pijama-jardim-estampado.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Pijama Jardim Estampado"
+        src: "assets/novo/prod-pijamas-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Pijama Jardim Estampado (2 de 4)"
       },
       {
-        src: "assets/catalogo/pijama-jardim-estampado.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Pijama Jardim Estampado"
+        src: "assets/novo/prod-pijamas-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Pijama Jardim Estampado (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-pijamas-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Pijama Jardim Estampado (4 de 4)"
       }
     ],
     emoji: "🌙",
@@ -2078,24 +2134,27 @@ const PRODUTOS_PROPRIOS = [
         hex: "#7a1f3d"
       }
     ],
-    imagem: "assets/catalogo/robe-aurora-de-cetim.svg",
+    imagem: "assets/novo/prod-roupas-1.webp",
     imagens: [
       {
-        src: "assets/catalogo/robe-aurora-de-cetim.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Robe Aurora de Cetim"
+        src: "assets/novo/prod-roupas-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Robe Aurora de Cetim (1 de 4)"
       },
       {
-        src: "assets/catalogo/robe-aurora-de-cetim.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Robe Aurora de Cetim"
+        src: "assets/novo/prod-roupas-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Robe Aurora de Cetim (2 de 4)"
       },
       {
-        src: "assets/catalogo/robe-aurora-de-cetim.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Robe Aurora de Cetim"
+        src: "assets/novo/prod-roupas-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Robe Aurora de Cetim (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-roupas-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Robe Aurora de Cetim (4 de 4)"
       }
     ],
     emoji: "👗",
@@ -2152,24 +2211,27 @@ const PRODUTOS_PROPRIOS = [
         hex: "#efa8bc"
       }
     ],
-    imagem: "assets/catalogo/robe-serena-de-renda.svg",
+    imagem: "assets/novo/prod-roupas-2.webp",
     imagens: [
       {
-        src: "assets/catalogo/robe-serena-de-renda.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Robe Serena de Renda"
+        src: "assets/novo/prod-roupas-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Robe Serena de Renda (1 de 4)"
       },
       {
-        src: "assets/catalogo/robe-serena-de-renda.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Robe Serena de Renda"
+        src: "assets/novo/prod-roupas-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Robe Serena de Renda (2 de 4)"
       },
       {
-        src: "assets/catalogo/robe-serena-de-renda.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Robe Serena de Renda"
+        src: "assets/novo/prod-roupas-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Robe Serena de Renda (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-roupas-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Robe Serena de Renda (4 de 4)"
       }
     ],
     emoji: "👗",
@@ -2230,24 +2292,27 @@ const PRODUTOS_PROPRIOS = [
         hex: "#2b2430"
       }
     ],
-    imagem: "assets/catalogo/vestido-slip-violeta-de-cetim.svg",
+    imagem: "assets/novo/prod-roupas-3.webp",
     imagens: [
       {
-        src: "assets/catalogo/vestido-slip-violeta-de-cetim.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Vestido Slip Violeta de Cetim"
+        src: "assets/novo/prod-roupas-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Vestido Slip Violeta de Cetim (1 de 4)"
       },
       {
-        src: "assets/catalogo/vestido-slip-violeta-de-cetim.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Vestido Slip Violeta de Cetim"
+        src: "assets/novo/prod-roupas-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Vestido Slip Violeta de Cetim (2 de 4)"
       },
       {
-        src: "assets/catalogo/vestido-slip-violeta-de-cetim.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Vestido Slip Violeta de Cetim"
+        src: "assets/novo/prod-roupas-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Vestido Slip Violeta de Cetim (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-roupas-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Vestido Slip Violeta de Cetim (4 de 4)"
       }
     ],
     emoji: "👗",
@@ -2311,24 +2376,27 @@ const PRODUTOS_PROPRIOS = [
         hex: "#2b2430"
       }
     ],
-    imagem: "assets/catalogo/blusa-perola-de-cetim.svg",
+    imagem: "assets/novo/prod-roupas-4.webp",
     imagens: [
       {
-        src: "assets/catalogo/blusa-perola-de-cetim.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Blusa Pérola de Cetim"
+        src: "assets/novo/prod-roupas-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Blusa Pérola de Cetim (1 de 4)"
       },
       {
-        src: "assets/catalogo/blusa-perola-de-cetim.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Blusa Pérola de Cetim"
+        src: "assets/novo/prod-roupas-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Blusa Pérola de Cetim (2 de 4)"
       },
       {
-        src: "assets/catalogo/blusa-perola-de-cetim.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Blusa Pérola de Cetim"
+        src: "assets/novo/prod-roupas-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Blusa Pérola de Cetim (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-roupas-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Blusa Pérola de Cetim (4 de 4)"
       }
     ],
     emoji: "👗",
@@ -2387,24 +2455,27 @@ const PRODUTOS_PROPRIOS = [
         hex: "#2b2430"
       }
     ],
-    imagem: "assets/catalogo/saia-midi-brisa-de-cetim.svg",
+    imagem: "assets/novo/prod-roupas-1.webp",
     imagens: [
       {
-        src: "assets/catalogo/saia-midi-brisa-de-cetim.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Saia Midi Brisa de Cetim"
+        src: "assets/novo/prod-roupas-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Saia Midi Brisa de Cetim (1 de 4)"
       },
       {
-        src: "assets/catalogo/saia-midi-brisa-de-cetim.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Saia Midi Brisa de Cetim"
+        src: "assets/novo/prod-roupas-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Saia Midi Brisa de Cetim (2 de 4)"
       },
       {
-        src: "assets/catalogo/saia-midi-brisa-de-cetim.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Saia Midi Brisa de Cetim"
+        src: "assets/novo/prod-roupas-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Saia Midi Brisa de Cetim (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-roupas-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Saia Midi Brisa de Cetim (4 de 4)"
       }
     ],
     emoji: "👗",
@@ -2463,24 +2534,27 @@ const PRODUTOS_PROPRIOS = [
         hex: "#faf5ef"
       }
     ],
-    imagem: "assets/catalogo/vestido-jardim-de-viscose.svg",
+    imagem: "assets/novo/prod-roupas-2.webp",
     imagens: [
       {
-        src: "assets/catalogo/vestido-jardim-de-viscose.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Vestido Jardim de Viscose"
+        src: "assets/novo/prod-roupas-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Vestido Jardim de Viscose (1 de 4)"
       },
       {
-        src: "assets/catalogo/vestido-jardim-de-viscose.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Vestido Jardim de Viscose"
+        src: "assets/novo/prod-roupas-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Vestido Jardim de Viscose (2 de 4)"
       },
       {
-        src: "assets/catalogo/vestido-jardim-de-viscose.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Vestido Jardim de Viscose"
+        src: "assets/novo/prod-roupas-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Vestido Jardim de Viscose (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-roupas-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Vestido Jardim de Viscose (4 de 4)"
       }
     ],
     emoji: "👗",
@@ -2542,24 +2616,27 @@ const PRODUTOS_PROPRIOS = [
         hex: "#c4a7d8"
       }
     ],
-    imagem: "assets/catalogo/top-cropped-lotus-de-renda.svg",
+    imagem: "assets/novo/prod-roupas-3.webp",
     imagens: [
       {
-        src: "assets/catalogo/top-cropped-lotus-de-renda.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Top Cropped Lótus de Renda"
+        src: "assets/novo/prod-roupas-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Top Cropped Lótus de Renda (1 de 4)"
       },
       {
-        src: "assets/catalogo/top-cropped-lotus-de-renda.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Top Cropped Lótus de Renda"
+        src: "assets/novo/prod-roupas-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Top Cropped Lótus de Renda (2 de 4)"
       },
       {
-        src: "assets/catalogo/top-cropped-lotus-de-renda.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Top Cropped Lótus de Renda"
+        src: "assets/novo/prod-roupas-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Top Cropped Lótus de Renda (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-roupas-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Top Cropped Lótus de Renda (4 de 4)"
       }
     ],
     emoji: "👗",
@@ -2627,24 +2704,27 @@ const PRODUTOS_PROPRIOS = [
         hex: "#d9b08c"
       }
     ],
-    imagem: "assets/catalogo/short-ambar-de-alfaiataria.svg",
+    imagem: "assets/novo/prod-roupas-4.webp",
     imagens: [
       {
-        src: "assets/catalogo/short-ambar-de-alfaiataria.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Short Âmbar de Alfaiataria"
+        src: "assets/novo/prod-roupas-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Short Âmbar de Alfaiataria (1 de 4)"
       },
       {
-        src: "assets/catalogo/short-ambar-de-alfaiataria.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Short Âmbar de Alfaiataria"
+        src: "assets/novo/prod-roupas-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Short Âmbar de Alfaiataria (2 de 4)"
       },
       {
-        src: "assets/catalogo/short-ambar-de-alfaiataria.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Short Âmbar de Alfaiataria"
+        src: "assets/novo/prod-roupas-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Short Âmbar de Alfaiataria (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-roupas-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Short Âmbar de Alfaiataria (4 de 4)"
       }
     ],
     emoji: "👗",
@@ -2704,24 +2784,27 @@ const PRODUTOS_PROPRIOS = [
         hex: "#7a1f3d"
       }
     ],
-    imagem: "assets/catalogo/body-aurora-de-renda.svg",
+    imagem: "assets/novo/prod-bodies-1.webp",
     imagens: [
       {
-        src: "assets/catalogo/body-aurora-de-renda.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Body Aurora de Renda"
+        src: "assets/novo/prod-bodies-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Body Aurora de Renda (1 de 4)"
       },
       {
-        src: "assets/catalogo/body-aurora-de-renda.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Body Aurora de Renda"
+        src: "assets/novo/prod-bodies-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Body Aurora de Renda (2 de 4)"
       },
       {
-        src: "assets/catalogo/body-aurora-de-renda.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Body Aurora de Renda"
+        src: "assets/novo/prod-bodies-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Body Aurora de Renda (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-bodies-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Body Aurora de Renda (4 de 4)"
       }
     ],
     emoji: "✨",
@@ -2784,24 +2867,27 @@ const PRODUTOS_PROPRIOS = [
         hex: "#faf5ef"
       }
     ],
-    imagem: "assets/catalogo/body-serena-de-microfibra.svg",
+    imagem: "assets/novo/prod-bodies-2.webp",
     imagens: [
       {
-        src: "assets/catalogo/body-serena-de-microfibra.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Body Serena de Microfibra"
+        src: "assets/novo/prod-bodies-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Body Serena de Microfibra (1 de 4)"
       },
       {
-        src: "assets/catalogo/body-serena-de-microfibra.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Body Serena de Microfibra"
+        src: "assets/novo/prod-bodies-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Body Serena de Microfibra (2 de 4)"
       },
       {
-        src: "assets/catalogo/body-serena-de-microfibra.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Body Serena de Microfibra"
+        src: "assets/novo/prod-bodies-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Body Serena de Microfibra (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-bodies-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Body Serena de Microfibra (4 de 4)"
       }
     ],
     emoji: "✨",
@@ -2862,24 +2948,27 @@ const PRODUTOS_PROPRIOS = [
         hex: "#faf5ef"
       }
     ],
-    imagem: "assets/catalogo/body-perola-de-cetim.svg",
+    imagem: "assets/novo/prod-bodies-3.webp",
     imagens: [
       {
-        src: "assets/catalogo/body-perola-de-cetim.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Body Pérola de Cetim"
+        src: "assets/novo/prod-bodies-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Body Pérola de Cetim (1 de 4)"
       },
       {
-        src: "assets/catalogo/body-perola-de-cetim.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Body Pérola de Cetim"
+        src: "assets/novo/prod-bodies-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Body Pérola de Cetim (2 de 4)"
       },
       {
-        src: "assets/catalogo/body-perola-de-cetim.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Body Pérola de Cetim"
+        src: "assets/novo/prod-bodies-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Body Pérola de Cetim (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-bodies-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Body Pérola de Cetim (4 de 4)"
       }
     ],
     emoji: "✨",
@@ -2941,24 +3030,27 @@ const PRODUTOS_PROPRIOS = [
         hex: "#2b2430"
       }
     ],
-    imagem: "assets/catalogo/body-violeta-plus-de-renda.svg",
+    imagem: "assets/novo/prod-bodies-4.webp",
     imagens: [
       {
-        src: "assets/catalogo/body-violeta-plus-de-renda.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Body Violeta Plus de Renda"
+        src: "assets/novo/prod-bodies-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Body Violeta Plus de Renda (1 de 4)"
       },
       {
-        src: "assets/catalogo/body-violeta-plus-de-renda.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Body Violeta Plus de Renda"
+        src: "assets/novo/prod-bodies-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Body Violeta Plus de Renda (2 de 4)"
       },
       {
-        src: "assets/catalogo/body-violeta-plus-de-renda.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Body Violeta Plus de Renda"
+        src: "assets/novo/prod-bodies-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Body Violeta Plus de Renda (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-bodies-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Body Violeta Plus de Renda (4 de 4)"
       }
     ],
     emoji: "✨",
@@ -3017,24 +3109,27 @@ const PRODUTOS_PROPRIOS = [
         hex: "#efa8bc"
       }
     ],
-    imagem: "assets/catalogo/body-brisa-de-algodao.svg",
+    imagem: "assets/novo/prod-bodies-1.webp",
     imagens: [
       {
-        src: "assets/catalogo/body-brisa-de-algodao.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Body Brisa de Algodão"
+        src: "assets/novo/prod-bodies-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Body Brisa de Algodão (1 de 4)"
       },
       {
-        src: "assets/catalogo/body-brisa-de-algodao.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Body Brisa de Algodão"
+        src: "assets/novo/prod-bodies-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Body Brisa de Algodão (2 de 4)"
       },
       {
-        src: "assets/catalogo/body-brisa-de-algodao.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Body Brisa de Algodão"
+        src: "assets/novo/prod-bodies-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Body Brisa de Algodão (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-bodies-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Body Brisa de Algodão (4 de 4)"
       }
     ],
     emoji: "✨",
@@ -3092,24 +3187,27 @@ const PRODUTOS_PROPRIOS = [
         hex: "#2b2430"
       }
     ],
-    imagem: "assets/catalogo/body-lotus-de-tule-bordado.svg",
+    imagem: "assets/novo/prod-bodies-2.webp",
     imagens: [
       {
-        src: "assets/catalogo/body-lotus-de-tule-bordado.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Body Lótus de Tule Bordado"
+        src: "assets/novo/prod-bodies-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Body Lótus de Tule Bordado (1 de 4)"
       },
       {
-        src: "assets/catalogo/body-lotus-de-tule-bordado.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Body Lótus de Tule Bordado"
+        src: "assets/novo/prod-bodies-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Body Lótus de Tule Bordado (2 de 4)"
       },
       {
-        src: "assets/catalogo/body-lotus-de-tule-bordado.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Body Lótus de Tule Bordado"
+        src: "assets/novo/prod-bodies-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Body Lótus de Tule Bordado (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-bodies-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Body Lótus de Tule Bordado (4 de 4)"
       }
     ],
     emoji: "✨",
@@ -3170,24 +3268,27 @@ const PRODUTOS_PROPRIOS = [
         hex: "#2b2430"
       }
     ],
-    imagem: "assets/catalogo/body-ambar-modelador-leve.svg",
+    imagem: "assets/novo/prod-bodies-3.webp",
     imagens: [
       {
-        src: "assets/catalogo/body-ambar-modelador-leve.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Body Âmbar Modelador Leve"
+        src: "assets/novo/prod-bodies-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Body Âmbar Modelador Leve (1 de 4)"
       },
       {
-        src: "assets/catalogo/body-ambar-modelador-leve.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Body Âmbar Modelador Leve"
+        src: "assets/novo/prod-bodies-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Body Âmbar Modelador Leve (2 de 4)"
       },
       {
-        src: "assets/catalogo/body-ambar-modelador-leve.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Body Âmbar Modelador Leve"
+        src: "assets/novo/prod-bodies-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Body Âmbar Modelador Leve (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-bodies-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Body Âmbar Modelador Leve (4 de 4)"
       }
     ],
     emoji: "✨",
@@ -3257,24 +3358,27 @@ const PRODUTOS_PROPRIOS = [
         hex: "#faf5ef"
       }
     ],
-    imagem: "assets/catalogo/body-jardim-de-renda.svg",
+    imagem: "assets/novo/prod-bodies-4.webp",
     imagens: [
       {
-        src: "assets/catalogo/body-jardim-de-renda.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Body Jardim de Renda"
+        src: "assets/novo/prod-bodies-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Body Jardim de Renda (1 de 4)"
       },
       {
-        src: "assets/catalogo/body-jardim-de-renda.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Body Jardim de Renda"
+        src: "assets/novo/prod-bodies-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Body Jardim de Renda (2 de 4)"
       },
       {
-        src: "assets/catalogo/body-jardim-de-renda.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Body Jardim de Renda"
+        src: "assets/novo/prod-bodies-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Body Jardim de Renda (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-bodies-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Body Jardim de Renda (4 de 4)"
       }
     ],
     emoji: "✨",
@@ -3330,24 +3434,27 @@ const PRODUTOS_PROPRIOS = [
         hex: "#7a1f3d"
       }
     ],
-    imagem: "assets/catalogo/cinta-liga-aurora-de-renda.svg",
+    imagem: "assets/novo/prod-acessorios-1.webp",
     imagens: [
       {
-        src: "assets/catalogo/cinta-liga-aurora-de-renda.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Cinta-Liga Aurora de Renda"
+        src: "assets/novo/prod-acessorios-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Cinta-Liga Aurora de Renda (1 de 4)"
       },
       {
-        src: "assets/catalogo/cinta-liga-aurora-de-renda.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Cinta-Liga Aurora de Renda"
+        src: "assets/novo/prod-acessorios-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Cinta-Liga Aurora de Renda (2 de 4)"
       },
       {
-        src: "assets/catalogo/cinta-liga-aurora-de-renda.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Cinta-Liga Aurora de Renda"
+        src: "assets/novo/prod-acessorios-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Cinta-Liga Aurora de Renda (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-acessorios-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Cinta-Liga Aurora de Renda (4 de 4)"
       }
     ],
     emoji: "🎀",
@@ -3411,24 +3518,27 @@ const PRODUTOS_PROPRIOS = [
         hex: "#d9b08c"
       }
     ],
-    imagem: "assets/catalogo/meia-7-8-perola-de-renda.svg",
+    imagem: "assets/novo/prod-acessorios-2.webp",
     imagens: [
       {
-        src: "assets/catalogo/meia-7-8-perola-de-renda.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Meia 7/8 Pérola de Renda"
+        src: "assets/novo/prod-acessorios-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Meia 7/8 Pérola de Renda (1 de 4)"
       },
       {
-        src: "assets/catalogo/meia-7-8-perola-de-renda.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Meia 7/8 Pérola de Renda"
+        src: "assets/novo/prod-acessorios-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Meia 7/8 Pérola de Renda (2 de 4)"
       },
       {
-        src: "assets/catalogo/meia-7-8-perola-de-renda.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Meia 7/8 Pérola de Renda"
+        src: "assets/novo/prod-acessorios-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Meia 7/8 Pérola de Renda (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-acessorios-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Meia 7/8 Pérola de Renda (4 de 4)"
       }
     ],
     emoji: "🎀",
@@ -3486,24 +3596,27 @@ const PRODUTOS_PROPRIOS = [
         hex: "#2b2430"
       }
     ],
-    imagem: "assets/catalogo/meia-calca-serena-fio-20.svg",
+    imagem: "assets/novo/prod-acessorios-3.webp",
     imagens: [
       {
-        src: "assets/catalogo/meia-calca-serena-fio-20.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Meia-Calça Serena Fio 20"
+        src: "assets/novo/prod-acessorios-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Meia-Calça Serena Fio 20 (1 de 4)"
       },
       {
-        src: "assets/catalogo/meia-calca-serena-fio-20.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Meia-Calça Serena Fio 20"
+        src: "assets/novo/prod-acessorios-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Meia-Calça Serena Fio 20 (2 de 4)"
       },
       {
-        src: "assets/catalogo/meia-calca-serena-fio-20.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Meia-Calça Serena Fio 20"
+        src: "assets/novo/prod-acessorios-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Meia-Calça Serena Fio 20 (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-acessorios-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Meia-Calça Serena Fio 20 (4 de 4)"
       }
     ],
     emoji: "🎀",
@@ -3564,24 +3677,27 @@ const PRODUTOS_PROPRIOS = [
         hex: "#9aa0a6"
       }
     ],
-    imagem: "assets/catalogo/kit-2-meias-brisa-de-algodao.svg",
+    imagem: "assets/novo/prod-acessorios-4.webp",
     imagens: [
       {
-        src: "assets/catalogo/kit-2-meias-brisa-de-algodao.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Kit 2 Meias Brisa de Algodão"
+        src: "assets/novo/prod-acessorios-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Kit 2 Meias Brisa de Algodão (1 de 4)"
       },
       {
-        src: "assets/catalogo/kit-2-meias-brisa-de-algodao.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Kit 2 Meias Brisa de Algodão"
+        src: "assets/novo/prod-acessorios-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Kit 2 Meias Brisa de Algodão (2 de 4)"
       },
       {
-        src: "assets/catalogo/kit-2-meias-brisa-de-algodao.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Kit 2 Meias Brisa de Algodão"
+        src: "assets/novo/prod-acessorios-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Kit 2 Meias Brisa de Algodão (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-acessorios-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Kit 2 Meias Brisa de Algodão (4 de 4)"
       }
     ],
     emoji: "🎀",
@@ -3644,24 +3760,27 @@ const PRODUTOS_PROPRIOS = [
         hex: "#2b2430"
       }
     ],
-    imagem: "assets/catalogo/mascara-de-dormir-lotus-de-cetim.svg",
+    imagem: "assets/novo/prod-acessorios-1.webp",
     imagens: [
       {
-        src: "assets/catalogo/mascara-de-dormir-lotus-de-cetim.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Máscara de Dormir Lótus de Cetim"
+        src: "assets/novo/prod-acessorios-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Máscara de Dormir Lótus de Cetim (1 de 4)"
       },
       {
-        src: "assets/catalogo/mascara-de-dormir-lotus-de-cetim.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Máscara de Dormir Lótus de Cetim"
+        src: "assets/novo/prod-acessorios-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Máscara de Dormir Lótus de Cetim (2 de 4)"
       },
       {
-        src: "assets/catalogo/mascara-de-dormir-lotus-de-cetim.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Máscara de Dormir Lótus de Cetim"
+        src: "assets/novo/prod-acessorios-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Máscara de Dormir Lótus de Cetim (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-acessorios-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Máscara de Dormir Lótus de Cetim (4 de 4)"
       }
     ],
     emoji: "🎀",
@@ -3718,24 +3837,27 @@ const PRODUTOS_PROPRIOS = [
         hex: "#faf5ef"
       }
     ],
-    imagem: "assets/catalogo/saquinho-organizador-jardim.svg",
+    imagem: "assets/novo/prod-acessorios-2.webp",
     imagens: [
       {
-        src: "assets/catalogo/saquinho-organizador-jardim.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Saquinho Organizador Jardim"
+        src: "assets/novo/prod-acessorios-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Saquinho Organizador Jardim (1 de 4)"
       },
       {
-        src: "assets/catalogo/saquinho-organizador-jardim.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Saquinho Organizador Jardim"
+        src: "assets/novo/prod-acessorios-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Saquinho Organizador Jardim (2 de 4)"
       },
       {
-        src: "assets/catalogo/saquinho-organizador-jardim.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Saquinho Organizador Jardim"
+        src: "assets/novo/prod-acessorios-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Saquinho Organizador Jardim (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-acessorios-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Saquinho Organizador Jardim (4 de 4)"
       }
     ],
     emoji: "🎀",
@@ -3796,24 +3918,27 @@ const PRODUTOS_PROPRIOS = [
         hex: "#efa8bc"
       }
     ],
-    imagem: "assets/catalogo/laco-violeta-de-cetim.svg",
+    imagem: "assets/novo/prod-acessorios-3.webp",
     imagens: [
       {
-        src: "assets/catalogo/laco-violeta-de-cetim.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Laço Violeta de Cetim"
+        src: "assets/novo/prod-acessorios-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Laço Violeta de Cetim (1 de 4)"
       },
       {
-        src: "assets/catalogo/laco-violeta-de-cetim.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Laço Violeta de Cetim"
+        src: "assets/novo/prod-acessorios-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Laço Violeta de Cetim (2 de 4)"
       },
       {
-        src: "assets/catalogo/laco-violeta-de-cetim.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Laço Violeta de Cetim"
+        src: "assets/novo/prod-acessorios-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Laço Violeta de Cetim (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-acessorios-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Laço Violeta de Cetim (4 de 4)"
       }
     ],
     emoji: "🎀",
@@ -3873,24 +3998,27 @@ const PRODUTOS_PROPRIOS = [
         hex: "#b91c3c"
       }
     ],
-    imagem: "assets/catalogo/cinta-liga-ambar-com-meia-7-8.svg",
+    imagem: "assets/novo/prod-acessorios-4.webp",
     imagens: [
       {
-        src: "assets/catalogo/cinta-liga-ambar-com-meia-7-8.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Cinta-Liga Âmbar com Meia 7/8"
+        src: "assets/novo/prod-acessorios-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Cinta-Liga Âmbar com Meia 7/8 (1 de 4)"
       },
       {
-        src: "assets/catalogo/cinta-liga-ambar-com-meia-7-8.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Cinta-Liga Âmbar com Meia 7/8"
+        src: "assets/novo/prod-acessorios-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Cinta-Liga Âmbar com Meia 7/8 (2 de 4)"
       },
       {
-        src: "assets/catalogo/cinta-liga-ambar-com-meia-7-8.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Cinta-Liga Âmbar com Meia 7/8"
+        src: "assets/novo/prod-acessorios-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Cinta-Liga Âmbar com Meia 7/8 (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-acessorios-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Cinta-Liga Âmbar com Meia 7/8 (4 de 4)"
       }
     ],
     emoji: "🎀",
@@ -3961,24 +4089,27 @@ const ACHADINHOS = [
         hex: "#faf5ef"
       }
     ],
-    imagem: "assets/catalogo/achadinho-conjunto-de-renda-floral.svg",
+    imagem: "assets/novo/prod-lingerie-1.webp",
     imagens: [
       {
-        src: "assets/catalogo/achadinho-conjunto-de-renda-floral.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Conjunto de Renda Floral"
+        src: "assets/novo/prod-lingerie-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Conjunto de Renda Floral (1 de 4)"
       },
       {
-        src: "assets/catalogo/achadinho-conjunto-de-renda-floral.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Conjunto de Renda Floral"
+        src: "assets/novo/prod-lingerie-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Conjunto de Renda Floral (2 de 4)"
       },
       {
-        src: "assets/catalogo/achadinho-conjunto-de-renda-floral.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Conjunto de Renda Floral"
+        src: "assets/novo/prod-lingerie-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Conjunto de Renda Floral (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-lingerie-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Conjunto de Renda Floral (4 de 4)"
       }
     ],
     emoji: "👙",
@@ -4042,24 +4173,27 @@ const ACHADINHOS = [
         hex: "#efa8bc"
       }
     ],
-    imagem: "assets/catalogo/achadinho-sutia-sem-aro-de-conforto.svg",
+    imagem: "assets/novo/prod-lingerie-2.webp",
     imagens: [
       {
-        src: "assets/catalogo/achadinho-sutia-sem-aro-de-conforto.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Sutiã Sem Aro de Conforto"
+        src: "assets/novo/prod-lingerie-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Sutiã Sem Aro de Conforto (1 de 4)"
       },
       {
-        src: "assets/catalogo/achadinho-sutia-sem-aro-de-conforto.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Sutiã Sem Aro de Conforto"
+        src: "assets/novo/prod-lingerie-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Sutiã Sem Aro de Conforto (2 de 4)"
       },
       {
-        src: "assets/catalogo/achadinho-sutia-sem-aro-de-conforto.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Sutiã Sem Aro de Conforto"
+        src: "assets/novo/prod-lingerie-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Sutiã Sem Aro de Conforto (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-lingerie-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Sutiã Sem Aro de Conforto (4 de 4)"
       }
     ],
     emoji: "👙",
@@ -4123,24 +4257,27 @@ const ACHADINHOS = [
         hex: "#efa8bc"
       }
     ],
-    imagem: "assets/catalogo/achadinho-top-de-renda-com-bojo-removivel.svg",
+    imagem: "assets/novo/prod-lingerie-3.webp",
     imagens: [
       {
-        src: "assets/catalogo/achadinho-top-de-renda-com-bojo-removivel.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Top de Renda com Bojo Removível"
+        src: "assets/novo/prod-lingerie-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Top de Renda com Bojo Removível (1 de 4)"
       },
       {
-        src: "assets/catalogo/achadinho-top-de-renda-com-bojo-removivel.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Top de Renda com Bojo Removível"
+        src: "assets/novo/prod-lingerie-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Top de Renda com Bojo Removível (2 de 4)"
       },
       {
-        src: "assets/catalogo/achadinho-top-de-renda-com-bojo-removivel.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Top de Renda com Bojo Removível"
+        src: "assets/novo/prod-lingerie-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Top de Renda com Bojo Removível (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-lingerie-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Top de Renda com Bojo Removível (4 de 4)"
       }
     ],
     emoji: "👙",
@@ -4204,24 +4341,27 @@ const ACHADINHOS = [
         hex: "#efa8bc"
       }
     ],
-    imagem: "assets/catalogo/achadinho-kit-5-calcinhas-sem-costura.svg",
+    imagem: "assets/novo/prod-calcinhas-1.webp",
     imagens: [
       {
-        src: "assets/catalogo/achadinho-kit-5-calcinhas-sem-costura.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Kit 5 Calcinhas Sem Costura"
+        src: "assets/novo/prod-calcinhas-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Kit 5 Calcinhas Sem Costura (1 de 4)"
       },
       {
-        src: "assets/catalogo/achadinho-kit-5-calcinhas-sem-costura.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Kit 5 Calcinhas Sem Costura"
+        src: "assets/novo/prod-calcinhas-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Kit 5 Calcinhas Sem Costura (2 de 4)"
       },
       {
-        src: "assets/catalogo/achadinho-kit-5-calcinhas-sem-costura.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Kit 5 Calcinhas Sem Costura"
+        src: "assets/novo/prod-calcinhas-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Kit 5 Calcinhas Sem Costura (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-calcinhas-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Kit 5 Calcinhas Sem Costura (4 de 4)"
       }
     ],
     emoji: "🩲",
@@ -4283,24 +4423,27 @@ const ACHADINHOS = [
         hex: "#d9b08c"
       }
     ],
-    imagem: "assets/catalogo/achadinho-kit-3-calcinhas-cintura-alta.svg",
+    imagem: "assets/novo/prod-calcinhas-2.webp",
     imagens: [
       {
-        src: "assets/catalogo/achadinho-kit-3-calcinhas-cintura-alta.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Kit 3 Calcinhas Cintura Alta"
+        src: "assets/novo/prod-calcinhas-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Kit 3 Calcinhas Cintura Alta (1 de 4)"
       },
       {
-        src: "assets/catalogo/achadinho-kit-3-calcinhas-cintura-alta.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Kit 3 Calcinhas Cintura Alta"
+        src: "assets/novo/prod-calcinhas-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Kit 3 Calcinhas Cintura Alta (2 de 4)"
       },
       {
-        src: "assets/catalogo/achadinho-kit-3-calcinhas-cintura-alta.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Kit 3 Calcinhas Cintura Alta"
+        src: "assets/novo/prod-calcinhas-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Kit 3 Calcinhas Cintura Alta (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-calcinhas-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Kit 3 Calcinhas Cintura Alta (4 de 4)"
       }
     ],
     emoji: "🩲",
@@ -4368,24 +4511,27 @@ const ACHADINHOS = [
         hex: "#faf5ef"
       }
     ],
-    imagem: "assets/catalogo/achadinho-kit-4-calcinhas-fio-de-renda.svg",
+    imagem: "assets/novo/prod-calcinhas-3.webp",
     imagens: [
       {
-        src: "assets/catalogo/achadinho-kit-4-calcinhas-fio-de-renda.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Kit 4 Calcinhas Fio de Renda"
+        src: "assets/novo/prod-calcinhas-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Kit 4 Calcinhas Fio de Renda (1 de 4)"
       },
       {
-        src: "assets/catalogo/achadinho-kit-4-calcinhas-fio-de-renda.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Kit 4 Calcinhas Fio de Renda"
+        src: "assets/novo/prod-calcinhas-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Kit 4 Calcinhas Fio de Renda (2 de 4)"
       },
       {
-        src: "assets/catalogo/achadinho-kit-4-calcinhas-fio-de-renda.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Kit 4 Calcinhas Fio de Renda"
+        src: "assets/novo/prod-calcinhas-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Kit 4 Calcinhas Fio de Renda (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-calcinhas-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Kit 4 Calcinhas Fio de Renda (4 de 4)"
       }
     ],
     emoji: "🩲",
@@ -4452,24 +4598,27 @@ const ACHADINHOS = [
         hex: "#e8cfa8"
       }
     ],
-    imagem: "assets/catalogo/achadinho-pijama-de-cetim-short-doll.svg",
+    imagem: "assets/novo/prod-pijamas-1.webp",
     imagens: [
       {
-        src: "assets/catalogo/achadinho-pijama-de-cetim-short-doll.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Pijama de Cetim Short Doll"
+        src: "assets/novo/prod-pijamas-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Pijama de Cetim Short Doll (1 de 4)"
       },
       {
-        src: "assets/catalogo/achadinho-pijama-de-cetim-short-doll.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Pijama de Cetim Short Doll"
+        src: "assets/novo/prod-pijamas-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Pijama de Cetim Short Doll (2 de 4)"
       },
       {
-        src: "assets/catalogo/achadinho-pijama-de-cetim-short-doll.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Pijama de Cetim Short Doll"
+        src: "assets/novo/prod-pijamas-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Pijama de Cetim Short Doll (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-pijamas-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Pijama de Cetim Short Doll (4 de 4)"
       }
     ],
     emoji: "🌙",
@@ -4532,24 +4681,27 @@ const ACHADINHOS = [
         hex: "#efa8bc"
       }
     ],
-    imagem: "assets/catalogo/achadinho-camisola-de-cetim-com-renda.svg",
+    imagem: "assets/novo/prod-pijamas-2.webp",
     imagens: [
       {
-        src: "assets/catalogo/achadinho-camisola-de-cetim-com-renda.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Camisola de Cetim com Renda"
+        src: "assets/novo/prod-pijamas-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Camisola de Cetim com Renda (1 de 4)"
       },
       {
-        src: "assets/catalogo/achadinho-camisola-de-cetim-com-renda.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Camisola de Cetim com Renda"
+        src: "assets/novo/prod-pijamas-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Camisola de Cetim com Renda (2 de 4)"
       },
       {
-        src: "assets/catalogo/achadinho-camisola-de-cetim-com-renda.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Camisola de Cetim com Renda"
+        src: "assets/novo/prod-pijamas-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Camisola de Cetim com Renda (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-pijamas-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Camisola de Cetim com Renda (4 de 4)"
       }
     ],
     emoji: "🌙",
@@ -4613,24 +4765,27 @@ const ACHADINHOS = [
         hex: "#9aa0a6"
       }
     ],
-    imagem: "assets/catalogo/achadinho-pijama-de-algodao-estampado.svg",
+    imagem: "assets/novo/prod-pijamas-3.webp",
     imagens: [
       {
-        src: "assets/catalogo/achadinho-pijama-de-algodao-estampado.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Pijama de Algodão Estampado"
+        src: "assets/novo/prod-pijamas-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Pijama de Algodão Estampado (1 de 4)"
       },
       {
-        src: "assets/catalogo/achadinho-pijama-de-algodao-estampado.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Pijama de Algodão Estampado"
+        src: "assets/novo/prod-pijamas-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Pijama de Algodão Estampado (2 de 4)"
       },
       {
-        src: "assets/catalogo/achadinho-pijama-de-algodao-estampado.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Pijama de Algodão Estampado"
+        src: "assets/novo/prod-pijamas-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Pijama de Algodão Estampado (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-pijamas-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Pijama de Algodão Estampado (4 de 4)"
       }
     ],
     emoji: "🌙",
@@ -4694,24 +4849,27 @@ const ACHADINHOS = [
         hex: "#7a1f3d"
       }
     ],
-    imagem: "assets/catalogo/achadinho-robe-de-cetim-com-amarracao.svg",
+    imagem: "assets/novo/prod-roupas-1.webp",
     imagens: [
       {
-        src: "assets/catalogo/achadinho-robe-de-cetim-com-amarracao.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Robe de Cetim com Amarração"
+        src: "assets/novo/prod-roupas-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Robe de Cetim com Amarração (1 de 4)"
       },
       {
-        src: "assets/catalogo/achadinho-robe-de-cetim-com-amarracao.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Robe de Cetim com Amarração"
+        src: "assets/novo/prod-roupas-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Robe de Cetim com Amarração (2 de 4)"
       },
       {
-        src: "assets/catalogo/achadinho-robe-de-cetim-com-amarracao.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Robe de Cetim com Amarração"
+        src: "assets/novo/prod-roupas-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Robe de Cetim com Amarração (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-roupas-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Robe de Cetim com Amarração (4 de 4)"
       }
     ],
     emoji: "👗",
@@ -4774,24 +4932,27 @@ const ACHADINHOS = [
         hex: "#e8cfa8"
       }
     ],
-    imagem: "assets/catalogo/achadinho-vestido-slip-de-cetim.svg",
+    imagem: "assets/novo/prod-roupas-2.webp",
     imagens: [
       {
-        src: "assets/catalogo/achadinho-vestido-slip-de-cetim.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Vestido Slip de Cetim"
+        src: "assets/novo/prod-roupas-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Vestido Slip de Cetim (1 de 4)"
       },
       {
-        src: "assets/catalogo/achadinho-vestido-slip-de-cetim.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Vestido Slip de Cetim"
+        src: "assets/novo/prod-roupas-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Vestido Slip de Cetim (2 de 4)"
       },
       {
-        src: "assets/catalogo/achadinho-vestido-slip-de-cetim.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Vestido Slip de Cetim"
+        src: "assets/novo/prod-roupas-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Vestido Slip de Cetim (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-roupas-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Vestido Slip de Cetim (4 de 4)"
       }
     ],
     emoji: "👗",
@@ -4855,24 +5016,27 @@ const ACHADINHOS = [
         hex: "#efa8bc"
       }
     ],
-    imagem: "assets/catalogo/achadinho-blusa-de-cetim-manga-curta.svg",
+    imagem: "assets/novo/prod-roupas-3.webp",
     imagens: [
       {
-        src: "assets/catalogo/achadinho-blusa-de-cetim-manga-curta.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Blusa de Cetim Manga Curta"
+        src: "assets/novo/prod-roupas-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Blusa de Cetim Manga Curta (1 de 4)"
       },
       {
-        src: "assets/catalogo/achadinho-blusa-de-cetim-manga-curta.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Blusa de Cetim Manga Curta"
+        src: "assets/novo/prod-roupas-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Blusa de Cetim Manga Curta (2 de 4)"
       },
       {
-        src: "assets/catalogo/achadinho-blusa-de-cetim-manga-curta.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Blusa de Cetim Manga Curta"
+        src: "assets/novo/prod-roupas-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Blusa de Cetim Manga Curta (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-roupas-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Blusa de Cetim Manga Curta (4 de 4)"
       }
     ],
     emoji: "👗",
@@ -4936,24 +5100,27 @@ const ACHADINHOS = [
         hex: "#faf5ef"
       }
     ],
-    imagem: "assets/catalogo/achadinho-body-rendado-com-bojo.svg",
+    imagem: "assets/novo/prod-bodies-1.webp",
     imagens: [
       {
-        src: "assets/catalogo/achadinho-body-rendado-com-bojo.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Body Rendado com Bojo"
+        src: "assets/novo/prod-bodies-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Body Rendado com Bojo (1 de 4)"
       },
       {
-        src: "assets/catalogo/achadinho-body-rendado-com-bojo.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Body Rendado com Bojo"
+        src: "assets/novo/prod-bodies-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Body Rendado com Bojo (2 de 4)"
       },
       {
-        src: "assets/catalogo/achadinho-body-rendado-com-bojo.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Body Rendado com Bojo"
+        src: "assets/novo/prod-bodies-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Body Rendado com Bojo (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-bodies-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Body Rendado com Bojo (4 de 4)"
       }
     ],
     emoji: "✨",
@@ -5017,24 +5184,27 @@ const ACHADINHOS = [
         hex: "#faf5ef"
       }
     ],
-    imagem: "assets/catalogo/achadinho-body-basico-de-microfibra.svg",
+    imagem: "assets/novo/prod-bodies-2.webp",
     imagens: [
       {
-        src: "assets/catalogo/achadinho-body-basico-de-microfibra.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Body Básico de Microfibra"
+        src: "assets/novo/prod-bodies-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Body Básico de Microfibra (1 de 4)"
       },
       {
-        src: "assets/catalogo/achadinho-body-basico-de-microfibra.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Body Básico de Microfibra"
+        src: "assets/novo/prod-bodies-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Body Básico de Microfibra (2 de 4)"
       },
       {
-        src: "assets/catalogo/achadinho-body-basico-de-microfibra.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Body Básico de Microfibra"
+        src: "assets/novo/prod-bodies-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Body Básico de Microfibra (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-bodies-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Body Básico de Microfibra (4 de 4)"
       }
     ],
     emoji: "✨",
@@ -5094,24 +5264,27 @@ const ACHADINHOS = [
         hex: "#c4a7d8"
       }
     ],
-    imagem: "assets/catalogo/achadinho-body-de-tule-bordado.svg",
+    imagem: "assets/novo/prod-bodies-3.webp",
     imagens: [
       {
-        src: "assets/catalogo/achadinho-body-de-tule-bordado.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Body de Tule Bordado"
+        src: "assets/novo/prod-bodies-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Body de Tule Bordado (1 de 4)"
       },
       {
-        src: "assets/catalogo/achadinho-body-de-tule-bordado.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Body de Tule Bordado"
+        src: "assets/novo/prod-bodies-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Body de Tule Bordado (2 de 4)"
       },
       {
-        src: "assets/catalogo/achadinho-body-de-tule-bordado.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Body de Tule Bordado"
+        src: "assets/novo/prod-bodies-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Body de Tule Bordado (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-bodies-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Body de Tule Bordado (4 de 4)"
       }
     ],
     emoji: "✨",
@@ -5169,24 +5342,27 @@ const ACHADINHOS = [
         hex: "#d9b08c"
       }
     ],
-    imagem: "assets/catalogo/achadinho-meia-arrastao-classica.svg",
+    imagem: "assets/novo/prod-acessorios-1.webp",
     imagens: [
       {
-        src: "assets/catalogo/achadinho-meia-arrastao-classica.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Meia Arrastão Clássica"
+        src: "assets/novo/prod-acessorios-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Meia Arrastão Clássica (1 de 4)"
       },
       {
-        src: "assets/catalogo/achadinho-meia-arrastao-classica.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Meia Arrastão Clássica"
+        src: "assets/novo/prod-acessorios-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Meia Arrastão Clássica (2 de 4)"
       },
       {
-        src: "assets/catalogo/achadinho-meia-arrastao-classica.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Meia Arrastão Clássica"
+        src: "assets/novo/prod-acessorios-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Meia Arrastão Clássica (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-acessorios-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Meia Arrastão Clássica (4 de 4)"
       }
     ],
     emoji: "🎀",
@@ -5247,24 +5423,27 @@ const ACHADINHOS = [
         hex: "#c4a7d8"
       }
     ],
-    imagem: "assets/catalogo/achadinho-mascara-de-dormir-de-cetim.svg",
+    imagem: "assets/novo/prod-acessorios-2.webp",
     imagens: [
       {
-        src: "assets/catalogo/achadinho-mascara-de-dormir-de-cetim.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Máscara de Dormir de Cetim"
+        src: "assets/novo/prod-acessorios-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Máscara de Dormir de Cetim (1 de 4)"
       },
       {
-        src: "assets/catalogo/achadinho-mascara-de-dormir-de-cetim.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Máscara de Dormir de Cetim"
+        src: "assets/novo/prod-acessorios-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Máscara de Dormir de Cetim (2 de 4)"
       },
       {
-        src: "assets/catalogo/achadinho-mascara-de-dormir-de-cetim.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Máscara de Dormir de Cetim"
+        src: "assets/novo/prod-acessorios-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Máscara de Dormir de Cetim (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-acessorios-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Máscara de Dormir de Cetim (4 de 4)"
       }
     ],
     emoji: "🎀",
@@ -5320,24 +5499,27 @@ const ACHADINHOS = [
         hex: "#faf5ef"
       }
     ],
-    imagem: "assets/catalogo/achadinho-kit-saquinhos-organizadores.svg",
+    imagem: "assets/novo/prod-acessorios-3.webp",
     imagens: [
       {
-        src: "assets/catalogo/achadinho-kit-saquinhos-organizadores.svg",
-        posicao: "center 42%",
-        alt: "Ilustração de Kit Saquinhos Organizadores"
+        src: "assets/novo/prod-acessorios-3.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Kit Saquinhos Organizadores (1 de 4)"
       },
       {
-        src: "assets/catalogo/achadinho-kit-saquinhos-organizadores.svg",
-        posicao: "center 30%",
-        zoom: 1.5,
-        alt: "Detalhe da parte de cima de Kit Saquinhos Organizadores"
+        src: "assets/novo/prod-acessorios-4.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Kit Saquinhos Organizadores (2 de 4)"
       },
       {
-        src: "assets/catalogo/achadinho-kit-saquinhos-organizadores.svg",
-        posicao: "center 72%",
-        zoom: 1.4,
-        alt: "Detalhe da barra de Kit Saquinhos Organizadores"
+        src: "assets/novo/prod-acessorios-1.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Kit Saquinhos Organizadores (3 de 4)"
+      },
+      {
+        src: "assets/novo/prod-acessorios-2.webp",
+        posicao: "center 25%",
+        alt: "Foto de exemplo de Kit Saquinhos Organizadores (4 de 4)"
       }
     ],
     emoji: "🎀",
@@ -5371,5 +5553,60 @@ const ACHADINHOS = [
     destaque: false,
     criadoEm: "2026-12-02",
     avaliacoes: []
+  }
+];
+
+// VIDEOS: carrossel de vídeos curtos (estilo vitrine). SISTEMA PARADO:
+// video vazio = placeholder com poster, sem autoplay e sem tocar nada.
+// Para ligar depois: preencher video com o caminho/URL do arquivo curto;
+// o app.js passa a mostrar <video controls preload="none"> (só toca no toque).
+const VIDEOS = [
+  {
+    id: "video-lingerie",
+    produtoId: "conjunto-aurora-de-renda",
+    tipo: "proprio",
+    titulo: "Conjunto Aurora de Renda",
+    poster: "assets/novo/prod-lingerie-1.webp",
+    video: ""
+  },
+  {
+    id: "video-calcinhas",
+    produtoId: "calcinha-serena-biquini",
+    tipo: "proprio",
+    titulo: "Calcinha Serena Biquíni",
+    poster: "assets/novo/prod-calcinhas-1.webp",
+    video: ""
+  },
+  {
+    id: "video-pijamas",
+    produtoId: "pijama-cetim-aurora",
+    tipo: "proprio",
+    titulo: "Pijama Cetim Aurora",
+    poster: "assets/novo/prod-pijamas-1.webp",
+    video: ""
+  },
+  {
+    id: "video-roupas",
+    produtoId: "robe-aurora-de-cetim",
+    tipo: "proprio",
+    titulo: "Robe Aurora de Cetim",
+    poster: "assets/novo/prod-roupas-1.webp",
+    video: ""
+  },
+  {
+    id: "video-bodies",
+    produtoId: "body-aurora-de-renda",
+    tipo: "proprio",
+    titulo: "Body Aurora de Renda",
+    poster: "assets/novo/prod-bodies-1.webp",
+    video: ""
+  },
+  {
+    id: "video-acessorios",
+    produtoId: "cinta-liga-aurora-de-renda",
+    tipo: "proprio",
+    titulo: "Cinta-Liga Aurora de Renda",
+    poster: "assets/novo/prod-acessorios-1.webp",
+    video: ""
   }
 ];
