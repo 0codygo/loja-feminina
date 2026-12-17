@@ -5533,9 +5533,9 @@ const VIDEOS = [
     tipo: "proprio",
     titulo: "Pijama Cetim Aurora",
     poster: "assets/novo/prod-pijamas-1.webp",
-    video: "https://pub-20e48ee50dda46c0b1925a6ec7b1444a.r2.dev/pijama-teste.mp4",
+    video: "https://pub-20e48ee50dda46c0b1925a6ec7b1444a.r2.dev/home/pijama-cetim-aurora.mp4",
     sequencias: [
-      { titulo: "A peca de pertinho", video: "https://pub-20e48ee50dda46c0b1925a6ec7b1444a.r2.dev/pijama-teste.mp4", poster: "assets/novo/prod-pijamas-1.webp" },
+      { titulo: "A peca de pertinho", video: "https://pub-20e48ee50dda46c0b1925a6ec7b1444a.r2.dev/home/pijama-cetim-aurora.mp4", poster: "assets/novo/prod-pijamas-1.webp" },
       { titulo: "Detalhes do tecido", video: "", poster: "assets/novo/prod-pijamas-1.webp" },
       { titulo: "Como fica no corpo", video: "", poster: "assets/novo/prod-pijamas-1.webp" }
     ]
@@ -5546,9 +5546,9 @@ const VIDEOS = [
     tipo: "proprio",
     titulo: "Robe Aurora de Cetim",
     poster: "assets/novo/prod-roupas-1.webp",
-    video: "https://pub-20e48ee50dda46c0b1925a6ec7b1444a.r2.dev/vestido-manequim-teste.mp4",
+    video: "https://pub-20e48ee50dda46c0b1925a6ec7b1444a.r2.dev/home/robe-aurora-de-cetim.mp4",
     sequencias: [
-      { titulo: "A peca de pertinho", video: "https://pub-20e48ee50dda46c0b1925a6ec7b1444a.r2.dev/vestido-manequim-teste.mp4", poster: "assets/novo/prod-roupas-1.webp" },
+      { titulo: "A peca de pertinho", video: "https://pub-20e48ee50dda46c0b1925a6ec7b1444a.r2.dev/home/robe-aurora-de-cetim.mp4", poster: "assets/novo/prod-roupas-1.webp" },
       { titulo: "Detalhes do tecido", video: "", poster: "assets/novo/prod-roupas-1.webp" },
       { titulo: "Como fica no corpo", video: "", poster: "assets/novo/prod-roupas-1.webp" }
     ]
@@ -5559,9 +5559,9 @@ const VIDEOS = [
     tipo: "proprio",
     titulo: "Cinta-Liga Aurora de Renda",
     poster: "assets/novo/prod-acessorios-1.webp",
-    video: "https://pub-20e48ee50dda46c0b1925a6ec7b1444a.r2.dev/acessorios-teste.mp4",
+    video: "https://pub-20e48ee50dda46c0b1925a6ec7b1444a.r2.dev/home/cinta-liga-aurora-de-renda.mp4",
     sequencias: [
-      { titulo: "A peca de pertinho", video: "https://pub-20e48ee50dda46c0b1925a6ec7b1444a.r2.dev/acessorios-teste.mp4", poster: "assets/novo/prod-acessorios-1.webp" },
+      { titulo: "A peca de pertinho", video: "https://pub-20e48ee50dda46c0b1925a6ec7b1444a.r2.dev/home/cinta-liga-aurora-de-renda.mp4", poster: "assets/novo/prod-acessorios-1.webp" },
       { titulo: "Detalhes do tecido", video: "", poster: "assets/novo/prod-acessorios-1.webp" },
       { titulo: "Como fica no corpo", video: "", poster: "assets/novo/prod-acessorios-1.webp" }
     ]
@@ -5572,9 +5572,9 @@ const VIDEOS = [
     tipo: "proprio",
     titulo: "Conjunto Aurora de Renda",
     poster: "assets/novo/prod-lingerie-1.webp",
-    video: "https://pub-20e48ee50dda46c0b1925a6ec7b1444a.r2.dev/lingerie-teste.mp4",
+    video: "https://pub-20e48ee50dda46c0b1925a6ec7b1444a.r2.dev/home/conjunto-aurora-de-renda.mp4",
     sequencias: [
-      { titulo: "A peca de pertinho", video: "https://pub-20e48ee50dda46c0b1925a6ec7b1444a.r2.dev/lingerie-teste.mp4", poster: "assets/novo/prod-lingerie-1.webp" },
+      { titulo: "A peca de pertinho", video: "https://pub-20e48ee50dda46c0b1925a6ec7b1444a.r2.dev/home/conjunto-aurora-de-renda.mp4", poster: "assets/novo/prod-lingerie-1.webp" },
       { titulo: "Detalhes do tecido", video: "", poster: "assets/novo/prod-lingerie-1.webp" },
       { titulo: "Como fica no corpo", video: "", poster: "assets/novo/prod-lingerie-1.webp" }
     ]
@@ -5585,9 +5585,9 @@ const VIDEOS = [
     tipo: "proprio",
     titulo: "Calcinha Serena Biquíni",
     poster: "assets/novo/prod-calcinhas-1.webp",
-    video: "https://pub-20e48ee50dda46c0b1925a6ec7b1444a.r2.dev/calcinha-teste.mp4",
+    video: "https://pub-20e48ee50dda46c0b1925a6ec7b1444a.r2.dev/home/calcinha-serena-biquini.mp4",
     sequencias: [
-      { titulo: "A peca de pertinho", video: "https://pub-20e48ee50dda46c0b1925a6ec7b1444a.r2.dev/calcinha-teste.mp4", poster: "assets/novo/prod-calcinhas-1.webp" },
+      { titulo: "A peca de pertinho", video: "https://pub-20e48ee50dda46c0b1925a6ec7b1444a.r2.dev/home/calcinha-serena-biquini.mp4", poster: "assets/novo/prod-calcinhas-1.webp" },
       { titulo: "Detalhes do tecido", video: "", poster: "assets/novo/prod-calcinhas-1.webp" },
       { titulo: "Como fica no corpo", video: "", poster: "assets/novo/prod-calcinhas-1.webp" }
     ]
@@ -5598,9 +5598,9 @@ const VIDEOS = [
     tipo: "proprio",
     titulo: "Body Aurora de Renda",
     poster: "assets/novo/prod-bodies-1.webp",
-    video: "https://pub-20e48ee50dda46c0b1925a6ec7b1444a.r2.dev/body-teste.mp4",
+    video: "https://pub-20e48ee50dda46c0b1925a6ec7b1444a.r2.dev/home/body-aurora-de-renda.mp4",
     sequencias: [
-      { titulo: "A peca de pertinho", video: "https://pub-20e48ee50dda46c0b1925a6ec7b1444a.r2.dev/body-teste.mp4", poster: "assets/novo/prod-bodies-1.webp" },
+      { titulo: "A peca de pertinho", video: "https://pub-20e48ee50dda46c0b1925a6ec7b1444a.r2.dev/home/body-aurora-de-renda.mp4", poster: "assets/novo/prod-bodies-1.webp" },
       { titulo: "Detalhes do tecido", video: "", poster: "assets/novo/prod-bodies-1.webp" },
       { titulo: "Como fica no corpo", video: "", poster: "assets/novo/prod-bodies-1.webp" }
     ]

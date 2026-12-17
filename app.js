@@ -3532,8 +3532,7 @@
     achadinhos.forEach(function (produto) {
       if (vistos[produto.categoria]) return;
       vistos[produto.categoria] = true;
-      var arquivo = VIDEO_TESTE_POR_CATEGORIA[produto.categoria];
-      var url = arquivo ? R2_VIDEOS + arquivo : "";
+      var url = R2_VIDEOS + "home/" + produto.id + ".mp4";
       lista.push({
         id: "video-achadinho-" + produto.id, produtoId: produto.id,
         tipo: "achadinho", titulo: produto.nome,
@@ -3584,7 +3583,7 @@
       if (!itens.length) { if (secao) secao.hidden = true; }
       else {
         trilho.innerHTML = itens.map(function (item) {
-          return cartaoVideoHTML(item, { emBreve: true });
+          return cartaoVideoHTML(item);
         }).join("");
         iniciarVideosAutomatico(trilho, itens.length,
           videosAchadinhosHomeEstado, { autoAvancar: true });
