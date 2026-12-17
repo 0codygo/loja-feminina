@@ -101,7 +101,6 @@
   var META_FRETE_GRATIS = 19900;   // exemplo
   var META_BRINDE = 24900;         // exemplo
   var CUPOM_EXEMPLO = { codigo: "BEMVINDA10", percentual: 10, minimo: 9900 };
-  var HORARIO_ATENDIMENTO = "seg a sáb, 9h às 18h (exemplo — confirmar)";
 
   /* --------------------------- Acesso aos dados --------------------------- */
 
@@ -1512,25 +1511,6 @@
           escaparHTML(linha[1]) + "</dd></div>";
       }).join("") + "</dl></section>";
   }
-  function perguntasProntasHTML(produto) {
-    var perguntas = [
-      "Olá! O produto \"" + produto.nome + "\" serve em quem veste G?",
-      "Olá! A embalagem do produto \"" + produto.nome + "\" é discreta?",
-      "Olá! Qual o prazo e o frete do produto \"" + produto.nome +
-        "\" para o meu CEP? Meu CEP é: "
-    ];
-    return '<section class="produto-extra perguntas-prontas">' +
-      "<h3>Pergunte rapidinho</h3><div class=\"perguntas-prontas__chips\">" +
-      perguntas.map(function (pergunta) {
-        var rotulo = pergunta.replace(/^Olá! (O produto|Qual o) /, "")
-          .replace(/^".*?" /, "").replace(/\?$/, "?");
-        return '<a class="chip-pergunta" target="_blank" rel="noopener" href="' +
-          escaparHTML(linkWhatsApp(pergunta)) + '">' +
-          escaparHTML(rotulo.charAt(0).toUpperCase() + rotulo.slice(1)) + "</a>";
-      }).join("") + "</div>" +
-      '<p class="exemplo-aviso">Atendimento humano no WhatsApp. Horário: ' +
-      escaparHTML(HORARIO_ATENDIMENTO) + ".</p></section>";
-  }
   function completeConjuntoHTML(produto) {
     if (produto.tipo !== "proprio" || !produto.conjuntoPar) return "";
     var par = buscarProduto("proprio", produto.conjuntoPar);
@@ -1670,8 +1650,7 @@
         "<li>Da nossa loja · pedido no WhatsApp</li>" +
         "<li>Embalagem discreta <small>(exemplo)</small></li>" +
         "<li>Troca de tamanho combinada <small>(exemplo)</small></li>" +
-        "<li>Pix <small>(exemplo)</small></li>" +
-        "<li>Atendimento humano</li></ul>";
+        "<li>Pix <small>(exemplo)</small></li></ul>";
     caixa.innerHTML =
       porqueAmarHTML(produto) +
       /* Celular (pedido do Edvaldo): sem o bloco de selos/avisos
@@ -1694,8 +1673,7 @@
       (ehCelular() ? "" : comparativoHTML(produto)) +
       completeConjuntoHTML(produto) +
       fichaTecnicaHTML(produto) +
-      (ehCelular() ? "" : guiaMedidasHTML(produto)) +
-      perguntasProntasHTML(produto);
+      (ehCelular() ? "" : guiaMedidasHTML(produto));
     /* Breadcrumb clicavel: Inicio > Categoria > Produto */
     var breadcrumb = $("[data-breadcrumb]", el.modal);
     if (breadcrumb) {
