@@ -1003,7 +1003,7 @@
       ? Math.round((1 - faixa.min / produto.precoAntigo) * 100) : 0;
     var desconto = pctDesconto > 0
       ? '<span class="produto-desconto">-' + pctDesconto + "%</span>" : "";
-    return '<div class="produto-precos">' +
+    return '<div class="produto-precos' + (faixa.min !== faixa.max ? ' produto-precos--faixa' : '') + '">' +
       '<span class="produto-preco-linha"><span class="produto-preco preco">' +
       precoTexto(produto) + "</span>" + antigo + desconto + "</span>" +
       kit + pix + "</div>";
