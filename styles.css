@@ -4911,3 +4911,19 @@ body .quickview__puxador{display:none}
   body .achadinhos-home-destaques__ver{order:2;margin-left:auto;position:relative;z-index:6;pointer-events:auto;cursor:pointer}
   body .achadinhos-home-destaques__titulo{order:3;flex:1 1 100%}
 }
+
+/* Ver achadinhos: lado oposto (esquerda), acima de Destaques (2026-12-17)
+   Ordem: frase Indicados -> botao a esquerda -> titulo. Regra final,
+   vence o margin-left:auto anterior. Celular e PC separados. */
+@media(max-width:820px){
+  body .achadinhos-home-destaques__cabecalho{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;row-gap:8px}
+  body .achadinhos-home-destaques__rotulo{order:1;flex:1 1 100%;margin:0}
+  body .achadinhos-home-destaques__ver{order:2;margin-left:0;margin-right:auto;align-self:flex-start;position:relative;z-index:6;pointer-events:auto;cursor:pointer;visibility:visible;opacity:1}
+  body .achadinhos-home-destaques__titulo{order:3;flex:1 1 100%;margin:0}
+}
+@media(min-width:821px){
+  body .achadinhos-home-destaques__cabecalho{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;row-gap:10px}
+  body .achadinhos-home-destaques__rotulo{order:1;flex:1 1 100%;margin:0}
+  body .achadinhos-home-destaques__ver{order:2;margin-left:0;margin-right:auto;align-self:flex-start;position:relative;z-index:6;pointer-events:auto;cursor:pointer;visibility:visible;opacity:1}
+  body .achadinhos-home-destaques__titulo{order:3;flex:1 1 100%;margin:0}
+}

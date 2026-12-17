@@ -6,7 +6,7 @@
 <title>SUA MARCA | Moda Feminina e Achadinhos da Shopee</title>
 <meta name="description" content="Lingerie, pijamas, bodies e moda feminina na Loja Própria, mais achadinhos selecionados da Shopee. Site de teste com produtos fictícios.">
 <meta name="robots" content="noindex, nofollow">
-<meta name="loja-versao" content="20261217-003022">
+<meta name="loja-versao" content="20261217-003432">
 <meta name="theme-color" content="#ffffff">
 <meta property="og:type" content="website"><meta property="og:locale" content="pt_BR">
 <meta property="og:site_name" content="SUA MARCA">
@@ -70,7 +70,7 @@ body.carregando-ativo{overflow:hidden}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Great+Vibes&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Great+Vibes&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="styles.css" id="css-principal" onload="window.__cssPrincipalOk=true" onerror="window.__cssPrincipalErro=true">
+<link rel="stylesheet" href="styles.css?v=20261217-003432" id="css-principal" onload="window.__cssPrincipalOk=true" onerror="window.__cssPrincipalErro=true">
 </head>
 <body class="carregando-ativo">
 <div id="carregando" role="status" aria-live="polite" aria-label="Carregando a loja">
@@ -1266,8 +1266,8 @@ body.carregando-ativo{overflow:hidden}
     id="aviso-cookies-ok">Entendi</button>
 </div>
 
-<script src="produtos.js"></script>
-<script src="app.js"></script>
+<script src="produtos.js?v=20261217-003432"></script>
+<script src="app.js?v=20261217-003432"></script>
 
 <!-- ═══ MOLDE DE TAMANHO: abre sobre a tela, sem rolar a pagina ═══ -->
 <div class="molde-tamanho" id="molde-tamanho" role="dialog" aria-modal="true"
@@ -1387,17 +1387,27 @@ body.carregando-ativo{overflow:hidden}
     try {
       var chave = "loja-vigia-recarregou";
       var antes = JSON.parse(sessionStorage.getItem(chave) || "null");
-      if (!manual && antes && antes.versao === pendente && Date.now() - antes.quando < 600000) {
+      var tentativas = (antes && antes.versao === pendente) ? (antes.tentativas || 1) : 0;
+      if (!manual && tentativas >= 3 && Date.now() - antes.quando < 600000) {
         mostrarPilula("Nova versão da loja — toque para atualizar", true);
         return;
       }
-      sessionStorage.setItem(chave, JSON.stringify({versao: pendente, quando: Date.now()}));
+      if (!manual && tentativas > 0 && Date.now() - antes.quando < 20000) {
+        mostrarPilula("Nova versão da loja — toque para atualizar", true);
+        setTimeout(function(){ recarregar(false); }, 20000);
+        return;
+      }
+      sessionStorage.setItem(chave, JSON.stringify({versao: pendente, quando: Date.now(), tentativas: tentativas + 1}));
     } catch (e) {}
     /* Atualizacao sempre cai na tela inicial/home: nunca preserva
        ancora antiga (#ajuda etc.) do recarregamento. */
     if (location.hostname === "htmlpreview.github.io") {
-      try { history.replaceState(null, "", location.pathname + location.search + "#inicio"); } catch (e) {}
-      location.reload(); return;
+      /* Cache-bust de verdade: reload() servia a pagina velha do cache.
+         Poe ?v=<versao>-<agora> no endereco interno do GitHub: muda a
+         chave de cache da pagina e da busca do arquivo, cai na home. */
+      var alvo = decodeURIComponent(location.search.slice(1)).split("#")[0].split("?")[0];
+      location.replace(location.pathname + "?" + alvo + "?v=" + pendente + "-" + Date.now() + "#inicio");
+      return;
     }
     var u = new URL(location.href);
     u.searchParams.set("v", pendente);
