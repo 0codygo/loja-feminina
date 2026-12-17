@@ -6,7 +6,7 @@
 <title>SUA MARCA | Moda Feminina e Achadinhos da Shopee</title>
 <meta name="description" content="Lingerie, pijamas, bodies e moda feminina na Loja Própria, mais achadinhos selecionados da Shopee. Site de teste com produtos fictícios.">
 <meta name="robots" content="noindex, nofollow">
-<meta name="loja-versao" content="20261217-011800">
+<meta name="loja-versao" content="20261217-012000">
 <meta name="theme-color" content="#ffffff">
 <meta property="og:type" content="website"><meta property="og:locale" content="pt_BR">
 <meta property="og:site_name" content="SUA MARCA">
@@ -70,7 +70,7 @@ body.carregando-ativo{overflow:hidden}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Great+Vibes&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Great+Vibes&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="styles.css?v=20261217-011800" id="css-principal" onload="window.__cssPrincipalOk=true" onerror="window.__cssPrincipalErro=true">
+<link rel="stylesheet" href="styles.css?v=20261217-012000" id="css-principal" onload="window.__cssPrincipalOk=true" onerror="window.__cssPrincipalErro=true">
 </head>
 <body class="carregando-ativo">
 <div id="carregando" role="status" aria-live="polite" aria-label="Carregando a loja">
@@ -1264,8 +1264,8 @@ body.carregando-ativo{overflow:hidden}
     id="aviso-cookies-ok">Entendi</button>
 </div>
 
-<script src="produtos.js?v=20261217-011800"></script>
-<script src="app.js?v=20261217-011800"></script>
+<script src="produtos.js?v=20261217-012000"></script>
+<script src="app.js?v=20261217-012000"></script>
 
 <!-- ═══ MOLDE DE TAMANHO: abre sobre a tela, sem rolar a pagina ═══ -->
 <div class="molde-tamanho" id="molde-tamanho" role="dialog" aria-modal="true"
@@ -1397,18 +1397,37 @@ body.carregando-ativo{overflow:hidden}
     } catch (e) {}
     /* Atualizacao sempre cai na tela inicial/home: nunca preserva
        ancora antiga (#ajuda etc.) do recarregamento. */
+    var destino = new URL(location.href);
     if (location.hostname === "htmlpreview.github.io") {
       /* Cache-bust de verdade: reload() servia a pagina velha do cache.
          Poe ?v=<versao>-<agora> no endereco interno do GitHub: muda a
-         chave de cache da pagina e da busca do arquivo, cai na home. */
+         chave de cache da pagina e da busca do arquivo, cai na home.
+         URL ABSOLUTA a partir de location.href: o htmlpreview injeta
+         uma <base> apontando para o GitHub, entao caminho relativo
+         (location.pathname + "?...") resolvia para github.com e a
+         pessoa caia no dashboard do GitHub em vez de voltar a loja. */
       var alvo = decodeURIComponent(location.search.slice(1)).split("#")[0].split("?")[0];
-      location.replace(location.pathname + "?" + alvo + "?v=" + pendente + "-" + Date.now() + "#inicio");
+      if (/^https:\/\/github\.com\/[^/]+\/[^/]+\/blob\/[^/]+\/.+\.html$/.test(alvo)) {
+        destino.search = "?" + alvo + "?v=" + pendente + "-" + Date.now();
+      }
+      /* alvo estranho: mantem a URL atual como esta, so troca a ancora */
+    } else {
+      destino.searchParams.set("v", pendente);
+    }
+    destino.hash = "#inicio";
+    /* TRAVA DE SEGURANCA: so navega se o destino final continuar
+       sendo esta mesma pagina da loja (mesma origem e mesmo caminho,
+       nunca github.com). Qualquer duvida: NAO navega — avisa e a
+       versao nova entra na proxima abertura da loja. */
+    var seguro = destino.origin === location.origin &&
+      destino.pathname === location.pathname &&
+      destino.hostname !== "github.com" &&
+      destino.hostname !== "raw.githubusercontent.com";
+    if (!seguro) {
+      mostrarPilula("Nova versão da loja — feche e abra de novo para atualizar", false);
       return;
     }
-    var u = new URL(location.href);
-    u.searchParams.set("v", pendente);
-    u.hash = "#inicio";
-    location.replace(u.toString());
+    location.replace(destino.toString());
   }
   function tentarAtualizar(){
     if (!pendente || contagem) return;
