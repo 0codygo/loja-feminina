@@ -3991,8 +3991,25 @@
         : Math.max(0, Math.min(100, (progresso || 0) * 100)) + "%";
     });
   }
-  /* Video disponivel NAO reproduz sozinho: abre pausado, sem
-     setinha de play e com a barrinha zerada; a pessoa clica no video e so
+  /* Play do molde (Edvaldo 2026-12-17): o MESMO botao de play do
+     card continua visivel sobre o video pausado dentro do molde;
+     so some enquanto o video esta tocando e volta ao pausar. */
+  function atualizarPlayMoldeVideos() {
+    var molde = $("#molde-videos");
+    if (!molde) return;
+    $$(".molde-videos__item", molde).forEach(function (item) {
+      var vd = $("video", item);
+      var play = $("[data-molde-videos-play]", item);
+      if (!play) return;
+      var mostrar = !!(vd && vd.paused);
+      play.hidden = !mostrar;
+      play.setAttribute("aria-hidden", mostrar ? "false" : "true");
+      play.tabIndex = mostrar ? 0 : -1;
+    });
+  }
+  /* Video disponivel NAO reproduz sozinho: abre pausado, COM o
+     botao de play visivel e a barrinha zerada; a pessoa clica no
+     play (ou no video) e so
      entao ele reproduz, a barrinha conta o tempo do proprio
      video (currentTime/duration) e ele so passa para a proxima
      sequencia quando termina de reproduzir. Pausar congela a
@@ -4015,6 +4032,7 @@
       video.pause();
       try { video.currentTime = 0; } catch (e) {}
       video.muted = !moldeVideosEstado.som;
+      atualizarPlayMoldeVideos();
       /* Produto novo: sem play(), espera o clique da pessoa.
          Mesmo produto ja iniciado pelo clique: a sequencia
          continua sozinha para os proximos videos dele. */
@@ -4050,6 +4068,7 @@
       if (video.duration && isFinite(video.duration)) {
         pintarBarrinhasVideos(video.currentTime / video.duration);
       }
+      atualizarPlayMoldeVideos();
       return;
     }
     video.muted = !moldeVideosEstado.som;
@@ -4059,10 +4078,19 @@
         video.muted = true;
         moldeVideosEstado.som = false;
         atualizarBotaoSomVideos();
-        video.play().catch(function () {});
+        var segunda = video.play();
+        if (segunda && segunda.catch) {
+          segunda.catch(function () {
+            moldeVideosEstado.reproduzindo = false;
+            moldeVideosEstado.autorizado = false;
+            pararMoldeVideosTimers();
+            atualizarPlayMoldeVideos();
+          });
+        }
       });
     }
     moldeVideosEstado.reproduzindo = true;
+    atualizarPlayMoldeVideos();
     moldeVideosEstado.autorizado = true;
     pararMoldeVideosTimers();
     var acompanhar = function () {
@@ -4196,7 +4224,9 @@
       var midia = seq.video
         ? '<video class="molde-videos__midia" preload="metadata" playsinline' +
           (poster ? ' poster="' + escaparHTML(poster) + '"' : "") +
-          ' src="' + escaparHTML(seq.video) + '"></video>'
+          ' src="' + escaparHTML(seq.video) + '"></video>' +
+          '<button type="button" class="video-card__play molde-videos__play"' +
+          ' data-molde-videos-play aria-label="Reproduzir vídeo"></button>'
         : seq.imagem
           ? '<span class="molde-videos__placeholder">' +
             '<img src="' + escaparHTML(seq.imagem) +
@@ -4221,7 +4251,18 @@
       vd.addEventListener("click", function () {
         alternarReproducaoMoldeVideos(vd);
       });
+      vd.addEventListener("play", atualizarPlayMoldeVideos);
+      vd.addEventListener("pause", atualizarPlayMoldeVideos);
     });
+    $$("[data-molde-videos-play]", trilho).forEach(function (botao) {
+      botao.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        var item = botao.closest ? botao.closest(".molde-videos__item") : null;
+        var vd = item ? $("video", item) : null;
+        if (vd) alternarReproducaoMoldeVideos(vd);
+      });
+    });
+    atualizarPlayMoldeVideos();
     /* Faixa do produto + ações sincronizadas com o vídeo aberto. */
     var caixaProduto = $("[data-molde-videos-produto]");
     var caixaAcoes = $("[data-molde-videos-acoes]");

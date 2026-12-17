@@ -5722,3 +5722,13 @@ body .molde-videos__placeholder>img{
 body .molde-videos__placeholder{overflow:hidden}
 body .molde-videos__midia{object-fit:cover!important;object-position:center}
 body .video-card__midia{object-fit:cover;object-position:center}
+
+/* Play dentro do molde (Edvaldo 2026-12-17): mesmo botao do card,
+   visivel sobre o video pausado; some enquanto toca. Chapado,
+   sem degrade, sem faixa: a midia segue cover ponta a ponta. */
+body .molde-videos__play{top:45%;z-index:4;border:0;cursor:pointer;
+  pointer-events:auto;padding:0;-webkit-tap-highlight-color:transparent}
+body .molde-videos__play[hidden]{display:none!important}
+body .molde-videos__play:focus-visible{outline:3px solid #fff;outline-offset:3px}
+body .molde-videos--shopee .molde-videos__play::after{
+  border-left-color:rgba(190,60,20,.85)}
