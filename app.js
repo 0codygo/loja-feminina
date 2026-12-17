@@ -2528,6 +2528,7 @@
     caixa.innerHTML =
       '<div class="quickview__painel' +
       (ehAchadinho ? " quickview__painel--shopee" : "") + '">' +
+      '<div class="quickview__puxador" data-quick-puxador aria-hidden="true"><span></span></div>' +
       '<button type="button" class="quickview__fechar" data-acao="fechar-quickview" aria-label="Fechar espiada rápida">' +
       '<svg class="icon" aria-hidden="true"><use href="#icon-fechar"/></svg></button>' +
       '<div class="quickview__galeria">' +
@@ -2815,65 +2816,210 @@
     if (erro) { erro.textContent = mensagem || ""; erro.hidden = !mensagem; }
   }
   var quickBotaoTimer = null;
+  /* Arrasto do Quick View (celular): foto para o lado troca a foto
+     (loop, igual hero/galeria); dedo para baixo a partir do tracinho
+     do topo — ou da foto com o painel ja no topo — baixa o molde e
+     fecha, voltando para onde a pessoa estava (a pagina de tras nao
+     rola: body fica travado). Dedo para cima na foto, ou para baixo
+     com o painel rolado, rola o conteudo de dentro (com embalo).
+     O eixo e decidido nos primeiros pixels: horizontal = galeria,
+     vertical = baixar/rolar; um nao rouba o outro. */
   function ligarArrastoQuickView() {
     var janela = $("#quickview");
     if (!janela || janela.getAttribute("data-arrasto-ligado")) return;
     janela.setAttribute("data-arrasto-ligado", "1");
-    var arrastando = false, moveu = false, ponteiroId = null;
-    var inicioX = 0, inicioY = 0, deltaX = 0, areaFoto = null;
+    var ativo = false, moveu = false, ponteiroId = null;
+    var modo = null; // "foto" | "baixar" | "rolar"
+    var inicioX = 0, inicioY = 0, deltaX = 0, deltaY = 0;
+    var areaFoto = null, painel = null, fundo = null, puxador = null;
+    var rolagemInicial = 0, ultimoY = 0, ultimoT = 0, velocidadeY = 0;
+    var embaloId = null;
+
+    function pararEmbalo() {
+      if (embaloId) { window.cancelAnimationFrame(embaloId); embaloId = null; }
+    }
+    function aplicarBaixar(dy) {
+      if (!painel) return;
+      painel.style.transition = "none";
+      painel.style.transform = "translate3d(0," + Math.max(0, dy) + "px,0)";
+      if (fundo) {
+        fundo.style.opacity = String(Math.max(0.12, 1 - Math.max(0, dy) / 430));
+      }
+    }
+    function voltarBaixar() {
+      var p = painel, f = fundo;
+      if (p) {
+        p.classList.remove("is-baixando-arrasto");
+        p.style.transition = semAnimacao() ? "none"
+          : "transform .28s cubic-bezier(.22,.9,.3,1)";
+        p.style.transform = "translate3d(0,0,0)";
+      }
+      if (f) f.style.opacity = "";
+      window.setTimeout(function () {
+        if (p) { p.style.transition = ""; p.style.transform = ""; }
+      }, 320);
+    }
+    function fecharBaixando() {
+      var p = painel, f = fundo, produto = estado.quickProduto;
+      if (semAnimacao() || !p) {
+        if (f) f.style.opacity = "";
+        fecharQuickView();
+        return;
+      }
+      janela.classList.add("is-baixando-fechando");
+      p.classList.remove("is-baixando-arrasto");
+      p.style.transition = "transform .24s cubic-bezier(.5,0,.8,.4)";
+      p.style.transform = "translate3d(0,105%,0)";
+      if (f) f.style.opacity = "0";
+      window.setTimeout(function () {
+        if (estado.quickProduto === produto) fecharQuickView();
+        window.setTimeout(function () {
+          janela.classList.remove("is-baixando-fechando");
+          if (f) f.style.opacity = "";
+        }, 340);
+      }, 240);
+    }
+    function embalarRolagem() {
+      /* Embalo da rolagem manual a partir da foto (sem ele o painel
+         parava seco, diferente da rolagem nativa do restante). */
+      if (!painel || semAnimacao()) return;
+      var v = -velocidadeY; // dedo sobe -> conteudo desce
+      if (Math.abs(v) < 0.25) return;
+      var p = painel, anterior = null;
+      function passo(t) {
+        if (anterior === null) anterior = t;
+        var dt = Math.min(40, t - anterior); anterior = t;
+        p.scrollTop += v * dt;
+        v *= Math.pow(0.94, dt / 16.7);
+        if (Math.abs(v) > 0.03 && p.scrollTop > 0 &&
+            p.scrollTop < p.scrollHeight - p.clientHeight) {
+          embaloId = window.requestAnimationFrame(passo);
+        } else { embaloId = null; }
+      }
+      embaloId = window.requestAnimationFrame(passo);
+    }
+
     janela.addEventListener("pointerdown", function (ev) {
-      if (!ehCelular()) return; // PC: como antes, sem arrastar no grandão
+      if (!ehCelular()) return; // PC: como antes, sem arrastar no grandao
+      if (ativo) return;
+      pararEmbalo();
+      puxador = ev.target.closest ? ev.target.closest("[data-quick-puxador]")
+        : null;
       areaFoto = ev.target.closest ? ev.target.closest(".quickview__foto")
         : null;
-      if (!areaFoto || ev.target.closest("button")) return;
-      if (quickFotos().length < 2) return;
-      arrastando = true; moveu = false; ponteiroId = ev.pointerId;
-      inicioX = ev.clientX; inicioY = ev.clientY; deltaX = 0;
+      if (!puxador && (!areaFoto || ev.target.closest("button"))) return;
+      painel = $(".quickview__painel", janela);
+      fundo = $(".quickview__fundo", janela);
+      if (!painel) return;
+      ativo = true; moveu = false; ponteiroId = ev.pointerId;
+      inicioX = ev.clientX; inicioY = ev.clientY;
+      deltaX = 0; deltaY = 0;
+      rolagemInicial = painel.scrollTop;
+      ultimoY = ev.clientY; ultimoT = ev.timeStamp; velocidadeY = 0;
+      modo = puxador ? "baixar" : null;
+      if (puxador) {
+        painel.classList.add("is-baixando-arrasto");
+        if (puxador.setPointerCapture) {
+          try { puxador.setPointerCapture(ponteiroId); } catch (e) {}
+        }
+        ev.preventDefault();
+      }
     });
     janela.addEventListener("pointermove", function (ev) {
-      if (!arrastando || ev.pointerId !== ponteiroId) return;
+      if (!ativo || ev.pointerId !== ponteiroId) return;
       deltaX = ev.clientX - inicioX;
-      if (!moveu && Math.abs(deltaX) > 8 &&
-          Math.abs(deltaX) > Math.abs(ev.clientY - inicioY)) {
+      deltaY = ev.clientY - inicioY;
+      var dt = ev.timeStamp - ultimoT;
+      if (dt > 0) {
+        velocidadeY = velocidadeY * 0.65 +
+          ((ev.clientY - ultimoY) / dt) * 0.35;
+        ultimoY = ev.clientY; ultimoT = ev.timeStamp;
+      }
+      if (!modo) {
+        if (Math.max(Math.abs(deltaX), Math.abs(deltaY)) <= 8) return;
         moveu = true;
-        areaFoto.classList.add("is-arrastando");
-        if (areaFoto.setPointerCapture) {
-          try { areaFoto.setPointerCapture(ponteiroId); } catch (e) {}
-        }
-      }
-      if (!moveu) return;
-      posicionarQuick(false, deltaX);
-    });
-    function soltarQuick(ev) {
-      if (!arrastando || (ev && ev.pointerId !== ponteiroId)) return;
-      arrastando = false;
-      if (areaFoto) areaFoto.classList.remove("is-arrastando");
-      if (moveu) {
-        var limite = Math.max(40,
-          (areaFoto ? areaFoto.clientWidth : 300) * 0.18);
-        if (deltaX <= -limite) {
-          estado.quickFoto += 1; atualizarQuickFoto(1);
-        } else if (deltaX >= limite) {
-          estado.quickFoto -= 1; atualizarQuickFoto(-1);
+        if (Math.abs(deltaX) > Math.abs(deltaY) &&
+            quickFotos().length >= 2) {
+          modo = "foto";
+          areaFoto.classList.add("is-arrastando");
+          if (areaFoto.setPointerCapture) {
+            try { areaFoto.setPointerCapture(ponteiroId); } catch (e) {}
+          }
+        } else if (deltaY > 0 && rolagemInicial <= 0) {
+          modo = "baixar";
+          painel.classList.add("is-baixando-arrasto");
+          if (areaFoto.setPointerCapture) {
+            try { areaFoto.setPointerCapture(ponteiroId); } catch (e) {}
+          }
         } else {
-          posicionarQuick(true);
+          modo = "rolar";
+          if (areaFoto.setPointerCapture) {
+            try { areaFoto.setPointerCapture(ponteiroId); } catch (e) {}
+          }
+        }
+      } else if (Math.max(Math.abs(deltaX), Math.abs(deltaY)) > 8) {
+        moveu = true;
+      }
+      if (modo === "foto") {
+        posicionarQuick(false, deltaX);
+      } else if (modo === "baixar") {
+        aplicarBaixar(deltaY - (puxador ? 0 : rolagemInicial));
+      } else if (modo === "rolar") {
+        if (deltaY > rolagemInicial + 8) {
+          /* Rolou de volta ate o topo e continuou descendo: vira baixar. */
+          modo = "baixar";
+          painel.scrollTop = 0;
+          painel.classList.add("is-baixando-arrasto");
+          aplicarBaixar(deltaY - rolagemInicial);
+        } else {
+          painel.scrollTop = Math.max(0, rolagemInicial - deltaY);
         }
       }
-      areaFoto = null;
-      /* O clique que o navegador gera logo após soltar é suprimido;
-         se ele não vier, a trava expira e não engole o próximo toque. */
+    });
+    function encerrarArrasto(ev, cancelado) {
+      if (!ativo || (ev && ev.pointerId !== ponteiroId)) return;
+      ativo = false;
+      if (areaFoto) areaFoto.classList.remove("is-arrastando");
+      if (ev && ev.timeStamp - ultimoT > 90) velocidadeY = 0;
+      if (modo === "foto") {
+        if (cancelado) {
+          posicionarQuick(true);
+        } else if (moveu) {
+          var limite = Math.max(40,
+            (areaFoto ? areaFoto.clientWidth : 300) * 0.18);
+          if (deltaX <= -limite) {
+            estado.quickFoto += 1; atualizarQuickFoto(1);
+          } else if (deltaX >= limite) {
+            estado.quickFoto -= 1; atualizarQuickFoto(-1);
+          } else {
+            posicionarQuick(true);
+          }
+        }
+      } else if (modo === "baixar") {
+        var dy = deltaY - (puxador ? 0 : rolagemInicial);
+        var limiteBaixar = painel
+          ? Math.min(150, Math.max(80, painel.offsetHeight * 0.18)) : 100;
+        if (!cancelado && (dy >= limiteBaixar ||
+            (dy > 36 && velocidadeY > 0.55))) {
+          fecharBaixando();
+        } else {
+          voltarBaixar();
+        }
+      } else if (modo === "rolar" && !cancelado) {
+        embalarRolagem();
+      }
+      modo = null; areaFoto = null; puxador = null;
+      /* O clique que o navegador gera logo apos soltar e suprimido;
+         se ele nao vier, a trava expira e nao engole o proximo toque. */
       if (moveu) {
         window.setTimeout(function () { moveu = false; }, 350);
       }
     }
-    janela.addEventListener("pointerup", soltarQuick);
+    janela.addEventListener("pointerup", function (ev) {
+      encerrarArrasto(ev, false);
+    });
     janela.addEventListener("pointercancel", function (ev) {
-      /* Cancelamento (rolagem vertical diagonal) nao troca a foto. */
-      if (!arrastando || (ev && ev.pointerId !== ponteiroId)) return;
-      arrastando = false; moveu = false;
-      if (areaFoto) areaFoto.classList.remove("is-arrastando");
-      posicionarQuick(true);
-      areaFoto = null;
+      encerrarArrasto(ev, true);
     });
     janela.addEventListener("click", function (ev) {
       if (moveu) { ev.preventDefault(); ev.stopPropagation(); moveu = false; return; }
@@ -2906,6 +3052,9 @@
     renderizarQuickView();
     posicionarQuick(false);
     ligarArrastoQuickView();
+    janela.classList.remove("is-baixando-fechando");
+    var fundoQuick = $(".quickview__fundo", janela);
+    if (fundoQuick) fundoQuick.style.opacity = "";
     janela.hidden = false;
     janela.setAttribute("aria-hidden", "false");
     abrirPainelVisual(janela);
