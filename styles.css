@@ -5199,14 +5199,16 @@ body .button--shopee:not(.quickview__botao-principal):not(.product-modal__shopee
 body .button--shopee:not(.quickview__botao-principal):not(.product-modal__shopee) .btn-shopee-seta{
   font-size:13px}
 
-/* Foto em tela cheia: arrastar com o dedo (Edvaldo 01:31)
-   A regra antiga .zoom-foto__img tinha touch-action:none e a foto
-   cobre a tela inteira, entao o dedo nao rolava o trilho. Agora o
-   gesto horizontal e do navegador (pan-x), em loop pelos clones,
-   sem botao/seta aparecendo ao tocar. X, contador e bolinhas ficam. */
-body .zoom-foto__trilho{touch-action:pan-x pan-y;cursor:grab}
-body .zoom-foto__slide{touch-action:pan-x pan-y}
-body .zoom-foto__img{touch-action:pan-x pan-y;cursor:grab;
+/* Foto em tela cheia: arrastar com o dedo no celular e com o mouse
+   no PC (Edvaldo 01:31/01:35). A rolagem nativa com pan-x nao
+   arrastou no Lemur (snap obrigatorio brigando com o gesto), entao
+   touch-action:none entrega o gesto inteiro ao swipe manual do
+   app.js (pointer events), em loop pelos clones, sem botao/seta
+   aparecendo ao tocar. X, contador e bolinhas ficam. */
+body .zoom-foto__trilho{touch-action:none;cursor:grab;
+  overscroll-behavior:contain}
+body .zoom-foto__slide{touch-action:none}
+body .zoom-foto__img{touch-action:none;cursor:grab;pointer-events:none;
   -webkit-user-drag:none;user-select:none;-webkit-user-select:none}
 body .zoom-foto__trilho.is-arrastando{cursor:grabbing;scroll-snap-type:none}
 body .zoom-foto__trilho.is-arrastando .zoom-foto__img{cursor:grabbing}

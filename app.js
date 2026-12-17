@@ -2068,6 +2068,19 @@
      infinito, bolinha que estica e X bem visivel (vermelho; laranja
      elegante so em item Shopee). Fechar volta uma vez so para a
      tela anterior (produto/quick view continuam abertos atras). */
+  /* Alvo do swipe da foto cheia: posicao inicial no trilho (com
+     clones), deslocamento do dedo e largura da tela -> posicao
+     final. Arrastar alem do limite troca uma foto mesmo sem passar
+     da metade; arrastar longe anda o tanto que o dedo andou. */
+  function alvoSwipeZoom(posInicio, deltaX, largura, totalPosicoes) {
+    if (!largura) return posInicio;
+    var limite = Math.max(36, largura * 0.12);
+    var pos = Math.round(posInicio - deltaX / largura);
+    if (deltaX <= -limite) pos = Math.max(pos, posInicio + 1);
+    else if (deltaX >= limite) pos = Math.min(pos, posInicio - 1);
+    else pos = posInicio;
+    return Math.max(0, Math.min(totalPosicoes - 1, pos));
+  }
   var zoomFotoEstado = { produto: null, indice: 0 };
   function abrirZoomFoto(produto, indice) {
     produto = produto || estado.modalProduto;
@@ -2163,42 +2176,68 @@
         zoom._irFoto(Number(ponto.getAttribute("data-zoom-foto")));
       });
     });
-    /* Arrastar com o dedo: rolagem horizontal nativa do trilho
-       (touch-action pan-x no CSS), em loop pelos clones das pontas,
-       sem botao/seta aparecendo ao tocar na tela. Com o mouse, que
-       nao rola arrastando sozinho, o arrastar e manual aqui. */
+    /* Arrastar com o dedo (ou mouse): swipe MANUAL com pointer
+       events para todo tipo de toque. A rolagem nativa com
+       touch-action pan-x nao arrastou no Lemur do Edvaldo (o snap
+       obrigatorio brigava com o gesto), entao o CSS usa
+       touch-action:none e quem move o trilho e este codigo: a foto
+       segue o dedo, ao soltar encaixa na foto alvo (loop pelos
+       clones das pontas), sem botao/seta aparecendo ao tocar. */
     trilho.addEventListener("dragstart", function (ev) {
       ev.preventDefault();
     });
     if (fotos.length > 1) {
-      var arrastandoMouse = false, mouseId = null;
-      var mouseInicioX = 0, mouseInicioScroll = 0;
+      var arrastando = false, ponteiroId = null, gestoHorizontal = false;
+      var inicioX = 0, inicioY = 0, inicioScroll = 0, deltaX = 0;
       trilho.addEventListener("pointerdown", function (ev) {
-        if (ev.pointerType !== "mouse" || ev.button !== 0) return;
-        arrastandoMouse = true; mouseId = ev.pointerId;
-        mouseInicioX = ev.clientX;
-        mouseInicioScroll = trilho.scrollLeft;
+        if (ev.pointerType === "mouse" && ev.button !== 0) return;
+        arrastando = true; gestoHorizontal = false;
+        ponteiroId = ev.pointerId;
+        inicioX = ev.clientX; inicioY = ev.clientY; deltaX = 0;
+        inicioScroll = trilho.scrollLeft;
+        /* Snap desligado ja no toque: ele puxava o trilho de volta
+           a cada movimento e o arrastar nao saia do lugar. */
         trilho.classList.add("is-arrastando");
         if (trilho.setPointerCapture) {
-          try { trilho.setPointerCapture(mouseId); } catch (e) {}
+          try { trilho.setPointerCapture(ponteiroId); } catch (e) {}
         }
       });
       trilho.addEventListener("pointermove", function (ev) {
-        if (!arrastandoMouse || ev.pointerId !== mouseId) return;
-        trilho.scrollLeft = mouseInicioScroll - (ev.clientX - mouseInicioX);
-      });
-      function soltarMouse(ev) {
-        if (!arrastandoMouse || (ev && ev.pointerId !== mouseId)) return;
-        arrastandoMouse = false;
+        if (!arrastando || ev.pointerId !== ponteiroId) return;
+        deltaX = ev.clientX - inicioX;
+        var deltaY = ev.clientY - inicioY;
+        if (!gestoHorizontal) {
+          if (Math.abs(deltaX) < 6 && Math.abs(deltaY) < 6) return;
+          if (Math.abs(deltaY) > Math.abs(deltaX)) {
+            /* Gesto vertical: nao e troca de foto, solta o gesto. */
+            arrastando = false;
+            trilho.classList.remove("is-arrastando");
+            return;
+          }
+          gestoHorizontal = true;
+        }
+        if (ev.cancelable) ev.preventDefault();
+        trilho.scrollLeft = inicioScroll - deltaX;
+      }, { passive: false });
+      function soltar(ev, cancelado) {
+        if (!arrastando || (ev && ev.pointerId !== ponteiroId)) return;
+        arrastando = false;
         trilho.classList.remove("is-arrastando");
         if (!trilho.clientWidth) return;
-        var pos = Math.round(trilho.scrollLeft / trilho.clientWidth);
-        pos = Math.max(0, Math.min(fotos.length + 1, pos));
-        trilho.scrollTo({ left: pos * trilho.clientWidth,
+        var largura = trilho.clientWidth;
+        var posInicio = Math.round(inicioScroll / largura);
+        var pos = cancelado || !gestoHorizontal ? posInicio
+          : alvoSwipeZoom(posInicio, deltaX, largura, fotos.length + 2);
+        trilho.scrollTo({ left: pos * largura,
           behavior: semAnimacao() ? "auto" : "smooth" });
+        gestoHorizontal = false; deltaX = 0;
       }
-      trilho.addEventListener("pointerup", soltarMouse);
-      trilho.addEventListener("pointercancel", soltarMouse);
+      trilho.addEventListener("pointerup", function (ev) {
+        soltar(ev, false);
+      });
+      trilho.addEventListener("pointercancel", function (ev) {
+        soltar(ev, true);
+      });
     }
     zoom.hidden = false;
     abrirPainelVisual(zoom, $(".zoom-foto__fechar", zoom));
