@@ -5536,8 +5536,8 @@ const VIDEOS = [
     video: "https://pub-20e48ee50dda46c0b1925a6ec7b1444a.r2.dev/home/pijama-cetim-aurora.mp4",
     sequencias: [
       { titulo: "A peca de pertinho", video: "https://pub-20e48ee50dda46c0b1925a6ec7b1444a.r2.dev/home/pijama-cetim-aurora.mp4", poster: "assets/novo/prod-pijamas-1.webp" },
-      { titulo: "Detalhes do tecido", video: "", poster: "assets/novo/prod-pijamas-1.webp" },
-      { titulo: "Como fica no corpo", video: "", poster: "assets/novo/prod-pijamas-1.webp" }
+      { titulo: "Outra pose da peca", video: "", imagem: "assets/poses/pijama-cetim-aurora-pose2.webp", poster: "assets/poses/pijama-cetim-aurora-pose2.webp" },
+      { titulo: "Mais um angulo da peca", video: "", imagem: "assets/poses/pijama-cetim-aurora-pose3.webp", poster: "assets/poses/pijama-cetim-aurora-pose3.webp" }
     ]
   },
   {
@@ -5549,8 +5549,8 @@ const VIDEOS = [
     video: "https://pub-20e48ee50dda46c0b1925a6ec7b1444a.r2.dev/home/robe-aurora-de-cetim.mp4",
     sequencias: [
       { titulo: "A peca de pertinho", video: "https://pub-20e48ee50dda46c0b1925a6ec7b1444a.r2.dev/home/robe-aurora-de-cetim.mp4", poster: "assets/novo/prod-roupas-1.webp" },
-      { titulo: "Detalhes do tecido", video: "", poster: "assets/novo/prod-roupas-1.webp" },
-      { titulo: "Como fica no corpo", video: "", poster: "assets/novo/prod-roupas-1.webp" }
+      { titulo: "Outra pose da peca", video: "", imagem: "assets/poses/robe-aurora-de-cetim-pose2.webp", poster: "assets/poses/robe-aurora-de-cetim-pose2.webp" },
+      { titulo: "Mais um angulo da peca", video: "", imagem: "assets/poses/robe-aurora-de-cetim-pose3.webp", poster: "assets/poses/robe-aurora-de-cetim-pose3.webp" }
     ]
   },
   {
@@ -5562,8 +5562,8 @@ const VIDEOS = [
     video: "https://pub-20e48ee50dda46c0b1925a6ec7b1444a.r2.dev/home/cinta-liga-aurora-de-renda.mp4",
     sequencias: [
       { titulo: "A peca de pertinho", video: "https://pub-20e48ee50dda46c0b1925a6ec7b1444a.r2.dev/home/cinta-liga-aurora-de-renda.mp4", poster: "assets/novo/prod-acessorios-1.webp" },
-      { titulo: "Detalhes do tecido", video: "", poster: "assets/novo/prod-acessorios-1.webp" },
-      { titulo: "Como fica no corpo", video: "", poster: "assets/novo/prod-acessorios-1.webp" }
+      { titulo: "Outra pose da peca", video: "", imagem: "assets/poses/cinta-liga-aurora-de-renda-pose2.webp", poster: "assets/poses/cinta-liga-aurora-de-renda-pose2.webp" },
+      { titulo: "Mais um angulo da peca", video: "", imagem: "assets/poses/cinta-liga-aurora-de-renda-pose3.webp", poster: "assets/poses/cinta-liga-aurora-de-renda-pose3.webp" }
     ]
   },
   {
@@ -5575,8 +5575,8 @@ const VIDEOS = [
     video: "https://pub-20e48ee50dda46c0b1925a6ec7b1444a.r2.dev/home/conjunto-aurora-de-renda.mp4",
     sequencias: [
       { titulo: "A peca de pertinho", video: "https://pub-20e48ee50dda46c0b1925a6ec7b1444a.r2.dev/home/conjunto-aurora-de-renda.mp4", poster: "assets/novo/prod-lingerie-1.webp" },
-      { titulo: "Detalhes do tecido", video: "", poster: "assets/novo/prod-lingerie-1.webp" },
-      { titulo: "Como fica no corpo", video: "", poster: "assets/novo/prod-lingerie-1.webp" }
+      { titulo: "Outra pose da peca", video: "", imagem: "assets/poses/conjunto-aurora-de-renda-pose2.webp", poster: "assets/poses/conjunto-aurora-de-renda-pose2.webp" },
+      { titulo: "Mais um angulo da peca", video: "", imagem: "assets/poses/conjunto-aurora-de-renda-pose3.webp", poster: "assets/poses/conjunto-aurora-de-renda-pose3.webp" }
     ]
   },
   {
@@ -5588,8 +5588,8 @@ const VIDEOS = [
     video: "https://pub-20e48ee50dda46c0b1925a6ec7b1444a.r2.dev/home/calcinha-serena-biquini.mp4",
     sequencias: [
       { titulo: "A peca de pertinho", video: "https://pub-20e48ee50dda46c0b1925a6ec7b1444a.r2.dev/home/calcinha-serena-biquini.mp4", poster: "assets/novo/prod-calcinhas-1.webp" },
-      { titulo: "Detalhes do tecido", video: "", poster: "assets/novo/prod-calcinhas-1.webp" },
-      { titulo: "Como fica no corpo", video: "", poster: "assets/novo/prod-calcinhas-1.webp" }
+      { titulo: "Outra pose da peca", video: "", imagem: "assets/poses/calcinha-serena-biquini-pose2.webp", poster: "assets/poses/calcinha-serena-biquini-pose2.webp" },
+      { titulo: "Mais um angulo da peca", video: "", imagem: "assets/poses/calcinha-serena-biquini-pose3.webp", poster: "assets/poses/calcinha-serena-biquini-pose3.webp" }
     ]
   },
   {
@@ -5601,7 +5601,7 @@ const VIDEOS = [
     video: "https://pub-20e48ee50dda46c0b1925a6ec7b1444a.r2.dev/home/body-aurora-de-renda.mp4",
     sequencias: [
       { titulo: "A peca de pertinho", video: "https://pub-20e48ee50dda46c0b1925a6ec7b1444a.r2.dev/home/body-aurora-de-renda.mp4", poster: "assets/novo/prod-bodies-1.webp" },
-      { titulo: "Detalhes do tecido", video: "", poster: "assets/novo/prod-bodies-1.webp" },
-      { titulo: "Como fica no corpo", video: "", poster: "assets/novo/prod-bodies-1.webp" }
+      { titulo: "Outra pose da peca", video: "", imagem: "assets/poses/body-aurora-de-renda-pose2.webp", poster: "assets/poses/body-aurora-de-renda-pose2.webp" },
+      { titulo: "Mais um angulo da peca", video: "", imagem: "assets/poses/body-aurora-de-renda-pose3.webp", poster: "assets/poses/body-aurora-de-renda-pose3.webp" }
     ]
   },];

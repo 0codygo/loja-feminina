@@ -3539,8 +3539,12 @@
         poster: produto.imagem || "", video: url,
         sequencias: [
           { titulo: "A peca de pertinho", video: url, poster: produto.imagem || "" },
-          { titulo: "Detalhes do tecido", video: "", poster: produto.imagem || "" },
-          { titulo: "Como fica no corpo", video: "", poster: produto.imagem || "" }
+          { titulo: "Outra pose da peca", video: "",
+            imagem: "assets/poses/" + produto.id + "-pose2.webp",
+            poster: "assets/poses/" + produto.id + "-pose2.webp" },
+          { titulo: "Mais um angulo da peca", video: "",
+            imagem: "assets/poses/" + produto.id + "-pose3.webp",
+            poster: "assets/poses/" + produto.id + "-pose3.webp" }
         ]
       });
     });
@@ -4185,15 +4189,23 @@
     trilho.innerHTML = sequencias.map(function (seq, i) {
       var poster = seq.poster || dados.poster ||
         (produto ? produto.imagem : "") || "";
+      /* Sequencia de imagem (pose do mesmo item): foto cover
+         ponta a ponta, SEM selo "em breve"; a barrinha anda
+         sozinha e avanca (tocarSequenciaVideos). So sequencia
+         sem video E sem imagem mostra o selo. */
       var midia = seq.video
         ? '<video class="molde-videos__midia" preload="metadata" playsinline' +
           (poster ? ' poster="' + escaparHTML(poster) + '"' : "") +
           ' src="' + escaparHTML(seq.video) + '"></video>'
-        : '<span class="molde-videos__placeholder">' +
-          (poster ? '<img src="' + escaparHTML(poster) +
-            '" alt="" loading="lazy" decoding="async">' : "") +
-          '<span class="video-card__em-breve">em breve</span>' +
-          '</span>';
+        : seq.imagem
+          ? '<span class="molde-videos__placeholder">' +
+            '<img src="' + escaparHTML(seq.imagem) +
+            '" alt="" loading="lazy" decoding="async"></span>'
+          : '<span class="molde-videos__placeholder">' +
+            (poster ? '<img src="' + escaparHTML(poster) +
+              '" alt="" loading="lazy" decoding="async">' : "") +
+            '<span class="video-card__em-breve">em breve</span>' +
+            '</span>';
       return '<div class="molde-videos__item">' + midia +
         '<p class="molde-videos__legenda">' +
         escaparHTML(seq.titulo || ("Sequência " + (i + 1))) +
