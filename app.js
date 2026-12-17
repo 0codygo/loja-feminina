@@ -3946,14 +3946,17 @@
         ? '<button type="button" class="categoria-filtro-opcao' +
           (estado.filtroLingerie.plusSize ? " is-active" : "") +
           '" data-filtro-lingerie="plusSize" aria-pressed="' +
-          estado.filtroLingerie.plusSize + '"><span>Plus size (' +
+          estado.filtroLingerie.plusSize + '">' +
+          (estado.filtroLingerie.plusSize ? '<span class="categoria-filtro-opcao__badge" aria-hidden="true">✓</span>' : "") +
+          '<span>Plus size (' +
           totalPlus + ")</span></button>"
         : "") +
       '<button type="button" class="categoria-filtro-opcao' +
       (estado.filtroLingerie.soDisponiveis ? " is-active" : "") +
       '" data-filtro-lingerie="soDisponiveis" aria-pressed="' +
-      estado.filtroLingerie.soDisponiveis +
-      '"><span>Só disponíveis</span></button>' +
+      estado.filtroLingerie.soDisponiveis + '">' +
+      (estado.filtroLingerie.soDisponiveis ? '<span class="categoria-filtro-opcao__badge" aria-hidden="true">✓</span>' : "") +
+      '<span>Só disponíveis</span></button>' +
       "</div></section>";
     caixa.innerHTML = html;
   }
@@ -5440,11 +5443,11 @@
     if (!caixa) return;
     var salvo = meuTamanhoSalvo();
     caixa.innerHTML = salvo
-      ? '<p class="meu-tamanho-salvo">Seu tamanho salvo: <strong>' +
+      ? '<p class="meu-tamanho-salvo">Guardamos seu tamanho por peça: geral <strong>' +
         escaparHTML(salvo.geral) + "</strong>" +
-        (salvo.sutia ? " · sutiã " + escaparHTML(salvo.sutia) : "") +
-        (salvo.calcinha ? " · calcinha " + escaparHTML(salvo.calcinha) : "") +
-        '. As peças com esse tamanho ganham o selo "Tem no seu tamanho".</p>' +
+        (salvo.sutia ? ", sutiã <strong>" + escaparHTML(salvo.sutia) + "</strong>" : "") +
+        (salvo.calcinha ? ", calcinha <strong>" + escaparHTML(salvo.calcinha) + "</strong>" : "") +
+        '. Quando uma peça tem o seu tamanho, ela ganha o selo "Tem no seu tamanho".</p>' +
         '<div class="quiz-acoes">' +
         '<button type="button" class="button button--primary" data-acao="ver-meu-tamanho-categoria">Ver itens no meu tamanho</button>' +
         '<button type="button" class="button button--ghost" data-acao="apagar-meu-tamanho">Apagar meu tamanho</button>' +
