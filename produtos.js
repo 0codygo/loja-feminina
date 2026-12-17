@@ -4069,7 +4069,7 @@ const PRODUTOS_PROPRIOS = [
 const ACHADINHOS = [
   {
     id: "achadinho-conjunto-de-renda-floral",
-    nome: "Conjunto de Renda Floral",
+    nome: "Conjunto Marinho Renda Francesa",
     precoReferencia: 3990,
     precoAntigo: 5990,
     url: "https://shopee.com.br",
@@ -4101,27 +4101,27 @@ const ACHADINHOS = [
         hex: "#faf5ef"
       }
     ],
-    imagem: "assets/novo/prod-lingerie-1.webp",
+    imagem: "assets/novo/shopee-lingerie-1.webp",
     imagens: [
       {
-        src: "assets/novo/prod-lingerie-1.webp",
+        src: "assets/novo/shopee-lingerie-1.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Conjunto de Renda Floral (1 de 4)"
+        alt: "Foto de exemplo de Conjunto Marinho Renda Francesa (1 de 4)"
       },
       {
-        src: "assets/novo/prod-lingerie-2.webp",
+        src: "assets/novo/shopee-lingerie-2.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Conjunto de Renda Floral (2 de 4)"
+        alt: "Foto de exemplo de Conjunto Marinho Renda Francesa (2 de 4)"
       },
       {
-        src: "assets/novo/prod-lingerie-3.webp",
+        src: "assets/novo/shopee-lingerie-3.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Conjunto de Renda Floral (3 de 4)"
+        alt: "Foto de exemplo de Conjunto Marinho Renda Francesa (3 de 4)"
       },
       {
-        src: "assets/novo/prod-lingerie-4.webp",
+        src: "assets/novo/shopee-lingerie-4.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Conjunto de Renda Floral (4 de 4)"
+        alt: "Foto de exemplo de Conjunto Marinho Renda Francesa (4 de 4)"
       }
     ],
     emoji: "👙",
@@ -4154,7 +4154,7 @@ const ACHADINHOS = [
   },
   {
     id: "achadinho-sutia-sem-aro-de-conforto",
-    nome: "Sutiã Sem Aro de Conforto",
+    nome: "Conjunto Esmeralda Cetim e Renda",
     precoReferencia: 2790,
     precoAntigo: 3990,
     url: "https://shopee.com.br",
@@ -4186,27 +4186,27 @@ const ACHADINHOS = [
         hex: "#efa8bc"
       }
     ],
-    imagem: "assets/novo/prod-lingerie-2.webp",
+    imagem: "assets/novo/shopee-lingerie-2.webp",
     imagens: [
       {
-        src: "assets/novo/prod-lingerie-2.webp",
+        src: "assets/novo/shopee-lingerie-2.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Sutiã Sem Aro de Conforto (1 de 4)"
+        alt: "Foto de exemplo de Conjunto Esmeralda Cetim e Renda (1 de 4)"
       },
       {
-        src: "assets/novo/prod-lingerie-3.webp",
+        src: "assets/novo/shopee-lingerie-1.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Sutiã Sem Aro de Conforto (2 de 4)"
+        alt: "Foto de exemplo de Conjunto Esmeralda Cetim e Renda (2 de 4)"
       },
       {
-        src: "assets/novo/prod-lingerie-4.webp",
+        src: "assets/novo/shopee-lingerie-3.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Sutiã Sem Aro de Conforto (3 de 4)"
+        alt: "Foto de exemplo de Conjunto Esmeralda Cetim e Renda (3 de 4)"
       },
       {
-        src: "assets/novo/prod-lingerie-1.webp",
+        src: "assets/novo/shopee-lingerie-4.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Sutiã Sem Aro de Conforto (4 de 4)"
+        alt: "Foto de exemplo de Conjunto Esmeralda Cetim e Renda (4 de 4)"
       }
     ],
     emoji: "👙",
@@ -4240,7 +4240,7 @@ const ACHADINHOS = [
   },
   {
     id: "achadinho-top-de-renda-com-bojo-removivel",
-    nome: "Top de Renda com Bojo Removível",
+    nome: "Top Lilás Renda Delicada",
     precoReferencia: 2490,
     precoAntigo: 4090,
     url: "https://shopee.com.br",
@@ -4271,27 +4271,27 @@ const ACHADINHOS = [
         hex: "#efa8bc"
       }
     ],
-    imagem: "assets/novo/prod-lingerie-3.webp",
+    imagem: "assets/novo/shopee-lingerie-3.webp",
     imagens: [
       {
-        src: "assets/novo/prod-lingerie-3.webp",
+        src: "assets/novo/shopee-lingerie-3.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Top de Renda com Bojo Removível (1 de 4)"
+        alt: "Foto de exemplo de Top Lilás Renda Delicada (1 de 4)"
       },
       {
-        src: "assets/novo/prod-lingerie-4.webp",
+        src: "assets/novo/shopee-lingerie-1.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Top de Renda com Bojo Removível (2 de 4)"
+        alt: "Foto de exemplo de Top Lilás Renda Delicada (2 de 4)"
       },
       {
-        src: "assets/novo/prod-lingerie-1.webp",
+        src: "assets/novo/shopee-lingerie-2.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Top de Renda com Bojo Removível (3 de 4)"
+        alt: "Foto de exemplo de Top Lilás Renda Delicada (3 de 4)"
       },
       {
-        src: "assets/novo/prod-lingerie-2.webp",
+        src: "assets/novo/shopee-lingerie-4.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Top de Renda com Bojo Removível (4 de 4)"
+        alt: "Foto de exemplo de Top Lilás Renda Delicada (4 de 4)"
       }
     ],
     emoji: "👙",
@@ -4324,7 +4324,7 @@ const ACHADINHOS = [
   },
   {
     id: "achadinho-kit-5-calcinhas-sem-costura",
-    nome: "Kit 5 Calcinhas Sem Costura",
+    nome: "Kit Calcinhas Azul Céu Conforto",
     precoReferencia: 2990,
     precoAntigo: 3990,
     url: "https://shopee.com.br",
@@ -4356,27 +4356,27 @@ const ACHADINHOS = [
         hex: "#efa8bc"
       }
     ],
-    imagem: "assets/novo/prod-calcinhas-1.webp",
+    imagem: "assets/novo/shopee-calcinhas-1.webp",
     imagens: [
       {
-        src: "assets/novo/prod-calcinhas-1.webp",
+        src: "assets/novo/shopee-calcinhas-1.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Kit 5 Calcinhas Sem Costura (1 de 4)"
+        alt: "Foto de exemplo de Kit Calcinhas Azul Céu Conforto (1 de 4)"
       },
       {
-        src: "assets/novo/prod-calcinhas-2.webp",
+        src: "assets/novo/shopee-calcinhas-2.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Kit 5 Calcinhas Sem Costura (2 de 4)"
+        alt: "Foto de exemplo de Kit Calcinhas Azul Céu Conforto (2 de 4)"
       },
       {
-        src: "assets/novo/prod-calcinhas-3.webp",
+        src: "assets/novo/shopee-calcinhas-3.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Kit 5 Calcinhas Sem Costura (3 de 4)"
+        alt: "Foto de exemplo de Kit Calcinhas Azul Céu Conforto (3 de 4)"
       },
       {
-        src: "assets/novo/prod-calcinhas-4.webp",
+        src: "assets/novo/shopee-calcinhas-4.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Kit 5 Calcinhas Sem Costura (4 de 4)"
+        alt: "Foto de exemplo de Kit Calcinhas Azul Céu Conforto (4 de 4)"
       }
     ],
     emoji: "🩲",
@@ -4413,7 +4413,7 @@ const ACHADINHOS = [
   },
   {
     id: "achadinho-kit-3-calcinhas-cintura-alta",
-    nome: "Kit 3 Calcinhas Cintura Alta",
+    nome: "Kit Cintura Alta Verde Petróleo",
     precoReferencia: 3490,
     precoAntigo: 5490,
     url: "https://shopee.com.br",
@@ -4439,27 +4439,27 @@ const ACHADINHOS = [
         hex: "#d9b08c"
       }
     ],
-    imagem: "assets/novo/prod-calcinhas-2.webp",
+    imagem: "assets/novo/shopee-calcinhas-3.webp",
     imagens: [
       {
-        src: "assets/novo/prod-calcinhas-2.webp",
+        src: "assets/novo/shopee-calcinhas-3.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Kit 3 Calcinhas Cintura Alta (1 de 4)"
+        alt: "Foto de exemplo de Kit Cintura Alta Verde Petróleo (1 de 4)"
       },
       {
-        src: "assets/novo/prod-calcinhas-3.webp",
+        src: "assets/novo/shopee-calcinhas-1.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Kit 3 Calcinhas Cintura Alta (2 de 4)"
+        alt: "Foto de exemplo de Kit Cintura Alta Verde Petróleo (2 de 4)"
       },
       {
-        src: "assets/novo/prod-calcinhas-4.webp",
+        src: "assets/novo/shopee-calcinhas-2.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Kit 3 Calcinhas Cintura Alta (3 de 4)"
+        alt: "Foto de exemplo de Kit Cintura Alta Verde Petróleo (3 de 4)"
       },
       {
-        src: "assets/novo/prod-calcinhas-1.webp",
+        src: "assets/novo/shopee-calcinhas-4.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Kit 3 Calcinhas Cintura Alta (4 de 4)"
+        alt: "Foto de exemplo de Kit Cintura Alta Verde Petróleo (4 de 4)"
       }
     ],
     emoji: "🩲",
@@ -4496,7 +4496,7 @@ const ACHADINHOS = [
   },
   {
     id: "achadinho-kit-4-calcinhas-fio-de-renda",
-    nome: "Kit 4 Calcinhas Fio de Renda",
+    nome: "Kit Fio Renda Vinho e Mostarda",
     precoReferencia: 2790,
     precoAntigo: 3890,
     url: "https://shopee.com.br",
@@ -4528,27 +4528,27 @@ const ACHADINHOS = [
         hex: "#faf5ef"
       }
     ],
-    imagem: "assets/novo/prod-calcinhas-3.webp",
+    imagem: "assets/novo/shopee-calcinhas-4.webp",
     imagens: [
       {
-        src: "assets/novo/prod-calcinhas-3.webp",
+        src: "assets/novo/shopee-calcinhas-4.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Kit 4 Calcinhas Fio de Renda (1 de 4)"
+        alt: "Foto de exemplo de Kit Fio Renda Vinho e Mostarda (1 de 4)"
       },
       {
-        src: "assets/novo/prod-calcinhas-4.webp",
+        src: "assets/novo/shopee-calcinhas-1.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Kit 4 Calcinhas Fio de Renda (2 de 4)"
+        alt: "Foto de exemplo de Kit Fio Renda Vinho e Mostarda (2 de 4)"
       },
       {
-        src: "assets/novo/prod-calcinhas-1.webp",
+        src: "assets/novo/shopee-calcinhas-2.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Kit 4 Calcinhas Fio de Renda (3 de 4)"
+        alt: "Foto de exemplo de Kit Fio Renda Vinho e Mostarda (3 de 4)"
       },
       {
-        src: "assets/novo/prod-calcinhas-2.webp",
+        src: "assets/novo/shopee-calcinhas-3.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Kit 4 Calcinhas Fio de Renda (4 de 4)"
+        alt: "Foto de exemplo de Kit Fio Renda Vinho e Mostarda (4 de 4)"
       }
     ],
     emoji: "🩲",
@@ -4584,7 +4584,7 @@ const ACHADINHOS = [
   },
   {
     id: "achadinho-pijama-de-cetim-short-doll",
-    nome: "Pijama de Cetim Short Doll",
+    nome: "Pijama Menta Cetim Short Doll",
     precoReferencia: 3490,
     precoAntigo: 5890,
     url: "https://shopee.com.br",
@@ -4616,27 +4616,27 @@ const ACHADINHOS = [
         hex: "#e8cfa8"
       }
     ],
-    imagem: "assets/novo/prod-pijamas-1.webp",
+    imagem: "assets/novo/shopee-pijamas-1.webp",
     imagens: [
       {
-        src: "assets/novo/prod-pijamas-1.webp",
+        src: "assets/novo/shopee-pijamas-1.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Pijama de Cetim Short Doll (1 de 4)"
+        alt: "Foto de exemplo de Pijama Menta Cetim Short Doll (1 de 4)"
       },
       {
-        src: "assets/novo/prod-pijamas-2.webp",
+        src: "assets/novo/shopee-pijamas-2.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Pijama de Cetim Short Doll (2 de 4)"
+        alt: "Foto de exemplo de Pijama Menta Cetim Short Doll (2 de 4)"
       },
       {
-        src: "assets/novo/prod-pijamas-3.webp",
+        src: "assets/novo/shopee-pijamas-3.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Pijama de Cetim Short Doll (3 de 4)"
+        alt: "Foto de exemplo de Pijama Menta Cetim Short Doll (3 de 4)"
       },
       {
-        src: "assets/novo/prod-pijamas-4.webp",
+        src: "assets/novo/shopee-pijamas-4.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Pijama de Cetim Short Doll (4 de 4)"
+        alt: "Foto de exemplo de Pijama Menta Cetim Short Doll (4 de 4)"
       }
     ],
     emoji: "🌙",
@@ -4669,7 +4669,7 @@ const ACHADINHOS = [
   },
   {
     id: "achadinho-camisola-de-cetim-com-renda",
-    nome: "Camisola de Cetim com Renda",
+    nome: "Camisola Pêssego Renda Suave",
     precoReferencia: 3290,
     precoAntigo: 4790,
     url: "https://shopee.com.br",
@@ -4700,27 +4700,27 @@ const ACHADINHOS = [
         hex: "#efa8bc"
       }
     ],
-    imagem: "assets/novo/prod-pijamas-2.webp",
+    imagem: "assets/novo/shopee-pijamas-2.webp",
     imagens: [
       {
-        src: "assets/novo/prod-pijamas-2.webp",
+        src: "assets/novo/shopee-pijamas-2.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Camisola de Cetim com Renda (1 de 4)"
+        alt: "Foto de exemplo de Camisola Pêssego Renda Suave (1 de 4)"
       },
       {
-        src: "assets/novo/prod-pijamas-3.webp",
+        src: "assets/novo/shopee-pijamas-1.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Camisola de Cetim com Renda (2 de 4)"
+        alt: "Foto de exemplo de Camisola Pêssego Renda Suave (2 de 4)"
       },
       {
-        src: "assets/novo/prod-pijamas-4.webp",
+        src: "assets/novo/shopee-pijamas-3.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Camisola de Cetim com Renda (3 de 4)"
+        alt: "Foto de exemplo de Camisola Pêssego Renda Suave (3 de 4)"
       },
       {
-        src: "assets/novo/prod-pijamas-1.webp",
+        src: "assets/novo/shopee-pijamas-4.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Camisola de Cetim com Renda (4 de 4)"
+        alt: "Foto de exemplo de Camisola Pêssego Renda Suave (4 de 4)"
       }
     ],
     emoji: "🌙",
@@ -4753,7 +4753,7 @@ const ACHADINHOS = [
   },
   {
     id: "achadinho-pijama-de-algodao-estampado",
-    nome: "Pijama de Algodão Estampado",
+    nome: "Pijama Azul Estrelas Algodão",
     precoReferencia: 4490,
     precoAntigo: 6990,
     url: "https://shopee.com.br",
@@ -4785,27 +4785,27 @@ const ACHADINHOS = [
         hex: "#9aa0a6"
       }
     ],
-    imagem: "assets/novo/prod-pijamas-3.webp",
+    imagem: "assets/novo/shopee-pijamas-3.webp",
     imagens: [
       {
-        src: "assets/novo/prod-pijamas-3.webp",
+        src: "assets/novo/shopee-pijamas-3.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Pijama de Algodão Estampado (1 de 4)"
+        alt: "Foto de exemplo de Pijama Azul Estrelas Algodão (1 de 4)"
       },
       {
-        src: "assets/novo/prod-pijamas-4.webp",
+        src: "assets/novo/shopee-pijamas-1.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Pijama de Algodão Estampado (2 de 4)"
+        alt: "Foto de exemplo de Pijama Azul Estrelas Algodão (2 de 4)"
       },
       {
-        src: "assets/novo/prod-pijamas-1.webp",
+        src: "assets/novo/shopee-pijamas-2.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Pijama de Algodão Estampado (3 de 4)"
+        alt: "Foto de exemplo de Pijama Azul Estrelas Algodão (3 de 4)"
       },
       {
-        src: "assets/novo/prod-pijamas-2.webp",
+        src: "assets/novo/shopee-pijamas-4.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Pijama de Algodão Estampado (4 de 4)"
+        alt: "Foto de exemplo de Pijama Azul Estrelas Algodão (4 de 4)"
       }
     ],
     emoji: "🌙",
@@ -4838,7 +4838,7 @@ const ACHADINHOS = [
   },
   {
     id: "achadinho-robe-de-cetim-com-amarracao",
-    nome: "Robe de Cetim com Amarração",
+    nome: "Vestido Transpassado Verde Cetim",
     precoReferencia: 3990,
     precoAntigo: 5690,
     url: "https://shopee.com.br",
@@ -4870,27 +4870,27 @@ const ACHADINHOS = [
         hex: "#7a1f3d"
       }
     ],
-    imagem: "assets/novo/prod-roupas-1.webp",
+    imagem: "assets/novo/shopee-roupas-1.webp",
     imagens: [
       {
-        src: "assets/novo/prod-roupas-1.webp",
+        src: "assets/novo/shopee-roupas-1.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Robe de Cetim com Amarração (1 de 4)"
+        alt: "Foto de exemplo de Vestido Transpassado Verde Cetim (1 de 4)"
       },
       {
-        src: "assets/novo/prod-roupas-2.webp",
+        src: "assets/novo/shopee-roupas-2.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Robe de Cetim com Amarração (2 de 4)"
+        alt: "Foto de exemplo de Vestido Transpassado Verde Cetim (2 de 4)"
       },
       {
-        src: "assets/novo/prod-roupas-3.webp",
+        src: "assets/novo/shopee-roupas-3.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Robe de Cetim com Amarração (3 de 4)"
+        alt: "Foto de exemplo de Vestido Transpassado Verde Cetim (3 de 4)"
       },
       {
-        src: "assets/novo/prod-roupas-4.webp",
+        src: "assets/novo/shopee-roupas-4.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Robe de Cetim com Amarração (4 de 4)"
+        alt: "Foto de exemplo de Vestido Transpassado Verde Cetim (4 de 4)"
       }
     ],
     emoji: "👗",
@@ -4923,7 +4923,7 @@ const ACHADINHOS = [
   },
   {
     id: "achadinho-vestido-slip-de-cetim",
-    nome: "Vestido Slip de Cetim",
+    nome: "Vestido Floral Azul de Alças",
     precoReferencia: 4990,
     precoAntigo: 7990,
     url: "https://shopee.com.br",
@@ -4954,27 +4954,27 @@ const ACHADINHOS = [
         hex: "#e8cfa8"
       }
     ],
-    imagem: "assets/novo/prod-roupas-2.webp",
+    imagem: "assets/novo/shopee-roupas-2.webp",
     imagens: [
       {
-        src: "assets/novo/prod-roupas-2.webp",
+        src: "assets/novo/shopee-roupas-2.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Vestido Slip de Cetim (1 de 4)"
+        alt: "Foto de exemplo de Vestido Floral Azul de Alças (1 de 4)"
       },
       {
-        src: "assets/novo/prod-roupas-3.webp",
+        src: "assets/novo/shopee-roupas-1.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Vestido Slip de Cetim (2 de 4)"
+        alt: "Foto de exemplo de Vestido Floral Azul de Alças (2 de 4)"
       },
       {
-        src: "assets/novo/prod-roupas-4.webp",
+        src: "assets/novo/shopee-roupas-3.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Vestido Slip de Cetim (3 de 4)"
+        alt: "Foto de exemplo de Vestido Floral Azul de Alças (3 de 4)"
       },
       {
-        src: "assets/novo/prod-roupas-1.webp",
+        src: "assets/novo/shopee-roupas-4.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Vestido Slip de Cetim (4 de 4)"
+        alt: "Foto de exemplo de Vestido Floral Azul de Alças (4 de 4)"
       }
     ],
     emoji: "👗",
@@ -5008,7 +5008,7 @@ const ACHADINHOS = [
   },
   {
     id: "achadinho-blusa-de-cetim-manga-curta",
-    nome: "Blusa de Cetim Manga Curta",
+    nome: "Blusa Preta Fluida Amarração",
     precoReferencia: 3790,
     precoAntigo: 5190,
     url: "https://shopee.com.br",
@@ -5039,27 +5039,27 @@ const ACHADINHOS = [
         hex: "#efa8bc"
       }
     ],
-    imagem: "assets/novo/prod-roupas-3.webp",
+    imagem: "assets/novo/shopee-roupas-3.webp",
     imagens: [
       {
-        src: "assets/novo/prod-roupas-3.webp",
+        src: "assets/novo/shopee-roupas-3.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Blusa de Cetim Manga Curta (1 de 4)"
+        alt: "Foto de exemplo de Blusa Preta Fluida Amarração (1 de 4)"
       },
       {
-        src: "assets/novo/prod-roupas-4.webp",
+        src: "assets/novo/shopee-roupas-1.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Blusa de Cetim Manga Curta (2 de 4)"
+        alt: "Foto de exemplo de Blusa Preta Fluida Amarração (2 de 4)"
       },
       {
-        src: "assets/novo/prod-roupas-1.webp",
+        src: "assets/novo/shopee-roupas-2.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Blusa de Cetim Manga Curta (3 de 4)"
+        alt: "Foto de exemplo de Blusa Preta Fluida Amarração (3 de 4)"
       },
       {
-        src: "assets/novo/prod-roupas-2.webp",
+        src: "assets/novo/shopee-roupas-4.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Blusa de Cetim Manga Curta (4 de 4)"
+        alt: "Foto de exemplo de Blusa Preta Fluida Amarração (4 de 4)"
       }
     ],
     emoji: "👗",
@@ -5092,7 +5092,7 @@ const ACHADINHOS = [
   },
   {
     id: "achadinho-body-rendado-com-bojo",
-    nome: "Body Rendado com Bojo",
+    nome: "Body Preto Renda Transparente",
     precoReferencia: 4290,
     precoAntigo: 6590,
     url: "https://shopee.com.br",
@@ -5124,27 +5124,27 @@ const ACHADINHOS = [
         hex: "#faf5ef"
       }
     ],
-    imagem: "assets/novo/prod-bodies-1.webp",
+    imagem: "assets/novo/shopee-bodies-1.webp",
     imagens: [
       {
-        src: "assets/novo/prod-bodies-1.webp",
+        src: "assets/novo/shopee-bodies-1.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Body Rendado com Bojo (1 de 4)"
+        alt: "Foto de exemplo de Body Preto Renda Transparente (1 de 4)"
       },
       {
-        src: "assets/novo/prod-bodies-2.webp",
+        src: "assets/novo/shopee-bodies-2.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Body Rendado com Bojo (2 de 4)"
+        alt: "Foto de exemplo de Body Preto Renda Transparente (2 de 4)"
       },
       {
-        src: "assets/novo/prod-bodies-3.webp",
+        src: "assets/novo/shopee-bodies-3.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Body Rendado com Bojo (3 de 4)"
+        alt: "Foto de exemplo de Body Preto Renda Transparente (3 de 4)"
       },
       {
-        src: "assets/novo/prod-bodies-4.webp",
+        src: "assets/novo/shopee-bodies-4.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Body Rendado com Bojo (4 de 4)"
+        alt: "Foto de exemplo de Body Preto Renda Transparente (4 de 4)"
       }
     ],
     emoji: "✨",
@@ -5177,7 +5177,7 @@ const ACHADINHOS = [
   },
   {
     id: "achadinho-body-basico-de-microfibra",
-    nome: "Body Básico de Microfibra",
+    nome: "Body Azul Marinho Canelado",
     precoReferencia: 3590,
     precoAntigo: 5290,
     url: "https://shopee.com.br",
@@ -5209,27 +5209,27 @@ const ACHADINHOS = [
         hex: "#faf5ef"
       }
     ],
-    imagem: "assets/novo/prod-bodies-2.webp",
+    imagem: "assets/novo/shopee-bodies-2.webp",
     imagens: [
       {
-        src: "assets/novo/prod-bodies-2.webp",
+        src: "assets/novo/shopee-bodies-2.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Body Básico de Microfibra (1 de 4)"
+        alt: "Foto de exemplo de Body Azul Marinho Canelado (1 de 4)"
       },
       {
-        src: "assets/novo/prod-bodies-3.webp",
+        src: "assets/novo/shopee-bodies-1.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Body Básico de Microfibra (2 de 4)"
+        alt: "Foto de exemplo de Body Azul Marinho Canelado (2 de 4)"
       },
       {
-        src: "assets/novo/prod-bodies-4.webp",
+        src: "assets/novo/shopee-bodies-3.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Body Básico de Microfibra (3 de 4)"
+        alt: "Foto de exemplo de Body Azul Marinho Canelado (3 de 4)"
       },
       {
-        src: "assets/novo/prod-bodies-1.webp",
+        src: "assets/novo/shopee-bodies-4.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Body Básico de Microfibra (4 de 4)"
+        alt: "Foto de exemplo de Body Azul Marinho Canelado (4 de 4)"
       }
     ],
     emoji: "✨",
@@ -5264,7 +5264,7 @@ const ACHADINHOS = [
   },
   {
     id: "achadinho-body-de-tule-bordado",
-    nome: "Body de Tule Bordado",
+    nome: "Body Branco Alças Finas",
     precoReferencia: 4590,
     precoAntigo: 7590,
     url: "https://shopee.com.br",
@@ -5290,27 +5290,27 @@ const ACHADINHOS = [
         hex: "#c4a7d8"
       }
     ],
-    imagem: "assets/novo/prod-bodies-3.webp",
+    imagem: "assets/novo/shopee-bodies-3.webp",
     imagens: [
       {
-        src: "assets/novo/prod-bodies-3.webp",
+        src: "assets/novo/shopee-bodies-3.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Body de Tule Bordado (1 de 4)"
+        alt: "Foto de exemplo de Body Branco Alças Finas (1 de 4)"
       },
       {
-        src: "assets/novo/prod-bodies-4.webp",
+        src: "assets/novo/shopee-bodies-1.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Body de Tule Bordado (2 de 4)"
+        alt: "Foto de exemplo de Body Branco Alças Finas (2 de 4)"
       },
       {
-        src: "assets/novo/prod-bodies-1.webp",
+        src: "assets/novo/shopee-bodies-2.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Body de Tule Bordado (3 de 4)"
+        alt: "Foto de exemplo de Body Branco Alças Finas (3 de 4)"
       },
       {
-        src: "assets/novo/prod-bodies-2.webp",
+        src: "assets/novo/shopee-bodies-4.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Body de Tule Bordado (4 de 4)"
+        alt: "Foto de exemplo de Body Branco Alças Finas (4 de 4)"
       }
     ],
     emoji: "✨",
@@ -5343,7 +5343,7 @@ const ACHADINHOS = [
   },
   {
     id: "achadinho-meia-arrastao-classica",
-    nome: "Meia Arrastão Clássica",
+    nome: "Kit Scrunchies Cetim Coloridos",
     precoReferencia: 1990,
     precoAntigo: 2690,
     url: "https://shopee.com.br",
@@ -5369,27 +5369,27 @@ const ACHADINHOS = [
         hex: "#d9b08c"
       }
     ],
-    imagem: "assets/novo/prod-acessorios-1.webp",
+    imagem: "assets/novo/shopee-acessorios-4.webp",
     imagens: [
       {
-        src: "assets/novo/prod-acessorios-1.webp",
+        src: "assets/novo/shopee-acessorios-4.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Meia Arrastão Clássica (1 de 4)"
+        alt: "Foto de exemplo de Kit Scrunchies Cetim Coloridos (1 de 4)"
       },
       {
-        src: "assets/novo/prod-acessorios-2.webp",
+        src: "assets/novo/shopee-acessorios-1.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Meia Arrastão Clássica (2 de 4)"
+        alt: "Foto de exemplo de Kit Scrunchies Cetim Coloridos (2 de 4)"
       },
       {
-        src: "assets/novo/prod-acessorios-3.webp",
+        src: "assets/novo/shopee-acessorios-2.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Meia Arrastão Clássica (3 de 4)"
+        alt: "Foto de exemplo de Kit Scrunchies Cetim Coloridos (3 de 4)"
       },
       {
-        src: "assets/novo/prod-acessorios-4.webp",
+        src: "assets/novo/shopee-acessorios-3.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Meia Arrastão Clássica (4 de 4)"
+        alt: "Foto de exemplo de Kit Scrunchies Cetim Coloridos (4 de 4)"
       }
     ],
     emoji: "🎀",
@@ -5422,7 +5422,7 @@ const ACHADINHOS = [
   },
   {
     id: "achadinho-mascara-de-dormir-de-cetim",
-    nome: "Máscara de Dormir de Cetim",
+    nome: "Máscara Cetim Verde com Scrunchie",
     precoReferencia: 1490,
     precoAntigo: 2590,
     url: "https://shopee.com.br",
@@ -5451,27 +5451,27 @@ const ACHADINHOS = [
         hex: "#c4a7d8"
       }
     ],
-    imagem: "assets/novo/prod-acessorios-2.webp",
+    imagem: "assets/novo/shopee-acessorios-1.webp",
     imagens: [
       {
-        src: "assets/novo/prod-acessorios-2.webp",
+        src: "assets/novo/shopee-acessorios-1.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Máscara de Dormir de Cetim (1 de 4)"
+        alt: "Foto de exemplo de Máscara Cetim Verde com Scrunchie (1 de 4)"
       },
       {
-        src: "assets/novo/prod-acessorios-3.webp",
+        src: "assets/novo/shopee-acessorios-2.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Máscara de Dormir de Cetim (2 de 4)"
+        alt: "Foto de exemplo de Máscara Cetim Verde com Scrunchie (2 de 4)"
       },
       {
-        src: "assets/novo/prod-acessorios-4.webp",
+        src: "assets/novo/shopee-acessorios-3.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Máscara de Dormir de Cetim (3 de 4)"
+        alt: "Foto de exemplo de Máscara Cetim Verde com Scrunchie (3 de 4)"
       },
       {
-        src: "assets/novo/prod-acessorios-1.webp",
+        src: "assets/novo/shopee-acessorios-4.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Máscara de Dormir de Cetim (4 de 4)"
+        alt: "Foto de exemplo de Máscara Cetim Verde com Scrunchie (4 de 4)"
       }
     ],
     emoji: "🎀",
@@ -5504,7 +5504,7 @@ const ACHADINHOS = [
   },
   {
     id: "achadinho-kit-saquinhos-organizadores",
-    nome: "Kit Saquinhos Organizadores",
+    nome: "Bolsa Transversal Verde Corrente",
     precoReferencia: 1890,
     precoAntigo: 2690,
     url: "https://shopee.com.br",
@@ -5528,27 +5528,27 @@ const ACHADINHOS = [
         hex: "#faf5ef"
       }
     ],
-    imagem: "assets/novo/prod-acessorios-3.webp",
+    imagem: "assets/novo/shopee-acessorios-3.webp",
     imagens: [
       {
-        src: "assets/novo/prod-acessorios-3.webp",
+        src: "assets/novo/shopee-acessorios-3.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Kit Saquinhos Organizadores (1 de 4)"
+        alt: "Foto de exemplo de Bolsa Transversal Verde Corrente (1 de 4)"
       },
       {
-        src: "assets/novo/prod-acessorios-4.webp",
+        src: "assets/novo/shopee-acessorios-1.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Kit Saquinhos Organizadores (2 de 4)"
+        alt: "Foto de exemplo de Bolsa Transversal Verde Corrente (2 de 4)"
       },
       {
-        src: "assets/novo/prod-acessorios-1.webp",
+        src: "assets/novo/shopee-acessorios-2.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Kit Saquinhos Organizadores (3 de 4)"
+        alt: "Foto de exemplo de Bolsa Transversal Verde Corrente (3 de 4)"
       },
       {
-        src: "assets/novo/prod-acessorios-2.webp",
+        src: "assets/novo/shopee-acessorios-4.webp",
         posicao: "center 25%",
-        alt: "Foto de exemplo de Kit Saquinhos Organizadores (4 de 4)"
+        alt: "Foto de exemplo de Bolsa Transversal Verde Corrente (4 de 4)"
       }
     ],
     emoji: "🎀",

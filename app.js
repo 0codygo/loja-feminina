@@ -148,9 +148,9 @@
      inteira (contain) e o fundo DELA preenche todo o campo da
      foto -- largura e altura -- sem faixa no meio e sem emenda,
      em vez de um fundo unico igual para todas. Cada campo recebe
-     a propria imagem como --foto-fundo (camada ampliada e
-     desfocada atras, ver .foto-campo no CSS) e a cor amostrada
-     das bordas da imagem como base. Vale para cards, Quick View,
+     somente a cor amostrada das bordas da imagem, chapada e
+     uniforme, sem camada desfocada e sem degrade nenhum
+     (Edvaldo 02:22: ele nao mandou colocar degrade). Vale para cards, Quick View,
      galeria, miniaturas, videos (poster), carrinho, favoritos,
      busca, Achadinhos e loja propria, celular e PC. Hero e
      banners, que ja ocupam a area inteira, ficam de fora. */
@@ -168,15 +168,20 @@
     function pintar() {
       try {
         var c = document.createElement("canvas");
-        c.width = 16; c.height = 20;
+        c.width = 32; c.height = 40;
         var ctx = c.getContext("2d");
-        ctx.drawImage(img, 0, 0, 16, 20);
-        var d = ctx.getImageData(0, 0, 16, 20).data;
-        var pontos = [[0, 0], [8, 0], [15, 0], [0, 10], [15, 10],
-          [0, 19], [8, 19], [15, 19]];
+        ctx.drawImage(img, 0, 0, 32, 40);
+        var d = ctx.getImageData(0, 0, 32, 40).data;
+        var pontos = [];
+        for (var x = 0; x < 32; x++) {
+          pontos.push([x, 0]); pontos.push([x, 39]);
+        }
+        for (var y = 1; y < 39; y++) {
+          pontos.push([0, y]); pontos.push([31, y]);
+        }
         var canais = [[], [], []];
         pontos.forEach(function (p) {
-          var i = (p[1] * 16 + p[0]) * 4;
+          var i = (p[1] * 32 + p[0]) * 4;
           canais[0].push(d[i]); canais[1].push(d[i + 1]);
           canais[2].push(d[i + 2]);
         });
@@ -186,7 +191,7 @@
         });
         alvo.style.backgroundColor =
           "rgb(" + cor[0] + "," + cor[1] + "," + cor[2] + ")";
-      } catch (e) { /* sem amostra: fica a camada desfocada */ }
+      } catch (e) { /* sem amostra: fica a cor base do CSS */ }
     }
     if (img.complete && img.naturalWidth) pintar();
     else img.addEventListener("load", pintar, { once: true });
@@ -199,8 +204,6 @@
       if (campo.dataset.fundoFoto === img.getAttribute("src")) return;
       campo.dataset.fundoFoto = img.getAttribute("src");
       campo.classList.add("foto-campo");
-      campo.style.setProperty("--foto-fundo",
-        'url("' + img.getAttribute("src").replace(/"/g, "%22") + '")');
       amostrarFundoFoto(img, campo);
     });
     raiz.querySelectorAll(FOTOS_ELEMENTO).forEach(function (img) {
@@ -218,8 +221,9 @@
         }
         item.dataset.fundoFoto = vd.getAttribute("poster");
         item.classList.add("foto-campo");
-        item.style.setProperty("--foto-fundo",
-          'url("' + vd.getAttribute("poster").replace(/"/g, "%22") + '")');
+        var posterImg = new Image();
+        posterImg.src = vd.getAttribute("poster");
+        amostrarFundoFoto(posterImg, item);
       });
   }
   if (document.body && window.MutationObserver) {
@@ -3489,6 +3493,7 @@
             : (temVideo ? "Assistir vídeo de " : "Vídeo de ") +
               escaparHTML(produto.nome) + (temVideo ? "" : " em breve")) + '">' +
           '<img src="' + escaparHTML(poster) + '" alt="" loading="lazy" decoding="async">' +
+          '<span class="video-card__play" aria-hidden="true"></span>' +
           (emBreve ? '<span class="video-card__em-breve">em breve</span>' : "") +
           '<span class="video-card__faixa">' +
             '<img class="video-card__mini" src="' +
@@ -5490,14 +5495,33 @@
     var ehAchadinhos = nome === "achadinhos da shopee" ||
       estado.origemCategoria === "achadinho";
     document.body.classList.toggle("em-achadinhos", ehAchadinhos);
-    /* Banner de fundo do topo: so na pagina Achadinhos da Shopee,
-       nao numa categoria comum filtrada por origem achadinho. */
+    /* Banners de fundo do topo so nas paginas principais de cada
+       lado: banner Shopee so na pagina Achadinhos da Shopee e
+       banner da loja so em Destaques da loja. */
     document.body.classList.toggle("pagina-achadinhos-shopee",
       nome === "achadinhos da shopee");
-    /* Banner de fundo do topo: so na pagina Destaques da loja,
-       nunca na home (a secao de destaques da home nao muda). */
     document.body.classList.toggle("pagina-destaques-loja",
       nome === "destaques da loja");
+    /* Fundo leve da Shopee (Edvaldo 02:19): toda categoria comum
+       filtrada em Achadinhos ganha o fundo clarinho atras do
+       titulo, do subtitulo, da contagem e da imagenzinha, sem
+       esconder nada. Pagina principal Achadinhos fica com o
+       banner dela; paginas da loja (Destaques/Loja Propria) e
+       Ofertas nao ganham esse fundo. Ao trocar o filtro para
+       Loja Propria/Todos, o fundo sai junto. */
+    var paginasSemFundoShopee = ["achadinhos da shopee",
+      "destaques da loja", "loja propria", "ofertas"];
+    document.body.classList.toggle("categoria-shopee-fundo",
+      estado.origemCategoria === "achadinho" &&
+      paginasSemFundoShopee.indexOf(nome) === -1);
+    /* Fundo leve da loja (Edvaldo 02:19/02:26): espelho do fundo
+       Shopee para toda categoria comum da loja propria, fundo
+       rosa clarinho com ondas vinho/rosa suaves, lotus
+       translucidos e brilhinhos, so de fundo. Destaques, Loja
+       Propria geral, Achadinhos, Ofertas e Todos sem esse fundo. */
+    document.body.classList.toggle("categoria-loja-fundo",
+      estado.origemCategoria === "proprio" &&
+      paginasSemFundoShopee.indexOf(nome) === -1);
     var troca = $("[data-loja-switch]");
     if (troca) {
       var mostrar = ["ofertas", "achadinhos da shopee", "loja propria"]
@@ -5898,7 +5922,8 @@
         secao.id === "pagina-guia";
     });
     document.body.classList.remove("em-categoria", "em-favoritos", "em-achadinhos",
-      "pagina-achadinhos-shopee", "pagina-destaques-loja");
+      "pagina-achadinhos-shopee", "pagina-destaques-loja",
+      "categoria-shopee-fundo", "categoria-loja-fundo");
     renderizarVistos();
     iniciarHero();
     atualizarContadores();
@@ -5944,7 +5969,8 @@
       secao.hidden = secao.id !== "pagina-ajuda";
     });
     document.body.classList.remove("em-categoria", "em-favoritos", "em-achadinhos",
-      "pagina-achadinhos-shopee", "pagina-destaques-loja");
+      "pagina-achadinhos-shopee", "pagina-destaques-loja",
+      "categoria-shopee-fundo", "categoria-loja-fundo");
     $$("[data-ajuda-topico]").forEach(function (b) {
       b.setAttribute("aria-expanded", "false");
       b.classList.remove("is-ativo");
@@ -5970,7 +5996,8 @@
       secao.hidden = secao.id !== "pagina-guia";
     });
     document.body.classList.remove("em-categoria", "em-favoritos", "em-achadinhos",
-      "pagina-achadinhos-shopee", "pagina-destaques-loja");
+      "pagina-achadinhos-shopee", "pagina-destaques-loja",
+      "categoria-shopee-fundo", "categoria-loja-fundo");
     var salvo = meuTamanhoSalvo();
     $$("[data-guia-linha]").forEach(function (linha) {
       linha.classList.toggle("is-meu-tamanho",
@@ -6177,7 +6204,8 @@
     $$("main > section").forEach(function (secao) {
       secao.hidden = secao.id !== "pagina-favoritos";
     });
-    document.body.classList.remove("em-categoria", "pagina-destaques-loja");
+    document.body.classList.remove("em-categoria",
+      "pagina-destaques-loja", "categoria-shopee-fundo", "categoria-loja-fundo");
     document.body.classList.add("em-favoritos");
     pararHero();
     renderizarPaginaFavoritos();
