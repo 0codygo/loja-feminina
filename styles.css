@@ -4708,3 +4708,88 @@ body .videos .pontinhos-trilho{display:none!important}
   body .pontinhos-trilho__ponto,body .hero__dot,
   body .product-gallery__dot,body .molde-videos__ponto{
     transition:none!important}}
+
+/* ═══ Carrosséis sincronizados + PC centrado (2026-12-17) ═══
+   Por categoria, Vídeos da loja e Vídeos dos Achadinhos andam
+   juntos no mesmo relógio (app.js). No PC, proporções de volta
+   ao formato de PC (a regra geral tinha encolhido a categoria
+   para tamanho de celular) e palco dos vídeos dentro do
+   container: sem o deslocamento do 100vw com barra de rolagem,
+   o card central fica exatamente no centro da tela. Celular
+   320–430 intacto. */
+@media(min-width:821px){
+  body .categories__list{--cat-w:clamp(176px,17vw,224px)}
+  body .videos__palco{width:100%;margin-left:0}
+  body .achadinhos-home-destaques__cabecalho{align-items:flex-end}
+}
+body .achadinhos-home-destaques__cabecalho{min-width:0}
+body .achadinhos-home-destaques__titulo{flex:1 1 auto;min-width:0}
+body .achadinhos-home-destaques__ver{margin-left:auto}
+@media(max-width:560px){
+  body .achadinhos-home-destaques__cabecalho{align-items:center}
+  body .achadinhos-home-destaques__titulo{font-size:clamp(20px,5.8vw,26px)}
+}
+@media(max-width:360px){
+  body .achadinhos-home-destaques__titulo{font-size:19px}
+}
+
+/* ═══ Cards Achadinhos alinhados (print 1000169045) ═══
+   Cada elemento na mesma posicao em todos os cards: nome,
+   cores, tamanhos, preco, selo e botao nao mudam de altura
+   conforme o texto. Celular e PC em regras separadas: mexer
+   num nao mexe no outro. */
+body .achadinho-card{display:flex;flex-direction:column;height:100%}
+body .achadinho-card .produto-info{flex:1 1 auto}
+@media(min-width:821px){
+  body .achadinho-card .produto-info{display:flex;flex-direction:column;gap:4px}
+  body .achadinho-card .produto-categoria{display:block;height:16px;
+    line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body .achadinho-card .produto-nome-button{height:42px;flex:none}
+  body .achadinho-card .produto-nome{font-size:15px;line-height:1.35;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+    overflow:hidden;min-height:40px}
+  body .achadinho-card .produto-cores{height:48px;flex:none;
+    align-content:flex-start;row-gap:4px}
+  body .achadinho-card .produto-cores__nomes{flex:1 1 100%;min-width:0;
+    height:16px;line-height:16px;font-size:12px;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  body .achadinho-card .produto-tamanhos{height:16px;line-height:16px;
+    margin:0;font-size:12px;white-space:nowrap;overflow:hidden;
+    text-overflow:ellipsis}
+  body .achadinho-card .produto-precos{display:grid;gap:2px;
+    grid-template-rows:44px 18px}
+  body .achadinho-card .produto-preco-linha{display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    grid-template-rows:16px 26px;column-gap:6px;row-gap:0;align-items:center}
+  body .achadinho-card .produto-preco-antigo{grid-row:1;grid-column:1/-1;
+    font-size:12.5px;line-height:16px;white-space:nowrap}
+  body .achadinho-card .produto-preco{grid-row:2;grid-column:1;
+    font-size:18px;line-height:1.15;white-space:nowrap}
+  body .achadinho-card .produto-precos--faixa .produto-preco{font-size:15.5px}
+  body .achadinho-card .produto-desconto{grid-row:2;grid-column:2;
+    white-space:nowrap}
+  body .achadinho-card .produto-precos--faixa .produto-preco-antigo{grid-column:1}
+  body .achadinho-card .produto-precos--faixa .produto-desconto{
+    grid-row:1;grid-column:2;justify-self:end}
+  body .achadinho-card .produto-precos--faixa .produto-preco{grid-column:1/-1}
+  body .achadinho-card .produto-kit{display:none}
+  body .achadinho-card .produto-pix{height:18px;line-height:18px;
+    font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body .achadinho-card .selo-origem{display:flex;align-items:center;
+    height:48px;flex:none;line-height:1.35;overflow:hidden}
+  body .achadinho-card .produto-acoes{margin-top:auto;padding-top:8px}
+  body .achadinho-card .btn-ver-oferta{min-height:48px}
+  body .achadinho-card .achadinho-aviso{height:62px;margin:8px 0 0;
+    font-size:11px;line-height:1.45;overflow:hidden;
+    display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical}
+}
+@media(max-width:820px){
+  /* So celular: mesma ordem enxuta ja aprovada (cores, nome,
+     precos, botao), alturas travadas iguais em todos. */
+  body .achadinho-card .produto-info .produto-cores{height:20px;min-height:20px}
+  body .achadinho-card .produto-info .produto-nome-button{height:34px;flex:none}
+  body .achadinho-card .produto-info .produto-precos{
+    grid-template-rows:42px 30px}
+  body .achadinho-card .produto-info .produto-acoes{margin-top:auto}
+  body .achadinho-card .btn-ver-oferta{min-height:42px}
+}

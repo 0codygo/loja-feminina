@@ -3001,6 +3001,38 @@
      passar o mouse, focar, sair da tela ou abrir molde; respeita
      prefers-reduced-motion. Tocar no vizinho centra; no central abre
      a tela cheia. O vídeo em si só toca na tela cheia. */
+  /* Relogio unico dos carrosseis (Edvaldo): Por categoria, Videos
+     da loja e Videos dos Achadinhos (home e pagina) andam ao mesmo
+     tempo, na mesma centralidade de tempo: um so relogio de 4,5s,
+     alinhado, todos trocam juntos no mesmo instante. Quem a pessoa
+     tocar/arrastar/pausar com mouse ou foco fica parado so ele;
+     ao retomar, entra no proximo toque do relogio, sincronizado
+     com os outros (nunca cria relogio proprio). */
+  var RELOGIO_CARROSSEIS_MS = 4500;
+  var relogioCarrosseis = window.__lojaRelogioCarrosseis ||
+    (window.__lojaRelogioCarrosseis = { inscritos: [], timer: null });
+  function registrarNoRelogio(elemento, avancar, podeAndar) {
+    relogioCarrosseis.inscritos.push(
+      { elemento: elemento, avancar: avancar, podeAndar: podeAndar });
+    if (relogioCarrosseis.timer) return;
+    (function agendarToque() {
+      var agora = Date.now();
+      var espera = RELOGIO_CARROSSEIS_MS -
+        (agora % RELOGIO_CARROSSEIS_MS);
+      if (espera < 350) espera += RELOGIO_CARROSSEIS_MS;
+      relogioCarrosseis.timer = window.setTimeout(function () {
+        relogioCarrosseis.inscritos =
+          relogioCarrosseis.inscritos.filter(function (inscrito) {
+            return inscrito.elemento && inscrito.elemento.isConnected;
+          });
+        relogioCarrosseis.inscritos.forEach(function (inscrito) {
+          if (inscrito.podeAndar()) inscrito.avancar();
+        });
+        agendarToque();
+      }, espera);
+    })();
+  }
+  window.__lojaRegistrarNoRelogio = registrarNoRelogio;
   var videosEstado = { trilho: null, total: 0, indice: 0, irPara: null };
   var videosAchadinhosEstado = { trilho: null, total: 0, indice: 0, irPara: null };
   var videosAchadinhosHomeEstado = { trilho: null, total: 0, indice: 0, irPara: null };
@@ -3244,14 +3276,10 @@
         !document.body.classList.contains("em-favoritos") &&
         !(molde && !molde.hidden);
     }
-    function agendar() {
-      window.clearTimeout(timer);
-      timer = window.setTimeout(function () {
-        if (!trilho.isConnected) return;
-        if (podeAndar()) irPara(indice + 1, true);
-        agendar();
-      }, 4500);
-    }
+    /* Sem relogio proprio: quem manda e o relogio unico de 4,5s.
+       agendar() vira so um lembrete (chamadas antigas nao criam
+       timer novo nem dessincronizam). */
+    function agendar() {}
     function pausar(ms) { pausadoAte = Date.now() + (ms || 3000); }
     estadoCarrossel.trilho = trilho;
     estadoCarrossel.total = total;
@@ -3382,7 +3410,8 @@
     }, { passive: true });
 
     aplicar(false);
-    agendar();
+    registrarNoRelogio(trilho,
+      function () { irPara(indice + 1, true); }, podeAndar);
   }
 
 
@@ -7523,6 +7552,7 @@
   var CLONES = total;
   var indice = CLONES; /* posição no trilho (com clones) do item central */
   var timer = null, timerRetoma = null, timerNormalizar = null;
+  var pausadoAte = 0;
   var interagindo = false, arrastando = false, moveu = false;
   var inicioX = 0, inicioY = 0, deltaX = 0, ponteiroId = null;
   var posicaoBase = indice; /* posição contínua (fracionária) ao pegar */
@@ -7555,10 +7585,12 @@
   function passo() {
     var gap = parseFloat(getComputedStyle(lista).columnGap ||
       getComputedStyle(lista).gap) || 12;
-    return itens[0].getBoundingClientRect().width + gap;
+    /* offsetWidth: largura de layout estavel, sem escala do card
+       interno; centro exato no PC e no celular. */
+    return itens[0].offsetWidth + gap;
   }
   function centroX() {
-    return (lista.clientWidth - itens[0].getBoundingClientRect().width) / 2;
+    return (lista.clientWidth - itens[0].offsetWidth) / 2;
   }
   function xPara(posicao) {
     return centroX() - posicao * passo();
@@ -7646,14 +7678,26 @@
       document.body.classList.contains("em-categoria") ||
       document.body.classList.contains("em-favoritos");
   }
+  function podeAndarCategorias() {
+    return !mqCalmo.matches && !interagindo && !arrastando &&
+      !document.hidden && Date.now() >= pausadoAte &&
+      !homeOculta() &&
+      !document.body.classList.contains("sem-rolagem");
+  }
   function iniciarAutoplay() {
-    /* SEM rolagem automática (regra do Edvaldo): categorias só se
-       movem com o dedo/mouse/teclado, nunca sozinhas. */
-    pararAutoplay();
+    /* Pedido novo do Edvaldo (2026-12-17): Por categoria anda
+       sozinho JUNTO com os videos, no mesmo relogio de 4,5s,
+       inclusive no PC (antes ficava parado). Registra uma vez;
+       pausar e so dele, retoma sincronizado no proximo toque. */
+    if (lista.dataset.relogioCategorias) return;
+    lista.dataset.relogioCategorias = "1";
+    var registrar = window.__lojaRegistrarNoRelogio;
+    if (registrar) registrar(lista, avancar, podeAndarCategorias);
   }
   function pausarEretomar() {
-    pararAutoplay();
-    timerRetoma = window.setTimeout(iniciarAutoplay, 4000);
+    /* Pausa so este carrossel por uns segundos; depois ele volta
+       no proximo toque do relogio unico, junto com os outros. */
+    pausadoAte = Date.now() + 5000;
   }
 
   /* Posição contínua atual a partir do transform real (vale também no
@@ -7763,11 +7807,9 @@
     }
   });
 
-  document.addEventListener("visibilitychange", function () {
-    if (document.hidden) pararAutoplay(); else iniciarAutoplay();
-  });
+  /* Aba oculta: podeAndarCategorias ja segura; o relogio unico
+     continua e todos retomam juntos ao voltar. */
   function aoMudarTela() {
-    pararAutoplay();
     cancelarNormalizacao();
     normalizar(); aplicar(false); iniciarAutoplay();
   }
