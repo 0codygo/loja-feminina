@@ -1081,7 +1081,7 @@
           escaparHTML(produto.id) + '" aria-label="Ver detalhes de ' + escaparHTML(produto.nome) + '">' +
           '<h3 class="produto-nome">' + escaparHTML(produto.nome) + "</h3></button>" +
         coresBolinhasHTML(produto) + tamanhosCardHTML(produto) +
-        precoHTML(produto) + origemHTML(produto) + meuTamanhoHTML(produto) +
+        precoHTML(produto) + origemHTML(produto) +
         '<div class="produto-acoes"><button type="button" class="btn-adicionar btn btn-comprar" data-acao="abrir-quickview" data-tipo="proprio"' +
           ' data-id="' + escaparHTML(produto.id) + '"' +
           (!produto.esgotado && !indisponivel
@@ -1109,7 +1109,7 @@
           escaparHTML(produto.id) + '" aria-label="Ver detalhes de ' + escaparHTML(produto.nome) + '">' +
           '<h3 class="produto-nome">' + escaparHTML(produto.nome) + "</h3></button>" +
         coresBolinhasHTML(produto) + tamanhosCardHTML(produto) +
-        precoHTML(produto) + origemHTML(produto) + meuTamanhoHTML(produto) +
+        precoHTML(produto) + origemHTML(produto) +
         '<div class="produto-acoes">' + (indisponivel
           ? '<span class="btn-ver-oferta btn btn-achadinho is-disabled" aria-disabled="true">Indisponível</span>'
           : '<a class="btn-ver-oferta btn btn-achadinho" href="' + escaparHTML(href) + '"' +
@@ -1170,7 +1170,7 @@
           '<h3 class="produto-nome">' + escaparHTML(produto.nome) +
           "</h3></button>" +
         coresBolinhasHTML(produto) +
-        precoHTML(produto) + origemHTML(produto) + meuTamanhoHTML(produto) +
+        precoHTML(produto) + origemHTML(produto) +
       "</div>" +
       '<div class="lista-lateral__acao">' + acao +
         (contexto === "favoritos"
@@ -5479,7 +5479,7 @@
         escaparHTML(salvo.geral) +
         (salvo.sutia ? " · sutiã " + escaparHTML(salvo.sutia) : "") +
         (salvo.calcinha ? " · calcinha " + escaparHTML(salvo.calcinha) : "") +
-        '.<br>Assim, quando uma peça tiver o seu tamanho, você vai ver nela o aviso <strong>"Tem no seu tamanho"</strong>. É só procurar esse aviso para achar as peças certas para você.</p>' +
+        '.<br>Toque em <strong>"Ver itens no meu tamanho"</strong> para ver as peças certas para você.</p>' +
         '<div class="quiz-acoes">' +
         '<button type="button" class="button button--primary" data-acao="ver-meu-tamanho-categoria">Ver itens no meu tamanho</button>' +
         '<button type="button" class="button button--ghost" data-acao="apagar-meu-tamanho">Apagar meu tamanho</button>' +
