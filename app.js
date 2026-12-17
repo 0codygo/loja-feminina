@@ -3399,7 +3399,6 @@
               escaparHTML(produto.nome) + (temVideo ? "" : " em breve")) + '">' +
           '<img src="' + escaparHTML(poster) + '" alt="" loading="lazy" decoding="async">' +
           (emBreve ? '<span class="video-card__em-breve">em breve</span>' : "") +
-          '<span class="video-card__progresso" aria-hidden="true"><span></span></span>' +
           '<span class="video-card__faixa">' +
             '<img class="video-card__mini" src="' +
               escaparHTML(produto.imagem || poster) + '" alt="" loading="lazy" decoding="async">' +

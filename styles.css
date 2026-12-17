@@ -5221,3 +5221,8 @@ body .zoom-foto__trilho{overflow:visible;scroll-snap-type:none;
   scroll-behavior:auto;will-change:transform}
 body .zoom-foto__slide{scroll-snap-align:none}
 body .zoom-foto__trilho.is-arrastando{scroll-snap-type:none}
+
+/* Linha do topo dos videos removida (Edvaldo 01:43, print):
+   a barrinha branca de progresso no topo de cada card de video
+   (loja e Achadinhos) sai de todos os videos. */
+body .video-card__progresso{display:none!important}
