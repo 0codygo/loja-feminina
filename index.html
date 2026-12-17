@@ -179,32 +179,6 @@ body.carregando-ativo{overflow:hidden}
 
 <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
 
-<!-- ═══════════ TOPBAR ═══════════ -->
-<div class="topbar">
-  <div class="container topbar__inner">
-    <ul class="topbar__list">
-      <li class="topbar__item">
-        <svg class="icon" aria-hidden="true"><use href="#icon-caminhao"/></svg>
-        <span>Embalagem discreta na Loja Própria <small>(exemplo — confirmar)</small></span>
-      </li>
-      <li class="topbar__item topbar__item--desktop">
-        <svg class="icon" aria-hidden="true"><use href="#icon-etiqueta"/></svg>
-        <span>Pix e troca de tamanho combinados no WhatsApp <small>(exemplo — confirmar)</small></span>
-      </li>
-      <li class="topbar__item topbar__item--desktop">
-        <svg class="icon" aria-hidden="true"><use href="#icon-escudo"/></svg>
-        <span>Atendimento humano no WhatsApp</span>
-      </li>
-    </ul>
-    <a class="topbar__whatsapp" href="#" data-whatsapp data-whatsapp-context="geral"
-       aria-label="Fale conosco pelo WhatsApp">
-      <svg class="icon" aria-hidden="true"><use href="#icon-whatsapp"/></svg>
-      <span>Fale Conosco pelo WhatsApp</span>
-      <svg class="icon icon--arrow" aria-hidden="true"><use href="#icon-seta"/></svg>
-    </a>
-  </div>
-</div>
-
 <!-- ═══════════ HEADER ═══════════ -->
 <header class="header" id="topo">
   <div class="container header__inner">
@@ -219,57 +193,6 @@ body.carregando-ativo{overflow:hidden}
       <span class="logo__name">SUA MARCA</span>
     </a>
 
-    <!-- PC: Categorias alterna o mega-menu sem navegar. Loja Própria e
-         Achadinhos: clicar no nome navega para a seção; clicar na
-         setinha alterna o dropdown. Hover/foco também abrem; clique
-         fora e Esc fecham. -->
-    <nav class="nav" aria-label="Navegação principal">
-      <ul class="nav__list">
-        <li><a class="nav__link is-active" href="#inicio" aria-current="page">Início</a></li>
-        <li class="nav__item--has-dropdown">
-          <a class="nav__link" href="#loja-propria" aria-haspopup="true" aria-expanded="false" data-dropdown-toggle><span class="nav__link-label">Loja Própria</span><span class="nav__chevron" data-dropdown-chevron aria-hidden="true"><svg class="icon icon--chevron" aria-hidden="true"><use href="#icon-chevron"/></svg></span></a>
-          <ul class="nav__dropdown" aria-label="Categorias da Loja Própria">
-            <li><a href="#categoria-lingerie" data-category-link="lingerie">Lingerie</a></li>
-            <li><a href="#categoria-calcinhas" data-category-link="calcinhas">Calcinhas</a></li>
-            <li><a href="#categoria-pijamas" data-category-link="pijamas">Pijamas</a></li>
-            <li><a href="#categoria-roupas" data-category-link="roupas">Roupas</a></li>
-            <li><a href="#categoria-bodies" data-category-link="bodies">Bodies</a></li>
-            <li><a href="#categoria-acessorios" data-category-link="acessorios">Acessórios</a></li>
-          </ul>
-        </li>
-        <li class="nav__item--has-dropdown">
-          <a class="nav__link" href="#achadinhos" aria-haspopup="true" aria-expanded="false" data-dropdown-toggle><span class="nav__link-label">Achadinhos</span><span class="nav__chevron" data-dropdown-chevron aria-hidden="true"><svg class="icon icon--chevron" aria-hidden="true"><use href="#icon-chevron"/></svg></span></a>
-          <ul class="nav__dropdown" aria-label="Categorias dos Achadinhos">
-            <li><a href="#categoria-lingerie" data-category-link="achadinhos-lingerie">Lingerie</a></li>
-            <li><a href="#categoria-calcinhas" data-category-link="achadinhos-calcinhas">Calcinhas</a></li>
-            <li><a href="#categoria-pijamas" data-category-link="achadinhos-pijamas">Pijamas</a></li>
-            <li><a href="#categoria-bodies" data-category-link="achadinhos-bodies">Bodies</a></li>
-            <li><a href="#categoria-acessorios" data-category-link="achadinhos-acessorios">Acessórios</a></li>
-            <li><a href="#categoria-ofertas" data-category-link="achadinhos-ofertas">Ofertas (exemplo)</a></li>
-          </ul>
-        </li>
-        <li class="nav__item--has-dropdown nav__item--mega">
-          <a class="nav__link" href="#categorias" aria-haspopup="true" aria-expanded="false" data-dropdown-toggle="mega"><span class="nav__link-label">Categorias</span><span class="nav__chevron" data-dropdown-chevron aria-hidden="true"><svg class="icon icon--chevron" aria-hidden="true"><use href="#icon-chevron"/></svg></span></a>
-          <div class="nav__mega" aria-label="Todas as categorias">
-            <p class="nav__mega-title">Comprar por peça</p>
-            <div class="menu-categorias" data-menu-categorias></div>
-            <div class="nav__mega-colunas">
-              <div>
-                <p class="nav__mega-title nav__mega-title--menor">Comprar por ocasião</p>
-                <div class="menu-atalhos" data-menu-ocasioes></div>
-              </div>
-              <div>
-                <p class="nav__mega-title nav__mega-title--menor">Atalhos</p>
-                <div class="menu-atalhos" data-menu-atalhos></div>
-              </div>
-            </div>
-          </div>
-        </li>
-        <li><a class="nav__link" href="#guia-de-medidas">Guia de tamanho</a></li>
-        <li><a class="nav__link" href="#sobre">Sobre</a></li>
-        <li><a class="nav__link" href="#contato" data-action="open-contact" aria-haspopup="dialog" aria-controls="contact-modal">Fale conosco</a></li>
-      </ul>
-    </nav>
 
     <div class="header__actions">
       <button class="icon-button" type="button" data-action="open-search"
@@ -280,11 +203,6 @@ body.carregando-ativo{overflow:hidden}
               aria-label="Minha lista de desejos" aria-controls="pagina-favoritos">
         <svg class="icon" aria-hidden="true"><use href="#icon-coracao"/></svg>
         <span class="badge" data-favorites-count hidden>0</span>
-      </button>
-      <button class="icon-button header__account" type="button" data-action="open-account"
-              aria-label="Cadastre-se">
-        <svg class="icon" aria-hidden="true"><use href="#icon-conta"/></svg>
-        <span class="header__account-label">Cadastre-se</span>
       </button>
       <button class="icon-button" type="button" data-action="open-cart"
               aria-label="Abrir carrinho" aria-controls="cart-drawer" aria-haspopup="dialog">
@@ -386,16 +304,6 @@ body.carregando-ativo{overflow:hidden}
     <button type="button" class="hero__seta hero__seta--depois" data-hero-depois aria-label="Próximo destaque">
       <svg class="icon" aria-hidden="true"><use href="#icon-seta"/></svg></button>
     <div class="hero__dots" data-hero-dots role="group" aria-label="Escolher destaque"></div>
-    <div class="faixa-confianca">
-      <div class="container">
-        <ul class="faixa-confianca__lista">
-          <li>Preço exato no card</li>
-          <li><button type="button" class="faixa-confianca__link" data-acao="abrir-molde-tamanho">Guia de tamanho em cm</button></li>
-          <li>Pedido pelo WhatsApp</li>
-          <li>Embalagem discreta <small>(exemplo)</small></li>
-        </ul>
-      </div>
-    </div>
   </section>
 
   <!-- ═══ 2. POR CATEGORIA (loop) ═══ -->
@@ -476,13 +384,6 @@ body.carregando-ativo{overflow:hidden}
     </div>
   </section>
 
-  <!-- ═══ 5. COLECOES POR OCASIAO ═══ -->
-  <section class="colecoes" id="colecoes" aria-labelledby="colecoes-title">
-    <div class="container">
-      <h2 class="secao-titulo" id="colecoes-title">Comprar por ocasião</h2>
-      <div class="colecoes__grade" data-colecoes></div>
-    </div>
-  </section>
 
   <!-- ═══ VISTOS RECENTEMENTE (so aparece se houver) ═══ -->
   <section class="vistos" id="vistos-recentemente" aria-labelledby="vistos-title" hidden>
@@ -521,6 +422,14 @@ body.carregando-ativo{overflow:hidden}
         </div>
         <svg class="duo-card__coracao" aria-hidden="true"><use href="#icon-escudo"/></svg>
       </article>
+    </div>
+  </section>
+
+  <!-- ═══ COLECOES POR OCASIAO (reposicionada abaixo, discreta) POR OCASIAO ═══ -->
+  <section class="colecoes" id="colecoes" aria-labelledby="colecoes-title">
+    <div class="container">
+      <h2 class="secao-titulo" id="colecoes-title">Comprar por ocasião</h2>
+      <div class="colecoes__grade" data-colecoes></div>
     </div>
   </section>
 
@@ -737,90 +646,44 @@ body.carregando-ativo{overflow:hidden}
         <span class="logo__name">SUA MARCA</span>
       </a>
       <p class="footer__slogan">Seu estilo, sua essência.</p>
+      <ul class="footer__social" aria-label="Redes sociais">
+        <li><a href="https://instagram.com/suamarca" data-social="instagram" aria-label="Instagram" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#icon-instagram"/></svg></a></li>
+        <li><a href="https://tiktok.com/@suamarca" data-social="tiktok" aria-label="TikTok" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#icon-tiktok"/></svg></a></li>
+        <li><a href="https://youtube.com/@suamarca" data-social="youtube" aria-label="YouTube" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#icon-youtube"/></svg></a></li>
+        <li><a href="https://pinterest.com/suamarca" data-social="pinterest" aria-label="Pinterest" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#icon-pinterest"/></svg></a></li>
+      </ul>
     </div>
-
     <nav class="footer__column" aria-labelledby="footer-links-title">
-      <h3 class="footer__title" id="footer-links-title">Links Rápidos</h3>
+      <h3 class="footer__title" id="footer-links-title">Links rápidos</h3>
       <ul class="footer__list">
         <li><a href="#inicio">Início</a></li>
         <li><a href="#loja-propria">Loja Própria</a></li>
         <li><a href="#achadinhos">Achadinhos</a></li>
         <li><a href="#categorias">Categorias</a></li>
         <li><a href="#sobre">Sobre</a></li>
-        <li><a href="#contato" data-action="open-contact" aria-haspopup="dialog" aria-controls="contact-modal">Contato</a></li>
       </ul>
     </nav>
-
     <nav class="footer__column" aria-labelledby="footer-help-title">
       <h3 class="footer__title" id="footer-help-title">Ajuda</h3>
       <ul class="footer__list">
-        <li><a href="#ajuda">Perguntas Frequentes</a></li>
-        <li><a href="#ajuda">Trocas e Devoluções</a></li>
+        <li><a href="#ajuda">Ajuda e trocas</a></li>
         <li><a href="#guia-de-medidas">Guia de tamanho</a></li>
-        <li><a href="#descubra-seu-tamanho">Descubra seu tamanho</a></li>
+        <li><a href="#" data-whatsapp data-whatsapp-context="geral">WhatsApp</a></li>
         <li><button type="button" class="footer__link-botao aviso-cookies-reabrir" id="aviso-cookies-reabrir">Cookies e privacidade</button></li>
       </ul>
     </nav>
-
-    <div class="footer__column">
-      <h3 class="footer__title">Siga-nos</h3>
-      <ul class="footer__social">
-        <li><a href="https://instagram.com/suamarca" data-social="instagram" aria-label="Instagram da Sua Marca" target="_blank" rel="noopener">
-          <svg class="icon" aria-hidden="true"><use href="#icon-instagram"/></svg></a></li>
-        <li><a href="https://tiktok.com/@suamarca" data-social="tiktok" aria-label="TikTok da Sua Marca" target="_blank" rel="noopener">
-          <svg class="icon" aria-hidden="true"><use href="#icon-tiktok"/></svg></a></li>
-        <li><a href="https://youtube.com/@suamarca" data-social="youtube" aria-label="YouTube da Sua Marca" target="_blank" rel="noopener">
-          <svg class="icon" aria-hidden="true"><use href="#icon-youtube"/></svg></a></li>
-        <li><a href="https://pinterest.com/suamarca" data-social="pinterest" aria-label="Pinterest da Sua Marca" target="_blank" rel="noopener">
-          <svg class="icon" aria-hidden="true"><use href="#icon-pinterest"/></svg></a></li>
-      </ul>
-    </div>
-
-    <div class="footer__column">
-      <h3 class="footer__title">Pagamento e contato</h3>
-      <ul class="footer__list footer__list--contact">
-        <li>
-          <a href="#" data-whatsapp data-whatsapp-context="geral" aria-label="Fale pelo WhatsApp">
-            <svg class="icon" aria-hidden="true"><use href="#icon-whatsapp"/></svg>
-            Fale pelo WhatsApp
-          </a>
-        </li>
-        <li>
-          <a href="#contato" data-action="open-contact" aria-haspopup="dialog" aria-controls="contact-modal" aria-label="Fale conosco">
-            <svg class="icon" aria-hidden="true"><use href="#icon-conta"/></svg>
-            Fale conosco
-          </a>
-        </li>
-      </ul>
-      <p class="footer__pagamento">Pagamento combinado pelo WhatsApp (Pix é exemplo — a confirmar pela dona). Horário de atendimento de exemplo: seg a sáb, 9h às 18h.</p>
-    </div>
-  </div>
-
-  <div class="container footer__identidade-politicas">
-    <div class="footer__identidade">
-      <h3 class="footer__title">Quem vende</h3>
-      <ul class="footer__list">
-        <li>Responsável: <em>nome da dona (exemplo — preencher)</em></li>
-        <li>Cidade/UF: <em>(exemplo — preencher)</em></li>
-        <li>E-mail: <em>contato@suamarca.exemplo (exemplo — preencher)</em></li>
-        <li>WhatsApp: <a href="#" data-whatsapp data-whatsapp-context="geral">falar com a loja</a> <em>(número de exemplo)</em></li>
-        <li>Horário: seg a sáb, 9h às 18h <em>(exemplo — confirmar)</em></li>
-        <li>CNPJ/MEI: <em>preencher quando existir</em></li>
-      </ul>
-      <p class="footer__origem"><strong>Loja Própria × Achadinhos:</strong> na Loja Própria o pedido é pelo WhatsApp e valem as regras desta loja. Nos Achadinhos da Shopee, a compra é na Shopee, que define preço, frete, prazo e troca — benefícios da Loja Própria não valem lá.</p>
-    </div>
-    <div class="footer__politicas" aria-label="Políticas da loja">
+    <div class="footer__column footer__politicas" aria-label="Políticas da loja">
       <h3 class="footer__title">Políticas</h3>
-      <details class="guia-item"><summary>Troca e devolução</summary><p>Regras de <strong>exemplo, a confirmar pela dona</strong>. Em compra feita fora da loja física, o Código de Defesa do Consumidor garante o arrependimento em até 7 dias do recebimento. Por higiene, peça íntima só é trocada/devolvida sem uso, com etiqueta e lacre intactos. Como pedir, prazos de análise e quem paga o envio da troca são combinados no WhatsApp antes de valerem.</p></details>
-      <details class="guia-item"><summary>Envio e embalagem</summary><p>Prazo e frete são combinados no WhatsApp pelo seu CEP — sem prazo inventado aqui. Embalagem discreta, sem nome da loja por fora, é <em>exemplo a confirmar</em>. Frete grátis acima de R$ 199,00 também é exemplo. Nos Achadinhos, quem envia é a Shopee/vendedor.</p></details>
-      <details class="guia-item"><summary>Pagamento</summary><p>Pagamento combinado pelo WhatsApp; Pix e parcelas mostrados no site são <em>exemplo a confirmar pela dona</em>. Abrir o WhatsApp não confirma a venda: ela vale depois do envio da mensagem e da resposta da loja.</p></details>
-      <details class="guia-item"><summary>Privacidade e cookies</summary><p>Guardamos no seu aparelho (armazenamento do navegador, parecido com cookies) a sacola, favoritos, seu tamanho, vistos recentes e buscas recentes — só para a loja funcionar, sem rastreamento de terceiros nem cookies de publicidade. <button type="button" class="footer__link-botao aviso-cookies-reabrir">Ver o aviso de cookies</button></p></details>
+      <details class="guia-item"><summary>Quem vende</summary><p>Responsável, cidade, e-mail e CNPJ/MEI de <em>exemplo — preencher</em>. Horário de exemplo: seg a sáb, 9h às 18h.</p></details>
+      <details class="guia-item"><summary>Troca e devolução</summary><p>Regras de <strong>exemplo, a confirmar</strong>. Arrependimento em até 7 dias (CDC); peça íntima só sem uso, com etiqueta e lacre. Detalhes combinados no WhatsApp.</p></details>
+      <details class="guia-item"><summary>Envio e pagamento</summary><p>Frete, prazo e pagamento combinados no WhatsApp pelo CEP. Pix/parcelas do site são <em>exemplo</em>. Nos Achadinhos, quem vende e envia é a Shopee.</p></details>
+      <details class="guia-item"><summary>Privacidade</summary><p>Sacola, favoritos, tamanho e vistos ficam só no seu aparelho, sem rastreamento de terceiros. <button type="button" class="footer__link-botao aviso-cookies-reabrir">Ver o aviso</button></p></details>
     </div>
   </div>
   <div class="footer__bottom">
     <div class="container">
-      <p>© <span data-current-year>2026</span> Sua Marca. Todos os direitos reservados.</p>
-      <p class="footer__disclaimer">Achadinhos da Shopee são produtos de afiliada: a compra é feita na Shopee, que define preço, frete e entrega.</p>
+      <p>© <span data-current-year>2026</span> Sua Marca.</p>
+      <p class="footer__disclaimer">Achadinhos: compra feita na Shopee.</p>
     </div>
   </div>
 </footer>

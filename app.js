@@ -1206,9 +1206,9 @@
       proprios.slice().sort(function (a, b) {
         return (b.destaque - a.destaque) || a.ordem - b.ordem;
       }).forEach(function (p) {
-        if (vitrine.length < 4 && vitrine.indexOf(p) === -1) vitrine.push(p);
+        if (vitrine.length < 10 && vitrine.indexOf(p) === -1) vitrine.push(p);
       });
-      proprios = vitrine.slice(0, 4);
+      proprios = vitrine.slice(0, 10); /* trilho horizontal: arrasta para o lado */
     }
 
     el.gradeProdutos.innerHTML = proprios.length
@@ -3303,11 +3303,6 @@
       '<h1 class="hero__title">' + escaparHTML(banner.titulo) + "</h1>" +
       (banner.subtitulo ? '<p class="hero__subtitle">' +
         escaparHTML(banner.subtitulo) + "</p>" : "") +
-      '<a class="button button--primary hero__cta" href="#categoria-' +
-      slugCategoria(banner.categoria) + '" data-category-link="' +
-      slugCategoria(banner.categoria) + '"' + (clone ? ' tabindex="-1"' : "") + ">" +
-      escaparHTML(banner.botao) +
-      ' <svg class="icon icon--arrow" aria-hidden="true"><use href="#icon-seta"/></svg></a>' +
       "</div></div></article>";
   }
   function renderizarHero() {
