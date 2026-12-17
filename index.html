@@ -6,7 +6,7 @@
 <title>SUA MARCA | Moda Feminina e Achadinhos da Shopee</title>
 <meta name="description" content="Lingerie, pijamas, bodies e moda feminina na Loja Própria, mais achadinhos selecionados da Shopee. Site de teste com produtos fictícios.">
 <meta name="robots" content="noindex, nofollow">
-<meta name="loja-versao" content="20261217-022730">
+<meta name="loja-versao" content="20261217-023700">
 <meta name="theme-color" content="#ffffff">
 <meta property="og:type" content="website"><meta property="og:locale" content="pt_BR">
 <meta property="og:site_name" content="SUA MARCA">
@@ -360,10 +360,8 @@ body.carregando-ativo{overflow:hidden}
       <header class="best-sellers__cabecalho">
         <p class="rotulo-secao">Loja Própria · pedido no WhatsApp</p>
         <h2 class="best-sellers__title" id="best-sellers-title">Destaques da loja</h2>
-        <a class="best-sellers__ver-todos" href="#categoria-destaques-da-loja" data-action="ver-todos-proprios">Ver todos
-          <svg class="icon icon--arrow" aria-hidden="true"><use href="#icon-seta"/></svg></a>
       </header>
-      <button type="button" class="button button--primary destaques-tamanho" data-acao="abrir-molde-tamanho">Descobrir meu tamanho</button>
+      <a class="destaques-ver-todos" href="#categoria-destaques-da-loja" data-action="ver-todos-proprios">Ver todos</a>
       <p class="filtro-ativo" id="filtro-ativo" hidden>
         <span id="filtro-ativo-texto"></span>
         <button type="button" class="filtro-limpar" data-categoria="todas">Limpar filtro</button>
@@ -1345,13 +1343,30 @@ body.carregando-ativo{overflow:hidden}
      a versao remota continua igual a vista e o vigia fica em
      silencio total — sem pilula repetida e sem ciclo de reload. */
   function lerVista(){
-    try { return localStorage.getItem("loja-vigia-vista") || sessionStorage.getItem("loja-vigia-vista") || ""; }
-    catch (e) { return ""; }
+    var v = "";
+    try { v = localStorage.getItem("loja-vigia-vista") || ""; } catch (e) {}
+    if (!v) { try { v = sessionStorage.getItem("loja-vigia-vista") || ""; } catch (e) {} }
+    return v;
   }
   function gravarVista(v){
     try { localStorage.setItem("loja-vigia-vista", v); } catch (e) {}
     try { sessionStorage.setItem("loja-vigia-vista", v); } catch (e) {}
+    return lerVista() === v;
   }
+  /* TRAVA DURA no proprio endereco: ao recarregar, a URL leva
+     ?v=<versao>-<instante>. Se o cache devolver a pagina antiga
+     (meta velha) E o armazenamento falhar/bloquear, o marcador na
+     URL prova que esta versao ja foi tentada — nunca recarrega
+     de novo por ela. Sem marcador e sem armazenamento, o ciclo
+     de reload se repetia a cada poucos segundos. */
+  function marcadorUrl(){
+    var bruto = "";
+    try { bruto = decodeURIComponent(location.search || ""); } catch (e) { bruto = location.search || ""; }
+    var m = bruto.match(/[?&]v=(\d{8}-\d{6})(?:-(\d+))?/);
+    return m ? { versao: m[1], quando: m[2] ? Number(m[2]) : 0 } : null;
+  }
+  var marcador = marcadorUrl();
+  if (marcador && marcador.versao > atual) gravarVista(marcador.versao);
   if (!lerVista() || lerVista() < atual) gravarVista(atual);
   ["pointerdown","keydown","touchstart","wheel"].forEach(function(ev){
     window.addEventListener(ev, function(){ ultimaInteracao = Date.now(); }, {passive:true});
@@ -1435,7 +1450,7 @@ body.carregando-ativo{overflow:hidden}
       }
       /* alvo estranho: mantem a URL atual como esta, so troca a ancora */
     } else {
-      destino.searchParams.set("v", pendente);
+      destino.searchParams.set("v", pendente + "-" + Date.now());
     }
     destino.hash = "#inicio";
     /* TRAVA DE SEGURANCA: so navega se o destino final continuar
@@ -1507,9 +1522,12 @@ body.carregando-ativo{overflow:hidden}
     }).then(function(d){
       if (!d || !d.versao) return;
       var remota = String(d.versao);
-      /* Ja esta nesta versao, ou ela ja foi vista/aplicada uma vez:
-         silencio total — nada de pilula, nada de recarregar. */
-      if (remota === atual || remota === lerVista()) {
+      /* Silencio total quando: ja esta nesta versao (ou mais nova),
+         ela ja foi vista/aplicada, OU o marcador na URL mostra que
+         ja recarregamos uma vez por esta versao (cache antigo +
+         armazenamento falhando nao gera ciclo). Uma vez so. */
+      if (remota <= atual || remota === lerVista() ||
+          (marcador && marcador.versao >= remota)) {
         pendente = null; esconderPilula(); return;
       }
       if (remota !== pendente) { pendente = remota; detectadoEm = Date.now(); }
