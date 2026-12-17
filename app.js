@@ -3275,7 +3275,6 @@
           '<img src="' + escaparHTML(poster) + '" alt="" loading="lazy" decoding="async">' +
           (emBreve ? '<span class="video-card__em-breve">em breve</span>' : "") +
           '<span class="video-card__progresso" aria-hidden="true"><span></span></span>' +
-          '<span class="video-card__play" aria-hidden="true">▶</span>' +
           '<span class="video-card__faixa">' +
             '<img class="video-card__mini" src="' +
               escaparHTML(produto.imagem || poster) + '" alt="" loading="lazy" decoding="async">' +
@@ -3594,25 +3593,13 @@
         : Math.max(0, Math.min(100, (progresso || 0) * 100)) + "%";
     });
   }
-  /* Video disponivel NAO reproduz sozinho: abre pausado, com
-     play grande e barrinha zerada; a pessoa clica no video e so
+  /* Video disponivel NAO reproduz sozinho: abre pausado, sem
+     setinha de play e com a barrinha zerada; a pessoa clica no video e so
      entao ele reproduz, a barrinha conta o tempo do proprio
      video (currentTime/duration) e ele so passa para a proxima
      sequencia quando termina de reproduzir. Pausar congela a
      barrinha. Sequencia indisponivel ("em breve", sem arquivo):
      a contagem e automatica (4s) e muda automaticamente. */
-  function atualizarPlayMoldeVideos() {
-    var molde = $("#molde-videos");
-    if (!molde) return;
-    var trilho = $("[data-molde-videos-trilho]", molde);
-    if (!trilho) return;
-    Array.prototype.forEach.call(trilho.children, function (item, i) {
-      var play = $(".molde-videos__play", item);
-      if (!play) return;
-      play.hidden = !(i === moldeVideosEstado.atual &&
-        !moldeVideosEstado.reproduzindo);
-    });
-  }
   function tocarSequenciaVideos() {
     var molde = $("#molde-videos");
     if (!molde || molde.hidden) return;
@@ -3630,7 +3617,6 @@
       video.pause();
       try { video.currentTime = 0; } catch (e) {}
       video.muted = !moldeVideosEstado.som;
-      atualizarPlayMoldeVideos();
       /* Produto novo: sem play(), espera o clique da pessoa.
          Mesmo produto ja iniciado pelo clique: a sequencia
          continua sozinha para os proximos videos dele. */
@@ -3640,7 +3626,6 @@
     } else {
       /* Sequência ainda sem arquivo ("em breve"): barrinha anda
          sozinha em 4s e avança automaticamente. */
-      atualizarPlayMoldeVideos();
       var inicio = Date.now();
       var acompanharPlaceholder = function () {
         if (molde.hidden || moldeVideosEstado.atual !== atual) return;
@@ -3667,7 +3652,6 @@
       if (video.duration && isFinite(video.duration)) {
         pintarBarrinhasVideos(video.currentTime / video.duration);
       }
-      atualizarPlayMoldeVideos();
       return;
     }
     video.muted = !moldeVideosEstado.som;
@@ -3682,7 +3666,6 @@
     }
     moldeVideosEstado.reproduzindo = true;
     moldeVideosEstado.autorizado = true;
-    atualizarPlayMoldeVideos();
     pararMoldeVideosTimers();
     var acompanhar = function () {
       if (molde.hidden || moldeVideosEstado.atual !== atual ||
@@ -3815,9 +3798,6 @@
             '" alt="" loading="lazy" decoding="async">' : "") +
           '<span class="video-card__em-breve">em breve</span>' +
           '</span>';
-      if (seq.video) {
-        midia += '<span class="molde-videos__play" aria-hidden="true">▶</span>';
-      }
       return '<div class="molde-videos__item">' + midia +
         '<p class="molde-videos__legenda">' +
         escaparHTML(seq.titulo || ("Sequência " + (i + 1))) +
