@@ -4164,3 +4164,71 @@ body .drawer-carrinho.is-entering,body .drawer-carrinho.is-closing{
 body .pontinhos-trilho{max-width:100%;overflow-x:auto;scrollbar-width:none;
   padding:2px 4px}
 body .pontinhos-trilho::-webkit-scrollbar{display:none}
+
+/* ===== Molde de videos em TELA CHEIA (Edvaldo, 2026-12-16) =====
+   Sem moldura branca: o video ocupa a tela toda no celular,
+   inteiro, sem recortar (object-fit:contain), com o fundo
+   transparente/esmaecido atras. Nome, X, legenda, pontinhos que
+   esticam e ajuda ficam sobrepostos nas bordas (topo/rodape),
+   sem cobrir a peca no centro. PC: mesma ideia, proporcional
+   (caixa 9/16 centralizada, sem esticar). Sequencias, arrastar
+   para o lado e pontinhos: logica intacta. */
+body .molde-videos__fundo{background:rgba(24,6,13,.72);
+  -webkit-backdrop-filter:blur(8px) saturate(1.05);
+  backdrop-filter:blur(8px) saturate(1.05)}
+body .molde-videos__caixa{width:min(480px,96vw,calc(94dvh*9/16));
+  height:min(94dvh,calc(96vw*16/9),854px);max-height:94dvh;
+  padding:0;background:transparent;border-radius:22px;
+  box-shadow:0 24px 70px rgba(24,6,13,.55)}
+body .molde-videos__trilho{position:absolute;inset:0;
+  border-radius:inherit}
+body .molde-videos__item{position:relative;height:100%}
+body .molde-videos__midia,body .molde-videos__placeholder{
+  position:absolute;inset:0;width:100%;height:100%;
+  aspect-ratio:auto;object-fit:contain;object-position:center;
+  border-radius:inherit;background:transparent}
+body .molde-videos__placeholder img{object-fit:contain;
+  object-position:center;opacity:1}
+/* Nome da peca: sobreposto no topo, legivel, sem cobrir o centro */
+body .molde-videos__titulo{position:absolute;z-index:3;
+  top:calc(env(safe-area-inset-top,0px) + 14px);left:16px;
+  right:78px;margin:0;color:#fff;font-size:18px;line-height:1.25;
+  text-shadow:0 2px 10px rgba(24,6,13,.75);pointer-events:none;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+  overflow:hidden;overflow-wrap:anywhere}
+body .molde-videos__caixa::before{content:"";position:absolute;
+  z-index:2;top:0;left:0;right:0;height:96px;pointer-events:none;
+  border-radius:inherit;
+  background:linear-gradient(180deg,rgba(24,6,13,.55),transparent)}
+body .molde-videos__caixa::after{content:"";position:absolute;
+  z-index:2;bottom:0;left:0;right:0;height:118px;pointer-events:none;
+  border-radius:inherit;
+  background:linear-gradient(0deg,rgba(24,6,13,.6),transparent)}
+body .molde-videos__fechar{z-index:4;
+  top:calc(env(safe-area-inset-top,0px) + 12px);right:12px}
+/* Legenda da sequencia, pontinhos e ajuda: rodape sobreposto.
+   pointer-events:none para nao tapar os controles do video. */
+body .molde-videos__legenda{position:absolute;z-index:3;left:16px;
+  right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 62px);
+  margin:0;color:#fff;font-size:15px;font-weight:600;
+  text-shadow:0 2px 10px rgba(24,6,13,.8);pointer-events:none;
+  overflow-wrap:anywhere}
+body .molde-videos__pontos{position:absolute;z-index:3;left:0;
+  right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 40px);
+  margin:0;pointer-events:none}
+body .molde-videos__ponto{background:rgba(255,255,255,.55);
+  box-shadow:0 1px 5px rgba(24,6,13,.55)}
+body .molde-videos__ajuda{position:absolute;z-index:3;left:16px;
+  right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);
+  margin:0;color:rgba(255,255,255,.92);font-size:12.5px;
+  text-shadow:0 2px 8px rgba(24,6,13,.8);pointer-events:none}
+/* Celular: tela cheia de verdade, de ponta a ponta */
+@media (max-width:820px){
+  body .molde-videos__caixa{left:0;top:0;transform:none;
+    width:100dvw;height:100dvh;max-height:none;border-radius:0;
+    box-shadow:none}
+  body .molde-videos__titulo{font-size:17px}
+}
+/* Placeholder sem video: selo "em breve" acima da legenda do rodape */
+body .molde-videos__placeholder .video-card__breve{
+  bottom:calc(env(safe-area-inset-bottom,0px) + 96px)}
