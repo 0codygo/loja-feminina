@@ -5451,13 +5451,21 @@
   }
 
   /* Troca de tela nunca rola com animacao: a posicao muda de uma vez,
-     junto da animacao leve de troca (o scroll-behavior:smooth do CSS
-     faria a pagina "subir" visivelmente ao abrir outra tela). */
+     junto da animacao leve de troca. O scroll-behavior:smooth do CSS
+     arrastava a pagina inteira ao abrir outra tela (ex.: Ajuda e
+     trocas aberta la de baixo da home "rolava" ate o topo), por isso
+     o salto e forcado com behavior:"instant", que vence o CSS. A
+     animacao de abrir e a mesma de fechar/voltar, espelhada:
+     avancar sai p/ esquerda e entra da direita; voltar, o contrario. */
   function rolarInstantaneo(y) {
     var raiz = document.documentElement;
     var antes = raiz.style.scrollBehavior;
     raiz.style.scrollBehavior = "auto";
-    window.scrollTo(0, y || 0);
+    try {
+      window.scrollTo({ left: 0, top: y || 0, behavior: "instant" });
+    } catch (e) {
+      window.scrollTo(0, y || 0);
+    }
     raiz.style.scrollBehavior = antes;
   }
   var modoPainelFiltros = "combinado";
@@ -5654,6 +5662,9 @@
     });
   }
   function mostrarAjudaVisual() {
+    /* Topo antes da troca: a tela vem de uma vez, sem arrastar a
+       pagina rolando; so a animacao de troca (ida) aparece. */
+    rolarInstantaneo(0);
     estado.paginaCategoria = null;
     estado.paginaFavoritos = false;
     estado.paginaAjuda = true;
@@ -5669,7 +5680,6 @@
     $$("[data-ajuda-resposta]").forEach(function (painel) {
       painel.hidden = true;
     });
-    rolarInstantaneo(0);
     atualizarContadores();
     atualizarNavAtiva();
   }
@@ -5679,6 +5689,7 @@
     empurrarTela({ tipo: "ajuda" });
   }
   function mostrarGuiaVisual() {
+    rolarInstantaneo(0);
     estado.paginaCategoria = null;
     estado.paginaFavoritos = false;
     estado.paginaAjuda = false;
@@ -5692,7 +5703,6 @@
       linha.classList.toggle("is-meu-tamanho",
         !!salvo && linha.getAttribute("data-guia-linha") === salvo);
     });
-    rolarInstantaneo(0);
     atualizarContadores();
     atualizarNavAtiva();
   }

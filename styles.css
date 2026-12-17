@@ -5057,3 +5057,17 @@ body .molde-videos__seta{display:none!important}
   body .sacola-cupom__linha input{min-height:42px}
   body .sacola-cupom__linha .button{padding:10px 16px}
 }
+
+/* Rodape "Sua marca": icones reais das redes, cores oficiais
+   (WhatsApp #25D366; Instagram degradê da marca; TikTok preto com
+   ciano #25F4EE e vermelho #FE2C55 deslocados). Ordem no HTML:
+   WhatsApp, Instagram, TikTok. Links seguem de exemplo. */
+body .footer__social a{width:44px;height:44px;border:none;border-radius:13px;
+  background:transparent;transition:transform .15s ease}
+body .footer__social a:active{transform:scale(.94)}
+body .footer__social .icon--social-real{width:40px;height:40px;display:block;
+  filter:drop-shadow(0 2px 5px rgba(58,18,32,.18))}
+@media(prefers-reduced-motion:reduce){
+  body .footer__social a{transition:none}
+  body .footer__social a:active{transform:none}
+}
