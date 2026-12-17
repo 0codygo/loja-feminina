@@ -2853,11 +2853,13 @@
       "Valor e prazo reais são confirmados no WhatsApp antes de fechar.";
   }
 
-  /* ------------- Vídeos curtos: sistema criado, PARADO -------------
+  /* ------------- Vídeos curtos: fileira em loop automático -------------
      VIDEOS em produtos.js com video vazio = placeholder elegante com
-     poster + play decorativo, SEM autoplay e sem tocar nada. Quando
-     video tiver caminho, vira <video controls preload="none"> e só
-     toca quando a pessoa apertar o play. */
+     poster + play decorativo. O VÍDEO em si nunca toca sozinho: só
+     quando a pessoa aperta e abre o molde. A FILEIRA, a pedido do
+     Edvaldo, anda sozinha devagar para o lado, igual ao efeito do
+     "Por categoria": loop sem fim, pausa ao tocar/arrastar/passar o
+     mouse/focar e continua depois, sem atrapalhar o clique. */
   function renderizarVideos() {
     var trilho = $("[data-videos-trilho]");
     if (!trilho) return;
@@ -2892,6 +2894,177 @@
         '</span><span class="video-card__preco">' + precoTexto(produto) +
         "</span></button></article>";
     }).join("");
+    iniciarVideosAutomatico(trilho, itens.length);
+  }
+
+  /* Fileira "Vídeos da loja" andando sozinha devagar, em loop infinito
+     para os dois lados (mesmo efeito do "Por categoria"). Três conjuntos
+     de cards [clones][originais][clones] e a vista vive no conjunto do
+     meio: ao cruzar a fronteira, a posição é trazida de volta um conjunto
+     inteiro, sem animação e sem salto visível, porque os conjuntos são
+     idênticos. Pausa ao tocar, arrastar, passar o mouse (PC), focar pelo
+     teclado, sair da tela ou abrir um molde; continua sozinha depois.
+     Clique limpo abre o molde normalmente; clique depois de arrastar
+     com o mouse é ignorado. Sem movimento automático em reduced-motion. */
+  function iniciarVideosAutomatico(trilho, total) {
+    if (!trilho || total < 3 || trilho.dataset.loopVideos) return;
+    if (trilho.scrollWidth <= trilho.clientWidth + 4) return;
+    trilho.dataset.loopVideos = "1";
+    var originais = Array.prototype.slice.call(trilho.children);
+    function clonar(card) {
+      var c = card.cloneNode(true);
+      c.setAttribute("data-clone", "1");
+      c.setAttribute("aria-hidden", "true");
+      $$("button", c).forEach(function (b) {
+        b.setAttribute("tabindex", "-1");
+      });
+      return c;
+    }
+    var primeiro = trilho.firstChild;
+    originais.forEach(function (card) {
+      trilho.insertBefore(clonar(card), primeiro);
+    });
+    originais.forEach(function (card) {
+      trilho.appendChild(clonar(card));
+    });
+    trilho.classList.add("videos__trilho--loop");
+    trilho.setAttribute("aria-roledescription", "carrossel");
+    trilho.setAttribute("aria-label",
+      "Vídeos da loja, arraste para o lado ou toque num vídeo");
+
+    var mqCalmo = window.matchMedia("(prefers-reduced-motion: reduce)");
+    var larguraConjunto = 0;
+    var pausadoAte = 0;
+    var tocando = false, mouseSobre = false, focado = false, visivel = true;
+    var ultimoTempo = 0;
+
+    function medir() {
+      larguraConjunto =
+        originais[0].offsetLeft - trilho.children[0].offsetLeft;
+    }
+    /* Traz a vista de volta para o conjunto do meio somando/subtraindo
+       um conjunto inteiro: o quadro na tela é exatamente o mesmo. */
+    function normalizar() {
+      if (!larguraConjunto) return 0;
+      var ajuste = 0;
+      if (trilho.scrollLeft < larguraConjunto * 0.5) {
+        ajuste = larguraConjunto;
+      } else if (trilho.scrollLeft >= larguraConjunto * 1.5) {
+        ajuste = -larguraConjunto;
+      }
+      if (ajuste) trilho.scrollLeft += ajuste;
+      return ajuste;
+    }
+    medir();
+    trilho.scrollLeft = larguraConjunto;
+
+    function podeAndar() {
+      return !mqCalmo.matches && visivel && !document.hidden &&
+        !tocando && !mouseSobre && !focado &&
+        Date.now() >= pausadoAte &&
+        !document.body.classList.contains("sem-rolagem") &&
+        !document.body.classList.contains("em-categoria") &&
+        !document.body.classList.contains("em-favoritos") &&
+        !(function () {
+          var molde = $("#molde-videos");
+          return molde && !molde.hidden;
+        })();
+    }
+    function passo(tempo) {
+      window.requestAnimationFrame(passo);
+      if (!ultimoTempo) ultimoTempo = tempo;
+      var dt = Math.min(tempo - ultimoTempo, 50);
+      ultimoTempo = tempo;
+      if (!podeAndar()) return;
+      trilho.scrollLeft += dt * 0.03; /* ~30px/s: devagar e elegante */
+      normalizar();
+    }
+    window.requestAnimationFrame(passo);
+
+    function pausar(ms) { pausadoAte = Date.now() + (ms || 2500); }
+
+    /* Arrastar com o dedo rola nativo; com o mouse, arrasta a fileira.
+       Nos dois casos o automático pausa e só volta depois de soltar. */
+    var arrastandoMouse = false, moveu = false;
+    var inicioX = 0, inicioScroll = 0, ponteiroId = null;
+    trilho.addEventListener("pointerdown", function (ev) {
+      tocando = true;
+      pausar(3000);
+      if (ev.pointerType === "mouse") {
+        arrastandoMouse = true; moveu = false;
+        inicioX = ev.clientX; inicioScroll = trilho.scrollLeft;
+        ponteiroId = ev.pointerId;
+      }
+    });
+    trilho.addEventListener("pointermove", function (ev) {
+      if (!arrastandoMouse || ev.pointerId !== ponteiroId) return;
+      var dx = ev.clientX - inicioX;
+      if (Math.abs(dx) > 8 && !moveu) {
+        moveu = true;
+        trilho.classList.add("is-arrastando");
+        if (trilho.setPointerCapture) {
+          try { trilho.setPointerCapture(ponteiroId); } catch (e) {}
+        }
+      }
+      if (!moveu) return;
+      trilho.scrollLeft = inicioScroll - dx;
+      inicioScroll += normalizar();
+    });
+    function soltar(ev) {
+      if (ev && ponteiroId !== null && ev.pointerId !== ponteiroId &&
+          ev.pointerType === "mouse") return;
+      tocando = false;
+      arrastandoMouse = false;
+      ponteiroId = null;
+      trilho.classList.remove("is-arrastando");
+      pausar(2500);
+    }
+    trilho.addEventListener("pointerup", soltar);
+    trilho.addEventListener("pointercancel", soltar);
+    /* Clique depois de arrastar não abre nada; clique limpo abre o
+       molde (ou espia o produto) normalmente, inclusive nos clones. */
+    trilho.addEventListener("click", function (ev) {
+      if (moveu) {
+        ev.preventDefault(); ev.stopPropagation(); moveu = false;
+      }
+    }, true);
+    trilho.addEventListener("dragstart", function (ev) {
+      ev.preventDefault();
+    });
+    trilho.addEventListener("wheel", function () { pausar(3000); },
+      { passive: true });
+    trilho.addEventListener("scroll", function () {
+      if (!arrastandoMouse) normalizar();
+    }, { passive: true });
+    /* PC: mouse por cima pausa; tirar retoma. Teclado: foco pausa. */
+    trilho.addEventListener("pointerenter", function (ev) {
+      if (ev.pointerType === "mouse") mouseSobre = true;
+    });
+    trilho.addEventListener("pointerleave", function (ev) {
+      if (ev.pointerType === "mouse") { mouseSobre = false; pausar(1200); }
+    });
+    trilho.addEventListener("focusin", function () { focado = true; });
+    trilho.addEventListener("focusout", function () {
+      focado = false; pausar(1500);
+    });
+    /* Fora da tela (rolou a página ou trocou de tela) não anda à toa. */
+    if (window.IntersectionObserver) {
+      new IntersectionObserver(function (entradas) {
+        visivel = entradas[0].isIntersecting;
+      }, { threshold: 0.12 }).observe(trilho);
+    }
+    var timerResize = null;
+    window.addEventListener("resize", function () {
+      window.clearTimeout(timerResize);
+      timerResize = window.setTimeout(function () {
+        var antes = larguraConjunto;
+        medir();
+        if (!antes || !larguraConjunto) return;
+        var relativo = ((trilho.scrollLeft - antes) % antes + antes) % antes;
+        trilho.scrollLeft = larguraConjunto +
+          relativo * (larguraConjunto / antes);
+      }, 120);
+    }, { passive: true });
   }
 
   /* Molde de videos: sequencias curtas (5 a 10s) so daquele produto,
@@ -5057,6 +5230,35 @@
   }
   function empurrarTela(tela) {
     atualizarSnapshotTopo();
+    /* Produto sobre produto NAO empilha (erro relatado pelo Edvaldo):
+       clicar item A -> B -> C e apertar Voltar voltava item por item.
+       O item novo SUBSTITUI o anterior na pilha (mesma entrada do
+       historico), guardando a tela de onde entrou nos itens (ex.:
+       Achadinhos/home) como fundo: um Voltar so sai direto para ela.
+       Telas intermediarias (busca/menu sobre o item) ficam marcadas
+       "saltar" e o voltar pula por cima delas de uma vez. */
+    if (tela.tipo === "produto") {
+      var primeiroProduto = -1;
+      for (var iProd = 0; iProd <= indiceTela; iProd++) {
+        if (pilhaTelas[iProd] && pilhaTelas[iProd].tipo === "produto" &&
+            !pilhaTelas[iProd].saltar) { primeiroProduto = iProd; break; }
+      }
+      if (primeiroProduto !== -1) {
+        var telaBase = pilhaTelas[primeiroProduto];
+        for (var iSaltar = primeiroProduto; iSaltar < indiceTela; iSaltar++) {
+          pilhaTelas[iSaltar].saltar = true;
+        }
+        contextoOrigem = null;
+        tela.focoRetorno = telaBase.focoRetorno;
+        tela.fundo = telaBase.fundo;
+        tela.scrollY = telaBase.scrollY;
+        pilhaTelas = pilhaTelas.slice(0, indiceTela + 1);
+        pilhaTelas[indiceTela] = tela;
+        gravarHistorico(true); /* substitui: historico nao cresce */
+        aplicarTela(tela, "avancar");
+        return;
+      }
+    }
     /* Clique vindo do mega-menu/dropdown PC: a origem entra na pilha
        para o voltar reabri-la sobre a home. */
     if (contextoOrigem && (telaAtual().tipo === "home" ||
@@ -5102,12 +5304,17 @@
   function voltarTela() {
     if (indiceTela <= 0) return false;
     atualizarSnapshotTopo();
+    /* Pula telas marcadas "saltar" (itens intermediarios): voltar
+       sai tudo de uma vez para a tela de onde entrou nos itens. */
+    var destino = indiceTela - 1;
+    while (destino > 0 && pilhaTelas[destino] &&
+           pilhaTelas[destino].saltar) destino--;
     var estadoHist = window.history && history.state;
     if (estadoHist && estadoHist.lojaTela === indiceTela) {
-      history.back(); /* popstate aplica a tela anterior */
+      history.go(destino - indiceTela); /* popstate aplica o destino */
     } else {
       var focoVoltar = telaAtual().focoRetorno;
-      indiceTela--;
+      indiceTela = destino;
       aplicarTela(telaAtual(), "voltar", focoVoltar);
     }
     return true;
@@ -5139,6 +5346,14 @@
       var destino = evento.state && typeof evento.state.lojaTela === "number"
         ? evento.state.lojaTela : 0;
       if (destino === indiceTela || !pilhaTelas[destino]) return;
+      /* Voltar/avancar do navegador caindo numa tela "saltar" (item
+         intermediario substituido): continua no mesmo sentido ate
+         a tela de verdade, sem mostrar item por item. */
+      if (pilhaTelas[destino].saltar) {
+        if (destino < indiceTela) history.back();
+        else history.forward();
+        return;
+      }
       atualizarSnapshotTopo();
       var direcao = destino < indiceTela ? "voltar" : "avancar";
       var focoPop = direcao === "voltar" ? telaAtual().focoRetorno : null;
