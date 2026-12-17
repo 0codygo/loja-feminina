@@ -1056,13 +1056,15 @@
 
   function origemHTML(produto) {
     return produto.tipo === "achadinho"
-      ? '<span class="selo-origem selo-origem--shopee">Achadinho Shopee · compra e entrega pela Shopee</span>'
+      ? '<span class="selo-origem selo-origem--shopee"><svg class="icon selo-shopee-icone" aria-hidden="true"><use href="#icon-shopee"/></svg>Achadinho Shopee · compra e entrega pela Shopee</span>'
       : '<span class="selo-origem selo-origem--propria">Da nossa loja · pedido no WhatsApp</span>';
   }
   function meuTamanhoHTML(produto) {
     var salvo = meuTamanhoSalvo();
     if (!salvo || !produtoTemTamanho(produto, salvo.geral)) return "";
-    return '<span class="selo-meu-tamanho">Tem no seu tamanho (' +
+    return '<span class="selo-meu-tamanho' +
+      (produto.tipo === "achadinho" ? " selo-meu-tamanho--shopee" : "") +
+      '">Tem no seu tamanho (' +
       escaparHTML(salvo.geral) + ")</span>";
   }
 
@@ -1113,7 +1115,7 @@
           : '<a class="btn-ver-oferta btn btn-achadinho" href="' + escaparHTML(href) + '"' +
             ' target="_blank" rel="sponsored noopener noreferrer"' +
             ' data-acao="ver-oferta" data-id="' + escaparHTML(produto.id) + '">' +
-            "Ver na Shopee ↗</a>") + "</div>" +
+            '<svg class="icon btn-shopee-icone" aria-hidden="true"><use href="#icon-shopee"/></svg>Ver na Shopee ↗</a>') + "</div>" +
         '<p class="achadinho-aviso">Compra feita na Shopee, fora da sacola ' +
           "daqui. Preço de referência: confirme no anúncio. Benefícios da " +
           "nossa loja não valem aqui.</p>" +
@@ -1136,7 +1138,7 @@
         ? '<a class="lista-lateral__botao lista-lateral__botao--shopee" href="' +
           escaparHTML(href) + '" target="_blank" ' +
           'rel="sponsored noopener noreferrer" data-acao="ver-oferta" data-id="' +
-          escaparHTML(produto.id) + '">Ver na Shopee ↗</a>'
+          escaparHTML(produto.id) + '"><svg class="icon btn-shopee-icone" aria-hidden="true"><use href="#icon-shopee"/></svg>Ver na Shopee ↗</a>'
         : '<button type="button" class="lista-lateral__botao" ' +
           'data-acao="abrir-quickview" data-tipo="proprio" data-id="' +
           escaparHTML(produto.id) + '" aria-label="Adicionar ao carrinho: ' +
@@ -2060,6 +2062,7 @@
     var m = el.modal;
     function campo(seletor) { return $(seletor, m); }
     var ehAchadinho = produto.tipo === "achadinho";
+    if (m) m.classList.toggle("product-modal--shopee", ehAchadinho);
 
     montarGaleria(produto);
     ligarGaleria();
@@ -2385,7 +2388,8 @@
     var pct = temAntigo
       ? Math.round((1 - precoAtual / produto.precoAntigo) * 100) : 0;
     caixa.innerHTML =
-      '<div class="quickview__painel">' +
+      '<div class="quickview__painel' +
+      (ehAchadinho ? " quickview__painel--shopee" : "") + '">' +
       '<button type="button" class="quickview__fechar" data-acao="fechar-quickview" aria-label="Fechar espiada rápida">' +
       '<svg class="icon" aria-hidden="true"><use href="#icon-fechar"/></svg></button>' +
       '<div class="quickview__galeria">' +
@@ -2483,7 +2487,7 @@
               escaparHTML(produto.url && /^https?:\/\//i.test(produto.url)
                 ? produto.url : "https://shopee.com.br") +
               '" target="_blank" rel="sponsored noopener noreferrer" data-acao="ver-oferta" data-id="' +
-              escaparHTML(produto.id) + '">Ver na Shopee ↗</a>'
+              escaparHTML(produto.id) + '"><svg class="icon btn-shopee-icone" aria-hidden="true"><use href="#icon-shopee"/></svg>Ver na Shopee ↗</a>'
             : '<button type="button" class="button button--primary quickview__botao-principal" data-acao="quick-adicionar">' +
               '<svg class="icon" aria-hidden="true"><use href="#icon-carrinho"/></svg>' +
               "Adicionar ao carrinho</button>") +
@@ -3249,7 +3253,7 @@
             formatarPreco(item.preco) + " (referência Shopee)</span>" +
             '<a class="btn-ver-oferta btn btn-achadinho" href="' +
             escaparHTML(href) + '" target="_blank" ' +
-            'rel="sponsored noopener noreferrer">Ver na Shopee ↗</a></div>' +
+            'rel="sponsored noopener noreferrer"><svg class="icon btn-shopee-icone" aria-hidden="true"><use href="#icon-shopee"/></svg>Ver na Shopee ↗</a></div>' +
             '<div class="item-lateral">' +
             '<button type="button" class="btn-remover-item item-remover" data-acao="item-remover" ' +
             'data-chave="' + escaparHTML(item.chave) + '">Remover</button>' +
@@ -4235,8 +4239,27 @@
     });
   }
 
+  function atualizarTemaAchadinhos() {
+    var nome = normalizar(estado.paginaCategoria || "");
+    var ehAchadinhos = nome === "achadinhos da shopee" ||
+      estado.origemCategoria === "achadinho";
+    document.body.classList.toggle("em-achadinhos", ehAchadinhos);
+    var troca = $("[data-loja-switch]");
+    if (troca) {
+      var mostrar = ["ofertas", "achadinhos da shopee", "loja propria"]
+        .indexOf(nome) !== -1;
+      troca.hidden = !mostrar;
+      $$("[data-loja-switch-btn]", troca).forEach(function (b) {
+        var ativa = b.getAttribute("data-loja-switch-btn") ===
+          (ehAchadinhos ? "shopee" : "nossa");
+        b.classList.toggle("is-active", ativa);
+        b.setAttribute("aria-pressed", ativa ? "true" : "false");
+      });
+    }
+  }
   function renderizarPaginaCategoria() {
     if (!estado.paginaCategoria) return;
+    atualizarTemaAchadinhos();
     var restaurarFocoCategoria = capturarFoco($("#pagina-categoria"));
     var nome = estado.paginaCategoria;
     var base = itensDaCategoria(nome).filter(function (p) {
@@ -4577,7 +4600,7 @@
         secao.id === "pagina-favoritos" || secao.id === "pagina-ajuda" ||
         secao.id === "pagina-guia";
     });
-    document.body.classList.remove("em-categoria", "em-favoritos");
+    document.body.classList.remove("em-categoria", "em-favoritos", "em-achadinhos");
     renderizarVistos();
     iniciarHero();
     atualizarContadores();
@@ -4591,7 +4614,7 @@
     $$("main > section").forEach(function (secao) {
       secao.hidden = secao.id !== "pagina-ajuda";
     });
-    document.body.classList.remove("em-categoria", "em-favoritos");
+    document.body.classList.remove("em-categoria", "em-favoritos", "em-achadinhos");
     rolarInstantaneo(0);
     atualizarContadores();
     atualizarNavAtiva();
@@ -4608,7 +4631,7 @@
     $$("main > section").forEach(function (secao) {
       secao.hidden = secao.id !== "pagina-guia";
     });
-    document.body.classList.remove("em-categoria", "em-favoritos");
+    document.body.classList.remove("em-categoria", "em-favoritos", "em-achadinhos");
     var salvo = meuTamanhoSalvo();
     $$("[data-guia-linha]").forEach(function (linha) {
       linha.classList.toggle("is-meu-tamanho",
@@ -4673,6 +4696,15 @@
       }, 350);
     });
     pagina.addEventListener("click", function (ev) {
+      var trocaLoja = ev.target.closest("[data-loja-switch-btn]");
+      if (trocaLoja) {
+        if (trocaLoja.getAttribute("data-loja-switch-btn") === "shopee") {
+          abrirPaginaCategoria("Achadinhos da Shopee", "achadinho");
+        } else {
+          abrirPaginaCategoria("Loja Própria", "proprio");
+        }
+        return;
+      }
       var origem = ev.target.closest("[data-origem]");
       if (origem) {
         estado.origemCategoria = origem.getAttribute("data-origem");
@@ -5443,11 +5475,11 @@
     if (!caixa) return;
     var salvo = meuTamanhoSalvo();
     caixa.innerHTML = salvo
-      ? '<p class="meu-tamanho-salvo">Guardamos seu tamanho por peça: geral <strong>' +
-        escaparHTML(salvo.geral) + "</strong>" +
-        (salvo.sutia ? ", sutiã <strong>" + escaparHTML(salvo.sutia) + "</strong>" : "") +
-        (salvo.calcinha ? ", calcinha <strong>" + escaparHTML(salvo.calcinha) + "</strong>" : "") +
-        '. Quando uma peça tem o seu tamanho, ela ganha o selo "Tem no seu tamanho".</p>' +
+      ? '<p class="meu-tamanho-salvo"><strong>Seu tamanho ficou salvo neste aparelho:</strong> ' +
+        escaparHTML(salvo.geral) +
+        (salvo.sutia ? " · sutiã " + escaparHTML(salvo.sutia) : "") +
+        (salvo.calcinha ? " · calcinha " + escaparHTML(salvo.calcinha) : "") +
+        '.<br>Assim, quando uma peça tiver o seu tamanho, você vai ver nela o aviso <strong>"Tem no seu tamanho"</strong>. É só procurar esse aviso para achar as peças certas para você.</p>' +
         '<div class="quiz-acoes">' +
         '<button type="button" class="button button--primary" data-acao="ver-meu-tamanho-categoria">Ver itens no meu tamanho</button>' +
         '<button type="button" class="button button--ghost" data-acao="apagar-meu-tamanho">Apagar meu tamanho</button>' +
