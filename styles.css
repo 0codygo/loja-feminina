@@ -4099,3 +4099,68 @@ body .categoria-pagina__grade{gap:14px}
     font-size:13px}
   body .lista-lateral__info .produto-nome{font-size:14px}
 }
+
+/* ===== Pontinhos que esticam em TODA imagem/fileira arrastavel =====
+   Pedido do Edvaldo (2026-12-16, print dos pontinhos do hero): a
+   bolinha ativa estica virando pilula e acompanha o arrastar em
+   todas as galerias/fileiras que passam o dedo para o lado: hero,
+   galeria do produto, quick view, molde de videos, Por categoria,
+   Destaques, Videos da loja e fileiras dos Achadinhos. Fora da
+   Shopee vermelho/vinho; na Shopee, laranja elegante (#9a3412). */
+body .pontinhos-trilho{display:flex;gap:7px;justify-content:center;
+  align-items:center;margin:8px auto 2px;min-height:9px}
+body .pontinhos-trilho__ponto{width:9px;height:9px;flex:0 0 auto;
+  padding:0;border:0;border-radius:999px;background:#e5cdd5;
+  cursor:pointer;transition:width .25s ease,background .25s ease}
+body .pontinhos-trilho__ponto.is-active{width:26px;background:var(--vermelho)}
+body .pontinhos-trilho--shopee .pontinhos-trilho__ponto{background:#f0c9a8}
+body .pontinhos-trilho--shopee .pontinhos-trilho__ponto.is-active{
+  background:linear-gradient(180deg,#c2410c,#9a3412)}
+body .pontinhos-trilho__ponto:focus-visible{
+  outline:3px solid var(--vermelho);outline-offset:2px}
+body .pontinhos-trilho--shopee .pontinhos-trilho__ponto:focus-visible{
+  outline-color:#c2410c}
+/* Hero/produto/molde: mesmo tamanho e mesmo efeito do print. */
+body .hero__dot{width:9px;height:9px}
+body .hero__dot.is-active{width:26px;background:var(--vermelho)}
+body .product-gallery__dot{width:9px;height:9px;
+  background:rgba(255,255,255,.75);box-shadow:0 1px 4px rgba(43,13,22,.35)}
+body .product-gallery__dot.is-active{width:26px;background:var(--vermelho)}
+body .product-modal--shopee .product-gallery__dot.is-active{
+  background:linear-gradient(180deg,#c2410c,#9a3412)}
+body .molde-videos__ponto{width:9px;height:9px}
+body .molde-videos__ponto.ativo{width:26px;background:var(--vermelho)}
+/* Quick view: pontinhos sobre a foto, centralizados embaixo,
+   sem cobrir o contador (canto direito) nem o selo. */
+body .quickview__pontinhos{position:absolute;left:50%;bottom:12px;
+  transform:translateX(-50%);z-index:3;display:flex;gap:7px;
+  align-items:center;margin:0}
+body .quickview__pontinhos .pontinhos-trilho__ponto{
+  background:rgba(255,255,255,.8);
+  box-shadow:0 1px 4px rgba(43,13,22,.4)}
+body .quickview__pontinhos .pontinhos-trilho__ponto.is-active{
+  background:var(--vermelho)}
+body .quickview__painel--shopee .quickview__pontinhos
+  .pontinhos-trilho__ponto.is-active{
+  background:linear-gradient(180deg,#c2410c,#9a3412)}
+@media(prefers-reduced-motion:reduce){
+  body .pontinhos-trilho__ponto,body .hero__dot,
+  body .product-gallery__dot,body .molde-videos__ponto{
+    transition:none!important}}
+
+/* Sacola deslizando da direita ao adicionar (Edvaldo): gaveta
+   lateral entra da direita para a esquerda, animacao leve. */
+body aside.cart-drawer,body .drawer-carrinho{right:0;left:auto;
+  transform:translateX(105%);
+  transition:transform .34s cubic-bezier(.22,.8,.28,1),visibility 0s .34s}
+body aside.cart-drawer.aberto,body aside.cart-drawer.is-open,
+body .drawer-carrinho.aberto{transform:translateX(0);
+  transition:transform .34s cubic-bezier(.22,.8,.28,1),visibility 0s}
+body aside.cart-drawer.is-entering,body aside.cart-drawer.is-closing,
+body .drawer-carrinho.is-entering,body .drawer-carrinho.is-closing{
+  transform:translateX(105%);visibility:visible;pointer-events:none}
+@media(prefers-reduced-motion:reduce){
+  body aside.cart-drawer,body .drawer-carrinho{transition:none!important}}
+body .pontinhos-trilho{max-width:100%;overflow-x:auto;scrollbar-width:none;
+  padding:2px 4px}
+body .pontinhos-trilho::-webkit-scrollbar{display:none}
