@@ -78,7 +78,7 @@
  *   - Achadinhos abrem link externo (target="_blank",
  *     rel="sponsored noopener noreferrer") e NUNCA entram no carrinho.
  *   - Favoritos e carrinho persistem em localStorage.
- *   - Finalizar abre wa.me/5500000000000 (número fictício — trocar pelo real)
+ *   - Finalizar abre o WhatsApp da configuração (número fictício)
  *     com a mensagem codificada; abrir o WhatsApp NÃO confirma o pedido.
  */
 (function () {
@@ -86,7 +86,10 @@
 
   /* ------------------------------ Constantes ------------------------------ */
 
-  var WHATSAPP_NUMERO = "5500000000000"; // fictício: substituir pelo número real da loja
+  /* Número salvo na configuração (produtos.js > CONFIG_LOJA), fictício
+     por enquanto e nunca exibido em texto na página. */
+  var WHATSAPP_NUMERO = (typeof CONFIG_LOJA !== "undefined" && CONFIG_LOJA &&
+    CONFIG_LOJA.whatsappNumero) || "";
   var CHAVE_CARRINHO = "lojaFeminina:carrinho:v1";
   var CHAVE_FAVORITOS = "lojaFeminina:favoritos:v1";
   var CHAVE_MEU_TAMANHO = "lojaFeminina:meuTamanho:v1";
@@ -4431,9 +4434,15 @@
 
   // Links genéricos de WhatsApp do HTML: [data-whatsapp].
   function ligarWhatsAppGenerico() {
+    /* Mensagem já pronta justificando o motivo, conforme o botão. */
     var mensagens = {
       geral: "Olá! Vim pelo site e quero saber mais sobre os produtos. 💗",
-      ajuda: "Olá! Preciso de ajuda com um pedido no site. Pode me ajudar?"
+      ajuda: "Olá! Vim pelo site e preciso de ajuda. Pode me ajudar?",
+      "ajuda-troca": "Olá! Vim pelo site e quero trocar o tamanho de uma peça da Loja Própria. Pode me ajudar com os próximos passos?",
+      "ajuda-pedido": "Olá! Vim pelo site e quero saber sobre o meu pedido da Loja Própria. Pode me ajudar?",
+      "ajuda-tamanho": "Olá! Vim pelo site e tenho uma dúvida sobre qual tamanho escolher. Pode me ajudar?",
+      "ajuda-pagamento-entrega": "Olá! Vim pelo site e tenho uma dúvida sobre pagamento e entrega da Loja Própria. Pode me ajudar?",
+      "ajuda-duvida": "Olá! Vim pelo site e tenho uma dúvida. Pode me ajudar?"
     };
     $$("[data-whatsapp]").forEach(function (link) {
       var contexto = link.getAttribute("data-whatsapp-context") || "geral";
@@ -5389,6 +5398,34 @@
     atualizarContadores();
     atualizarNavAtiva();
   }
+  /* Ajuda direta: cada botão grande abre só a sua resposta curta.
+     Não empilha tela/histórico: Voltar sai da Ajuda de uma vez,
+     para a tela de onde a cliente veio. */
+  function alternarRespostaAjuda(topico) {
+    var botoes = $$("[data-ajuda-topico]");
+    var paineis = $$("[data-ajuda-resposta]");
+    var jaAberto = false;
+    botoes.forEach(function (b) {
+      if (b.getAttribute("data-ajuda-topico") === topico &&
+          b.getAttribute("aria-expanded") === "true") jaAberto = true;
+    });
+    botoes.forEach(function (b) {
+      var ativo = !jaAberto &&
+        b.getAttribute("data-ajuda-topico") === topico;
+      b.setAttribute("aria-expanded", ativo ? "true" : "false");
+      b.classList.toggle("is-ativo", ativo);
+    });
+    paineis.forEach(function (painel) {
+      var mostrar = !jaAberto &&
+        painel.getAttribute("data-ajuda-resposta") === topico;
+      painel.hidden = !mostrar;
+      if (mostrar) {
+        painel.classList.remove("ajuda-resposta--entrando");
+        void painel.offsetWidth; // reinicia a animação de entrada
+        painel.classList.add("ajuda-resposta--entrando");
+      }
+    });
+  }
   function mostrarAjudaVisual() {
     estado.paginaCategoria = null;
     estado.paginaFavoritos = false;
@@ -5398,6 +5435,13 @@
       secao.hidden = secao.id !== "pagina-ajuda";
     });
     document.body.classList.remove("em-categoria", "em-favoritos", "em-achadinhos");
+    $$("[data-ajuda-topico]").forEach(function (b) {
+      b.setAttribute("aria-expanded", "false");
+      b.classList.remove("is-ativo");
+    });
+    $$("[data-ajuda-resposta]").forEach(function (painel) {
+      painel.hidden = true;
+    });
     rolarInstantaneo(0);
     atualizarContadores();
     atualizarNavAtiva();
@@ -6724,6 +6768,9 @@
           case "close-contact": fecharContato(); return;
           case "voltar-categoria": fecharPaginaCategoria(); return;
           case "voltar-ajuda": voltarTela(); return;
+          case "ajuda-topico":
+            alternarRespostaAjuda(alvo.getAttribute("data-ajuda-topico"));
+            return;
           case "alternar-filtros": {
             var painelFiltros = $("#categoria-filtros");
             if (painelFiltros) {

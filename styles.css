@@ -4522,3 +4522,189 @@ body .duo-cards--so-ajuda .duo-cards__grid{grid-template-columns:minmax(0,1fr)}
   body .videos-achadinhos-home__titulo{font-size:19px}
   body .videos-achadinhos-home__rotulo{font-size:10.5px;letter-spacing:.1em}
 }
+
+/* ═══ Ajuda e trocas direta (2026-12-17): botões grandes, uma
+   resposta curta por vez, falando direto com a cliente. ═══ */
+body .pagina-ajuda__sub{margin:6px 0 18px;color:#7a4a5a;font-size:15px;line-height:1.45}
+body .ajuda-direta{max-width:860px;margin:0 auto 8px}
+body .ajuda-direta__botoes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+body .ajuda-direta__botao{display:flex;align-items:center;gap:12px;width:100%;
+  min-height:68px;padding:14px 16px;border:1.5px solid #e7cdd5;border-radius:18px;
+  background:#fff;color:#5c0a24;font-family:inherit;font-size:16px;font-weight:700;
+  line-height:1.25;text-align:left;text-decoration:none;cursor:pointer;
+  box-shadow:0 4px 14px rgba(92,10,36,.06);
+  transition:transform .15s ease,border-color .15s ease,background .15s ease,box-shadow .15s ease;
+  -webkit-tap-highlight-color:transparent}
+body .ajuda-direta__botao:hover{border-color:#c21847;transform:translateY(-1px);
+  box-shadow:0 8px 20px rgba(92,10,36,.12)}
+body .ajuda-direta__botao:active{transform:scale(.98)}
+body .ajuda-direta__botao:focus-visible{outline:3px solid #e8a7ba;outline-offset:2px}
+body .ajuda-direta__botao.is-ativo{background:#5c0a24;border-color:#5c0a24;color:#fff}
+body .ajuda-direta__icone{display:grid;place-items:center;flex:none;width:44px;height:44px;
+  border-radius:50%;background:#fbeef2;color:#a1123a}
+body .ajuda-direta__icone .icon{width:23px;height:23px}
+body .ajuda-direta__botao.is-ativo .ajuda-direta__icone{background:rgba(255,255,255,.16);color:#fff}
+body .ajuda-direta__rotulo{flex:1;min-width:0;overflow-wrap:break-word}
+body .ajuda-direta__seta{flex:none;width:18px;height:18px;color:#c21847;
+  transition:transform .2s ease}
+body .ajuda-direta__botao.is-ativo .ajuda-direta__seta{color:#fff;transform:rotate(180deg)}
+body .ajuda-direta__botao--whatsapp{background:#128c4b;border-color:#128c4b;color:#fff}
+body .ajuda-direta__botao--whatsapp:hover{border-color:#0d7039;background:#0f7a3f}
+body .ajuda-direta__botao--whatsapp .ajuda-direta__icone{background:rgba(255,255,255,.18);color:#fff}
+body .ajuda-direta__botao--whatsapp .ajuda-direta__seta{color:#fff}
+body .ajuda-direta__botao--shopee{border-color:#f3c4ae}
+body .ajuda-direta__botao--shopee .ajuda-direta__icone{background:#fff1e8;color:#d9480f}
+body .ajuda-direta__botao--shopee .ajuda-direta__seta{color:#d9480f}
+body .ajuda-direta__botao--shopee.is-ativo{background:#c2410c;border-color:#c2410c;color:#fff}
+body .ajuda-direta__botao--shopee.is-ativo .ajuda-direta__icone{background:rgba(255,255,255,.18);color:#fff}
+body .ajuda-direta__botao--shopee.is-ativo .ajuda-direta__seta{color:#fff}
+body .ajuda-resposta{margin-top:14px;padding:20px;border:1.5px solid #e7cdd5;
+  border-radius:20px;background:linear-gradient(180deg,#fff7f9,#fff);
+  box-shadow:0 10px 26px rgba(92,10,36,.08)}
+body .ajuda-resposta[hidden]{display:none}
+body .ajuda-resposta h3{margin:0 0 12px;color:#5c0a24;
+  font-family:"Playfair Display",Georgia,serif;font-size:24px;line-height:1.2}
+body .ajuda-resposta__passos{margin:0 0 16px;padding-left:22px;display:grid;gap:8px;
+  color:#4a2432;font-size:15.5px;line-height:1.5}
+body .ajuda-resposta__acoes{display:flex;flex-wrap:wrap;gap:10px}
+body .ajuda-resposta__cta{justify-content:center;text-align:center;min-height:50px}
+body .ajuda-resposta__cta .icon{width:20px;height:20px;flex:none}
+body .ajuda-resposta--shopee{border-color:#f3c4ae;background:linear-gradient(180deg,#fff6ef,#fff)}
+body .ajuda-resposta--shopee h3{color:#7c2d12}
+body .ajuda-resposta__cta--shopee{background:#ea580c;color:#fff}
+body .ajuda-resposta__cta--shopee:hover{background:#c2410c}
+@keyframes ajudaRespostaEntrando{
+  from{opacity:0;transform:translateY(10px) scale(.995)}
+  to{opacity:1;transform:translateY(0) scale(1)}}
+body .ajuda-resposta--entrando{animation:ajudaRespostaEntrando .28s ease both}
+@media(max-width:640px){
+  body .ajuda-direta__botoes{grid-template-columns:minmax(0,1fr);gap:10px}
+  body .ajuda-direta__botao{min-height:64px;padding:12px 14px;font-size:15.5px;border-radius:16px}
+  body .ajuda-direta__icone{width:42px;height:42px}
+  body .ajuda-resposta{padding:17px 16px;border-radius:18px}
+  body .ajuda-resposta h3{font-size:22px}
+  body .ajuda-resposta__cta{width:100%}
+}
+@media(max-width:360px){
+  body .ajuda-direta__botao{gap:10px;padding:11px 12px;font-size:15px}
+  body .ajuda-direta__icone{width:38px;height:38px}
+  body .ajuda-direta__icone .icon{width:20px;height:20px}
+  body .pagina-ajuda__sub{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){
+  body .ajuda-direta__botao,body .ajuda-direta__seta{transition:none}
+  body .ajuda-resposta--entrando{animation:none}
+}
+
+/* ═══ Setas de navegação maiores e centradas (2026-12-17):
+   banner (ex.: "Leveza para dormir"), foto do produto e vídeo em
+   tela cheia — mesma lógica em todos os equivalentes. Bem visíveis
+   e tocáveis (54–58px), no meio vertical, sem cobrir o texto. ═══ */
+body .hero__seta{display:grid;width:58px;height:58px;top:50%;
+  transform:translateY(-50%);z-index:4;
+  border:1.5px solid rgba(255,255,255,.75);
+  background:rgba(74,7,29,.52);color:#fff;
+  box-shadow:0 8px 22px rgba(43,13,22,.35);
+  -webkit-tap-highlight-color:transparent}
+body .hero__seta:hover{background:rgba(74,7,29,.72)}
+body .hero__seta .icon{width:30px;height:30px}
+body .hero__seta--antes{left:12px}
+body .hero__seta--depois{right:12px}
+body .hero__seta:focus-visible{outline:3px solid #fff;outline-offset:2px}
+/* Respiro para a seta da esquerda não cobrir o texto do banner */
+body .hero__slide .hero__content{padding-left:66px}
+body .quickview__seta{width:56px;height:56px;top:50%;
+  transform:translateY(-50%);font-size:34px;
+  background:rgba(255,255,255,.95);
+  box-shadow:0 8px 22px rgba(43,13,22,.28);
+  -webkit-tap-highlight-color:transparent}
+body .quickview__seta--antes{left:10px}
+body .quickview__seta--depois{right:10px}
+body .quickview__seta:focus-visible{outline:3px solid #c21847;outline-offset:2px}
+body .molde-videos__seta{width:58px;height:58px;top:50%;
+  transform:translateY(-50%);font-size:36px;
+  background:rgba(43,13,22,.55);
+  border:1.5px solid rgba(255,255,255,.45);
+  box-shadow:0 8px 22px rgba(0,0,0,.35);
+  -webkit-tap-highlight-color:transparent}
+body .molde-videos__seta--antes{left:12px}
+body .molde-videos__seta--depois{right:12px}
+body .molde-videos__seta:focus-visible{outline:3px solid #fff;outline-offset:2px}
+body .ajuda-direta__seta{width:22px;height:22px}
+@media(max-width:820px){
+  body .hero__seta{display:grid;width:54px;height:54px}
+  body .hero__seta .icon{width:28px;height:28px}
+  body .hero__seta--antes{left:8px}
+  body .hero__seta--depois{right:8px}
+  body .hero__slide .hero__content{padding-left:58px}
+  body .quickview__seta{width:54px;height:54px;font-size:32px}
+  body .molde-videos__seta{width:56px;height:56px;font-size:34px}
+  body .molde-videos__seta--antes{left:10px}
+  body .molde-videos__seta--depois{right:10px}
+}
+@media(max-width:360px){
+  body .hero__slide .hero__content{padding-left:54px;max-width:min(84%,300px)}
+}
+
+/* ═══ Bolinha que estica em TODOS os indicadores (2026-12-17) ═══
+   Print do Edvaldo: pontinhos pequenos (9px) e o selecionado
+   esticado em pílula (26px). Vale para hero, galeria do produto,
+   quick view, foto em tela cheia, Destaques da loja, Destaques e
+   fileiras dos Achadinhos. Loja própria: vermelho/vinho.
+   Shopee/Achadinhos: laranja elegante. Exceções mantidas: SEM
+   bolinhas sob Por categoria e sob Vídeos da loja/Achadinhos. */
+body .pontinhos-trilho__ponto,
+body .hero__dot,
+body .product-gallery__dot,
+body .quickview__pontinhos .pontinhos-trilho__ponto,
+body .zoom-foto__pontos .pontinhos-trilho__ponto,
+body .molde-videos__ponto{
+  width:9px;height:9px;flex:0 0 auto;padding:0;border-radius:999px;
+  transition:width .25s ease,background .25s ease}
+body .pontinhos-trilho__ponto.is-active,
+body .hero__dot.is-active,
+body .product-gallery__dot.is-active,
+body .quickview__pontinhos .pontinhos-trilho__ponto.is-active,
+body .zoom-foto__pontos .pontinhos-trilho__ponto.is-active,
+body .molde-videos__ponto.ativo{
+  width:26px;background:var(--vermelho)}
+/* Sobre foto (hero/galerias): inativos vazados com borda branca,
+   igual ao print; ativo vermelho em pílula com a mesma borda. */
+body .hero__dot,
+body .product-gallery__dot,
+body .quickview__pontinhos .pontinhos-trilho__ponto,
+body .zoom-foto__pontos .pontinhos-trilho__ponto{
+  border:1.5px solid #fff;background:transparent;
+  box-shadow:0 1px 4px rgba(43,13,22,.35)}
+body .hero__dot.is-active,
+body .product-gallery__dot.is-active,
+body .quickview__pontinhos .pontinhos-trilho__ponto.is-active,
+body .zoom-foto__pontos .pontinhos-trilho__ponto.is-active{
+  background:var(--vermelho)}
+/* Shopee: ativo laranja elegante em todas as superfícies. */
+body .pontinhos-trilho--shopee .pontinhos-trilho__ponto{
+  background:#f0c9a8}
+body .pontinhos-trilho--shopee .pontinhos-trilho__ponto.is-active,
+body .product-modal--shopee .product-gallery__dot.is-active,
+body .quickview__painel--shopee .quickview__pontinhos
+  .pontinhos-trilho__ponto.is-active,
+body .zoom-foto--shopee .zoom-foto__pontos
+  .pontinhos-trilho__ponto.is-active,
+body .molde-videos--shopee .molde-videos__ponto.ativo{
+  background:linear-gradient(180deg,#c2410c,#9a3412)}
+body .pontinhos-trilho__ponto:focus-visible,
+body .hero__dot:focus-visible,
+body .product-gallery__dot:focus-visible{
+  outline:3px solid var(--vermelho);outline-offset:2px}
+body .pontinhos-trilho--shopee .pontinhos-trilho__ponto:focus-visible,
+body .product-modal--shopee .product-gallery__dot:focus-visible,
+body .quickview__painel--shopee .quickview__pontinhos
+  .pontinhos-trilho__ponto:focus-visible{
+  outline-color:#c2410c}
+/* Exceções do Edvaldo: nada de bolinhas nessas duas seções. */
+body .categories .pontinhos-trilho,
+body .videos .pontinhos-trilho{display:none!important}
+@media(prefers-reduced-motion:reduce){
+  body .pontinhos-trilho__ponto,body .hero__dot,
+  body .product-gallery__dot,body .molde-videos__ponto{
+    transition:none!important}}

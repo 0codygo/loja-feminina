@@ -24,6 +24,16 @@
 // gera o desconto -X% como na loja propria) + url de exemplo da Shopee; preço, frete,
 //   cupom e troca são da Shopee/vendedor, nunca da loja própria.
 
+// Configuração da loja (trocar aqui quando houver dados reais).
+// WhatsApp: número FICTÍCIO por enquanto, salvo só nesta configuração
+// para trocar depois. Não exibir o número em texto na página e manter
+// o site com noindex (meta robots no index.html) nesta etapa de teste.
+const CONFIG_LOJA = {
+  whatsappNumero: "5500000000000", // fictício: substituir pelo real
+  whatsappExibirNumero: false,
+  indexacao: "noindex"
+};
+
 const BANNERS_HERO = [
   {
     imagem: "assets/novo/hero-1.webp",

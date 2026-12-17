@@ -6,7 +6,7 @@
 <title>SUA MARCA | Moda Feminina e Achadinhos da Shopee</title>
 <meta name="description" content="Lingerie, pijamas, bodies e moda feminina na Loja Própria, mais achadinhos selecionados da Shopee. Site de teste com produtos fictícios.">
 <meta name="robots" content="noindex, nofollow">
-<meta name="loja-versao" content="20261217-030632">
+<meta name="loja-versao" content="20261217-030925">
 <meta name="theme-color" content="#ffffff">
 <meta property="og:type" content="website"><meta property="og:locale" content="pt_BR">
 <meta property="og:site_name" content="SUA MARCA">
@@ -450,7 +450,106 @@ body.carregando-ativo{overflow:hidden}
     <div class="container">
       <button class="categoria-pagina__voltar" type="button" data-action="voltar-ajuda">
         <svg class="icon" aria-hidden="true"><use href="#icon-seta"/></svg> Voltar</button>
-      <h2 class="secao-titulo pagina-ajuda__titulo" id="pagina-ajuda-titulo">Ajuda e sobre a loja</h2>
+      <h2 class="secao-titulo pagina-ajuda__titulo" id="pagina-ajuda-titulo">Ajuda e trocas</h2>
+      <p class="pagina-ajuda__sub">Toque no que você precisa. A gente resolve rapidinho.</p>
+
+      <div class="ajuda-direta" aria-label="Como posso ajudar?">
+        <div class="ajuda-direta__botoes" role="group" aria-label="Escolha o assunto">
+          <button class="ajuda-direta__botao" type="button" data-action="ajuda-topico"
+                  data-ajuda-topico="troca" aria-expanded="false" aria-controls="ajuda-resposta-troca">
+            <span class="ajuda-direta__icone"><svg class="icon" aria-hidden="true"><use href="#icon-reset"/></svg></span>
+            <span class="ajuda-direta__rotulo">Quero trocar o tamanho</span>
+            <svg class="icon ajuda-direta__seta" aria-hidden="true"><use href="#icon-chevron"/></svg>
+          </button>
+          <button class="ajuda-direta__botao" type="button" data-action="ajuda-topico"
+                  data-ajuda-topico="pedido" aria-expanded="false" aria-controls="ajuda-resposta-pedido">
+            <span class="ajuda-direta__icone"><svg class="icon" aria-hidden="true"><use href="#icon-sacola"/></svg></span>
+            <span class="ajuda-direta__rotulo">Meu pedido</span>
+            <svg class="icon ajuda-direta__seta" aria-hidden="true"><use href="#icon-chevron"/></svg>
+          </button>
+          <button class="ajuda-direta__botao" type="button" data-action="ajuda-topico"
+                  data-ajuda-topico="tamanho" aria-expanded="false" aria-controls="ajuda-resposta-tamanho">
+            <span class="ajuda-direta__icone"><svg class="icon" aria-hidden="true"><use href="#icon-cabide"/></svg></span>
+            <span class="ajuda-direta__rotulo">Qual tamanho eu uso?</span>
+            <svg class="icon ajuda-direta__seta" aria-hidden="true"><use href="#icon-chevron"/></svg>
+          </button>
+          <button class="ajuda-direta__botao" type="button" data-action="ajuda-topico"
+                  data-ajuda-topico="pagamento-entrega" aria-expanded="false" aria-controls="ajuda-resposta-pagamento-entrega">
+            <span class="ajuda-direta__icone"><svg class="icon" aria-hidden="true"><use href="#icon-caminhao"/></svg></span>
+            <span class="ajuda-direta__rotulo">Pagamento e entrega</span>
+            <svg class="icon ajuda-direta__seta" aria-hidden="true"><use href="#icon-chevron"/></svg>
+          </button>
+          <button class="ajuda-direta__botao ajuda-direta__botao--shopee" type="button" data-action="ajuda-topico"
+                  data-ajuda-topico="shopee" aria-expanded="false" aria-controls="ajuda-resposta-shopee">
+            <span class="ajuda-direta__icone"><svg class="icon" aria-hidden="true"><use href="#icon-shopee"/></svg></span>
+            <span class="ajuda-direta__rotulo">Comprei na Shopee</span>
+            <svg class="icon ajuda-direta__seta" aria-hidden="true"><use href="#icon-chevron"/></svg>
+          </button>
+          <a class="ajuda-direta__botao ajuda-direta__botao--whatsapp" href="#"
+             data-whatsapp data-whatsapp-context="ajuda-duvida">
+            <span class="ajuda-direta__icone"><svg class="icon" aria-hidden="true"><use href="#icon-whatsapp"/></svg></span>
+            <span class="ajuda-direta__rotulo">Falar no WhatsApp</span>
+            <svg class="icon ajuda-direta__seta" aria-hidden="true"><use href="#icon-seta"/></svg>
+          </a>
+        </div>
+
+        <div class="ajuda-resposta" id="ajuda-resposta-troca" data-ajuda-resposta="troca" hidden>
+          <h3>Trocar o tamanho</h3>
+          <ol class="ajuda-resposta__passos">
+            <li>Não use a peça: troca só sem uso, com etiqueta e lacre.</li>
+            <li>Chame no WhatsApp e diga a peça e o tamanho que quer.</li>
+            <li>A loja confirma disponibilidade e o envio da troca.</li>
+          </ol>
+          <a class="button button--whatsapp ajuda-resposta__cta" href="#" data-whatsapp data-whatsapp-context="ajuda-troca">
+            <svg class="icon" aria-hidden="true"><use href="#icon-whatsapp"/></svg>
+            Pedir a troca no WhatsApp</a>
+        </div>
+
+        <div class="ajuda-resposta" id="ajuda-resposta-pedido" data-ajuda-resposta="pedido" hidden>
+          <h3>Meu pedido</h3>
+          <ol class="ajuda-resposta__passos">
+            <li>Tenha em mãos o nome usado no pedido.</li>
+            <li>Chame no WhatsApp: a loja confere e te responde por lá.</li>
+          </ol>
+          <a class="button button--whatsapp ajuda-resposta__cta" href="#" data-whatsapp data-whatsapp-context="ajuda-pedido">
+            <svg class="icon" aria-hidden="true"><use href="#icon-whatsapp"/></svg>
+            Perguntar do meu pedido</a>
+        </div>
+
+        <div class="ajuda-resposta" id="ajuda-resposta-tamanho" data-ajuda-resposta="tamanho" hidden>
+          <h3>Qual tamanho eu uso?</h3>
+          <ol class="ajuda-resposta__passos">
+            <li>Meça busto, cintura e quadril com fita, sem apertar.</li>
+            <li>Entre dois tamanhos? Prefira o maior para conforto.</li>
+          </ol>
+          <div class="ajuda-resposta__acoes">
+            <a class="button button--dark ajuda-resposta__cta" href="#guia-de-tamanho">Ver o guia de tamanho</a>
+            <a class="button button--whatsapp ajuda-resposta__cta" href="#" data-whatsapp data-whatsapp-context="ajuda-tamanho">
+              <svg class="icon" aria-hidden="true"><use href="#icon-whatsapp"/></svg>
+              Perguntar meu tamanho</a>
+          </div>
+        </div>
+
+        <div class="ajuda-resposta" id="ajuda-resposta-pagamento-entrega" data-ajuda-resposta="pagamento-entrega" hidden>
+          <h3>Pagamento e entrega</h3>
+          <ol class="ajuda-resposta__passos">
+            <li>O pedido é fechado no WhatsApp, com valor e frete confirmados antes.</li>
+            <li>Embalagem discreta, sem nome da loja por fora.</li>
+          </ol>
+          <a class="button button--whatsapp ajuda-resposta__cta" href="#" data-whatsapp data-whatsapp-context="ajuda-pagamento-entrega">
+            <svg class="icon" aria-hidden="true"><use href="#icon-whatsapp"/></svg>
+            Perguntar pagamento e entrega</a>
+        </div>
+
+        <div class="ajuda-resposta ajuda-resposta--shopee" id="ajuda-resposta-shopee" data-ajuda-resposta="shopee" hidden>
+          <h3>Comprou na Shopee?</h3>
+          <ol class="ajuda-resposta__passos">
+            <li>Pagamento, entrega e troca são com a Shopee e o vendedor.</li>
+            <li>Abra seu pedido no app da Shopee e fale com o vendedor por lá.</li>
+          </ol>
+          <a class="button ajuda-resposta__cta ajuda-resposta__cta--shopee" href="#achadinhos">Ver os Achadinhos</a>
+        </div>
+      </div>
     </div>
   <!-- ═══ 7. CONFIANCA (curto; detalhe nas politicas/ajuda) ═══ -->
   <section class="beneficios" id="beneficios" aria-labelledby="beneficios-title">
@@ -1089,7 +1188,7 @@ body.carregando-ativo{overflow:hidden}
 
 <!-- ═══════════ MODAL DE CONTATO ═══════════
      Links de exemplo (etapa de teste): trocar pelos reais no painel.
-     WhatsApp usa o número fictício atual, montado no app.js. -->
+     WhatsApp usa o número fictício salvo na configuração (produtos.js), sem exibir o número na página. -->
 <div class="modal contact-modal" id="contact-modal" role="dialog" aria-modal="true"
      aria-labelledby="contact-modal-title" aria-hidden="true" hidden>
   <div class="contact-modal__box">
