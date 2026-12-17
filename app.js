@@ -4224,16 +4224,56 @@
       encodeURIComponent(texto + "\n" + url), "_blank", "noopener");
   }
 
-  function alterarQuantidadeItem(chave, delta) {
-    estado.carrinho.forEach(function (item) {
-      if (item.chave === chave) {
-        item.quantidade = Math.min(QUANTIDADE_MAXIMA,
-          Math.max(1, item.quantidade + delta));
-      }
+  /* Pulso suave so no elemento tocado (botao -/+, numero, preco da
+     linha): escala leve, sem opacity, sem piscar a lista. Reinicia
+     limpo em toques seguidos e se remove ao terminar. */
+  function pulsoQuantidade(elemento) {
+    if (!elemento) return;
+    elemento.classList.remove("qtd-pulso");
+    void elemento.offsetWidth; /* reinicia a animacao sem salto */
+    elemento.classList.add("qtd-pulso");
+    elemento.addEventListener("animationend", function limpar() {
+      elemento.classList.remove("qtd-pulso");
+      elemento.removeEventListener("animationend", limpar);
     });
+  }
+
+  function alterarQuantidadeItem(chave, delta, botao) {
+    var item = null;
+    estado.carrinho.forEach(function (candidato) {
+      if (candidato.chave === chave) item = candidato;
+    });
+    if (!item) return;
+    var nova = Math.min(QUANTIDADE_MAXIMA,
+      Math.max(1, item.quantidade + delta));
+    var mudou = nova !== item.quantidade;
+    item.quantidade = nova;
     persistirCarrinho();
     atualizarContadores();
-    renderizarCarrinho(chave);
+
+    /* Sem re-render da sacola (era a piscada relatada: innerHTML
+       recriava todos os itens e imagens a cada toque no +).
+       Atualiza so a linha tocada + resumo/totais; os outros itens,
+       imagens e a rolagem ficam exatamente como estavam. */
+    var linha = null;
+    if (el.itensCarrinho) {
+      $$("[data-cart-item]", el.itensCarrinho).forEach(function (no) {
+        if (no.getAttribute("data-chave") === chave) linha = no;
+      });
+    }
+    if (!linha) { renderizarCarrinho(); return; }
+    var valor = $(".quantidade-valor", linha);
+    var totalLinha = $(".item-total", linha);
+    if (valor) valor.textContent = String(item.quantidade);
+    if (totalLinha) {
+      totalLinha.textContent = formatarPreco(item.preco * item.quantidade);
+    }
+    atualizarResumoCarrinho();
+    pulsoQuantidade(botao || null);
+    if (mudou) {
+      pulsoQuantidade(valor);
+      pulsoQuantidade(totalLinha);
+    }
   }
 
   function removerItem(chave) {
@@ -4249,8 +4289,10 @@
     mostrarToast("Item removido do carrinho.");
   }
 
-  function renderizarCarrinho(chaveAnimar) {
-    var restaurarFocoCarrinho = capturarFoco(el.drawer);
+  /* Resumo da sacola (subtotal, total, desconto, contagem, frete):
+     so textos/largura da barra, nenhum item recriado. Usado pelo
+     render completo e pela troca de quantidade sem piscada. */
+  function atualizarResumoCarrinho() {
     var vazio = estado.carrinho.length === 0 &&
       estado.carrinhoAchadinhos.length === 0;
     var extrasSacola = $("[data-sacola-extras]", el.drawer);
@@ -4296,6 +4338,11 @@
       el.barraFreteGratis.style.width =
         Math.min(100, Math.round(subtotal / META_BRINDE * 100)) + "%";
     }
+  }
+
+  function renderizarCarrinho(chaveAnimar) {
+    var restaurarFocoCarrinho = capturarFoco(el.drawer);
+    atualizarResumoCarrinho();
 
     var htmlProprios = estado.carrinho.length
       ? '<h3 class="sacola-grupo-titulo">Da nossa loja · pedido no WhatsApp</h3>' +
@@ -7279,10 +7326,10 @@
             else renderizarModal();
             return;
           case "increase-quantity":
-            if (chaveItemEl) alterarQuantidadeItem(chaveItemEl, 1);
+            if (chaveItemEl) alterarQuantidadeItem(chaveItemEl, 1, alvo);
             return;
           case "decrease-quantity":
-            if (chaveItemEl) alterarQuantidadeItem(chaveItemEl, -1);
+            if (chaveItemEl) alterarQuantidadeItem(chaveItemEl, -1, alvo);
             return;
           case "remove-cart-item":
             if (chaveItemEl) removerItem(chaveItemEl);
@@ -7488,10 +7535,10 @@
           confirmarAdicao();
           return;
         case "item-aumentar":
-          alterarQuantidadeItem(alvo.getAttribute("data-chave"), 1);
+          alterarQuantidadeItem(alvo.getAttribute("data-chave"), 1, alvo);
           return;
         case "item-diminuir":
-          alterarQuantidadeItem(alvo.getAttribute("data-chave"), -1);
+          alterarQuantidadeItem(alvo.getAttribute("data-chave"), -1, alvo);
           return;
         case "item-remover":
           removerItem(alvo.getAttribute("data-chave"));

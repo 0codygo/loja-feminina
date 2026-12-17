@@ -5458,3 +5458,40 @@ body.pagina-destaques-loja .categoria-pagina__contagem{
   body.pagina-destaques-loja .categoria-pagina__banner-destaques{
     border-radius:14px}
 }
+
+/* Carrinho sem piscada ao trocar a quantidade (Edvaldo 02:09):
+   a lista nao e mais redesenhada a cada toque no -/+; so o botao
+   tocado, o numero e o preco da linha pulsam de leve, com escala
+   suave e sem opacity (nada pisca, nada pula de lugar). Vale
+   celular e PC; movimento reduzido ja zera animacao/transicao. */
+body .item-carrinho .seletor-quantidade button{
+  transition:transform .18s ease,background-color .18s ease,
+    color .18s ease}
+body .item-carrinho .seletor-quantidade button:active{
+  transform:scale(.9);background:#fbe3ea}
+body .item-carrinho .quantidade-valor,
+body .item-carrinho .item-total{display:inline-block;
+  transition:color .18s ease}
+@keyframes qtdPulso{
+  0%{transform:scale(1)}
+  40%{transform:scale(1.16)}
+  100%{transform:scale(1)}}
+body .item-carrinho .qtd-pulso{animation:qtdPulso .26s ease}
+body .item-carrinho .item-total.qtd-pulso{animation-duration:.3s}
+@keyframes qtdPulsoBotao{
+  0%{transform:scale(1)}
+  40%{transform:scale(1.08)}
+  100%{transform:scale(1)}}
+body .item-carrinho .seletor-quantidade button.qtd-pulso{
+  animation:qtdPulsoBotao .26s ease}
+
+/* Bolinhas do hero no cantinho (Edvaldo 02:10, print do banner
+   principal): fora do meio e longe da imagem do produto
+   (manequim/peca fica do meio para a direita). Continuam do
+   mesmo lado em que aparecem no print -- o esquerdo -- so que
+   encostadas no canto inferior esquerdo, quase no recanto.
+   Tamanho, bolinha que estica, arrastar e setas nao mudam. */
+body .hero__dots{left:14px;right:auto;transform:none;bottom:16px}
+@media(max-width:820px){
+  body .hero__dots{left:12px;bottom:14px}
+}
