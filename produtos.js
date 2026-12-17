@@ -5565,32 +5565,6 @@ const ACHADINHOS = [
 // quando a pessoa apertar o play.
 const VIDEOS = [
   {
-    id: "video-lingerie",
-    produtoId: "conjunto-aurora-de-renda",
-    tipo: "proprio",
-    titulo: "Conjunto Aurora de Renda",
-    poster: "assets/novo/prod-lingerie-1.webp",
-    video: "",
-    sequencias: [
-      { titulo: "A peca de pertinho", video: "", poster: "assets/novo/prod-lingerie-1.webp" },
-      { titulo: "Detalhes do tecido", video: "", poster: "assets/novo/prod-lingerie-1.webp" },
-      { titulo: "Como fica no corpo", video: "", poster: "assets/novo/prod-lingerie-1.webp" }
-    ]
-  },
-  {
-    id: "video-calcinhas",
-    produtoId: "calcinha-serena-biquini",
-    tipo: "proprio",
-    titulo: "Calcinha Serena Biquíni",
-    poster: "assets/novo/prod-calcinhas-1.webp",
-    video: "",
-    sequencias: [
-      { titulo: "A peca de pertinho", video: "", poster: "assets/novo/prod-calcinhas-1.webp" },
-      { titulo: "Detalhes do tecido", video: "", poster: "assets/novo/prod-calcinhas-1.webp" },
-      { titulo: "Como fica no corpo", video: "", poster: "assets/novo/prod-calcinhas-1.webp" }
-    ]
-  },
-  {
     id: "video-pijamas",
     produtoId: "pijama-cetim-aurora",
     tipo: "proprio",
@@ -5617,19 +5591,6 @@ const VIDEOS = [
     ]
   },
   {
-    id: "video-bodies",
-    produtoId: "body-aurora-de-renda",
-    tipo: "proprio",
-    titulo: "Body Aurora de Renda",
-    poster: "assets/novo/prod-bodies-1.webp",
-    video: "",
-    sequencias: [
-      { titulo: "A peca de pertinho", video: "", poster: "assets/novo/prod-bodies-1.webp" },
-      { titulo: "Detalhes do tecido", video: "", poster: "assets/novo/prod-bodies-1.webp" },
-      { titulo: "Como fica no corpo", video: "", poster: "assets/novo/prod-bodies-1.webp" }
-    ]
-  },
-  {
     id: "video-acessorios",
     produtoId: "cinta-liga-aurora-de-renda",
     tipo: "proprio",
@@ -5641,5 +5602,43 @@ const VIDEOS = [
       { titulo: "Detalhes do tecido", video: "", poster: "assets/novo/prod-acessorios-1.webp" },
       { titulo: "Como fica no corpo", video: "", poster: "assets/novo/prod-acessorios-1.webp" }
     ]
-  }
-];
+  },
+  {
+    id: "video-lingerie",
+    produtoId: "conjunto-aurora-de-renda",
+    tipo: "proprio",
+    titulo: "Conjunto Aurora de Renda",
+    poster: "assets/novo/prod-lingerie-1.webp",
+    video: "",
+    sequencias: [
+      { titulo: "A peca de pertinho", video: "", poster: "assets/novo/prod-lingerie-1.webp" },
+      { titulo: "Detalhes do tecido", video: "", poster: "assets/novo/prod-lingerie-1.webp" },
+      { titulo: "Como fica no corpo", video: "", poster: "assets/novo/prod-lingerie-1.webp" }
+    ]
+  },
+  {
+    id: "video-calcinhas",
+    produtoId: "calcinha-serena-biquini",
+    tipo: "proprio",
+    titulo: "Calcinha Serena Biquíni",
+    poster: "assets/novo/prod-calcinhas-1.webp",
+    video: "",
+    sequencias: [
+      { titulo: "A peca de pertinho", video: "", poster: "assets/novo/prod-calcinhas-1.webp" },
+      { titulo: "Detalhes do tecido", video: "", poster: "assets/novo/prod-calcinhas-1.webp" },
+      { titulo: "Como fica no corpo", video: "", poster: "assets/novo/prod-calcinhas-1.webp" }
+    ]
+  },
+  {
+    id: "video-bodies",
+    produtoId: "body-aurora-de-renda",
+    tipo: "proprio",
+    titulo: "Body Aurora de Renda",
+    poster: "assets/novo/prod-bodies-1.webp",
+    video: "",
+    sequencias: [
+      { titulo: "A peca de pertinho", video: "", poster: "assets/novo/prod-bodies-1.webp" },
+      { titulo: "Detalhes do tecido", video: "", poster: "assets/novo/prod-bodies-1.webp" },
+      { titulo: "Como fica no corpo", video: "", poster: "assets/novo/prod-bodies-1.webp" }
+    ]
+  },];
