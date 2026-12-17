@@ -1570,7 +1570,8 @@
     var frase = (produto.descricao || "").split(/(?<=[.!?])\s/)[0] || "";
     if (!frase) {
       frase = "Peça de " + (produto.tecido || produto.categoria || "tecido macio") +
-        " pensada para o seu conforto, com medidas em cm nesta página.";
+        (ehCelular() ? " pensada para o seu conforto."
+          : " pensada para o seu conforto, com medidas em cm nesta página.");
     }
     var tags = [];
     [produto.bojo, produto.aro,
@@ -2098,9 +2099,22 @@
         : pixParcelasTexto(precoAtual) + ".");
       precoExtra.textContent = partesExtra.join(" ");
     }
+    /* Celular: no lugar do link "Guia de tamanho (cm)" (a seção do
+       guia saiu do produto), botãozinho discreto "Descobrir meu
+       tamanho" ao lado dos tamanhos, abrindo o molde compacto sobre
+       a tela. PC mantém o link do guia como estava. */
+    var linkGuia = $(".guia-medidas-link", m);
+    if (linkGuia) linkGuia.hidden = ehCelular();
+    var miniTamanho = $(".descobrir-tamanho-mini", m);
+    if (miniTamanho) miniTamanho.hidden = !ehCelular();
     var regraCaimento = $("[data-regra-caimento]", m);
     if (regraCaimento) {
-      regraCaimento.textContent = ehAchadinho
+      /* Celular: parágrafo "Entre dois tamanhos?..." fora da tela do
+         produto (apontava para o guia removido e era texto demais,
+         cortando na borda). PC mantém como estava. */
+      var semParagrafo = ehCelular() && !ehAchadinho;
+      regraCaimento.hidden = semParagrafo;
+      regraCaimento.textContent = semParagrafo ? "" : ehAchadinho
         ? "Confira a tabela de medidas do anúncio na Shopee antes de comprar."
         : "Entre dois tamanhos? Como orientação de exemplo, prefira o maior para conforto — e confirme suas medidas no guia em cm abaixo ou no WhatsApp.";
     }
@@ -2421,7 +2435,12 @@
             '</p><div class="quickview__opcoes">' +
             quickOpcoesHTML(produto.tamanhos, "quick-tamanho",
               estado.quickTamanho, false) +
-            "</div></div>"
+            "</div>" +
+            (ehCelular()
+              ? '<button type="button" class="descobrir-tamanho-mini" ' +
+                'data-acao="abrir-molde-tamanho">Descobrir meu tamanho</button>'
+              : "") +
+            "</div>"
           : "") +
         (ehAchadinho
           ? '<p class="quickview__nota">Cor, tamanho e quantidade você escolhe direto no anúncio da Shopee. Achadinho não entra no carrinho daqui.</p>'
