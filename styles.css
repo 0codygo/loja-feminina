@@ -5649,3 +5649,57 @@ body .molde-videos__produto-mini{object-fit:cover}
   body.categoria-shopee-fundo .categoria-pagina__cabecalho,
   body.categoria-loja-fundo .categoria-pagina__cabecalho{
     background-size:cover;background-position:center;background-repeat:no-repeat}}
+
+/* Videos SEM degrade (Edvaldo 02:55): nada de gradiente, blur
+   nem sombra degrade nos videos -- cards da loja/Achadinhos,
+   molde/tela cheia, faixa e poster. Fundo chapado e discreto
+   combinando com a peca (--fundo-video-peca) continua; play e
+   faixa continuam, so que chapados. Categorias/itens intactos. */
+/* Veus em degrade do topo/rodape do molde: fora */
+body .molde-videos__caixa::before,
+body .molde-videos__caixa::after{
+  content:none!important;background:none!important}
+/* Fundo atras do molde: chapado, sem blur */
+body .molde-videos__fundo{background:rgba(24,6,13,.78);
+  -webkit-backdrop-filter:none;backdrop-filter:none}
+body .molde-videos__caixa{box-shadow:none}
+/* Poster/foto do card e do molde: inteira, sem veu de opacidade */
+body .video-card__placeholder img,
+body .molde-videos__placeholder img{opacity:1}
+/* Card: sem sombra degrade (central e Achadinhos) */
+body .video-card,body .video-card.is-central,
+body .videos--achadinhos .video-card.is-central{box-shadow:none}
+/* Faixa do produto: chapada, sem blur nem sombra */
+body .video-card__faixa{background:#fff8fa;
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+  box-shadow:none}
+/* Play: chapado, sem blur nem sombra */
+body .video-card__play{background:rgba(255,255,255,.82);
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+  box-shadow:none}
+/* Selo em breve: chapado */
+body .video-card__em-breve{background:#c2410c;
+  background-image:none;box-shadow:none}
+/* Molde: faixa do produto chapada, sem blur */
+body .molde-videos__produto{background:rgba(43,13,22,.88);
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+  box-shadow:none}
+/* Botoes do molde: chapados (ver produto, fechar, Shopee) */
+body .molde-videos__ver-produto{background:#5c0a24;
+  background-image:none;box-shadow:none}
+body .molde-videos--shopee .molde-videos__ver-produto{
+  background:#9a3412;background-image:none}
+body .molde-videos__fechar{background:#a4133c;
+  background-image:none;box-shadow:none}
+body .molde-videos--shopee .molde-videos__fechar{
+  background:#9a3412!important;background-image:none!important}
+body .molde-videos__seta,body .videos__seta{box-shadow:none}
+/* Textos sobre o video: sem sombra degrade, fundo chapado leve */
+body .molde-videos__titulo,body .molde-videos__legenda,
+body .molde-videos__ajuda{text-shadow:none}
+body .molde-videos__ponto{box-shadow:none}
+body .molde-videos--shopee .molde-videos__ponto.ativo{
+  background:#c2410c;background-image:none}
+body .video-card__progresso{box-shadow:none}
+body .videos-achadinhos-home__ver{background:#c2410c;
+  background-image:none;box-shadow:none}
