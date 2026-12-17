@@ -3000,6 +3000,7 @@
      a tela cheia. O vídeo em si só toca na tela cheia. */
   var videosEstado = { trilho: null, total: 0, indice: 0, irPara: null };
   var videosAchadinhosEstado = { trilho: null, total: 0, indice: 0, irPara: null };
+  var videosAchadinhosHomeEstado = { trilho: null, total: 0, indice: 0, irPara: null };
   function faixaPrecoVideoHTML(produto) {
     var faixa = faixaPreco(produto);
     var antigo = produto.precoAntigo && produto.precoAntigo > faixa.min
@@ -3060,17 +3061,59 @@
     iniciarVideosAutomatico(trilho, itens.length);
     /* Sem bolinhas sob os vídeos (pedido do Edvaldo, print AMARO). */
   }
-  function cartaoVideoHTML(item) {
+  /* Home: replica do comeco da loja em laranja Shopee. Videos
+     dos Achadinhos com selo "em breve" (ainda nao abrem tela
+     cheia) e, abaixo, Destaques dos Achadinhos em fileira. */
+  function renderizarAchadinhosHome() {
+    var trilho = $("[data-videos-achadinhos-home-trilho]");
+    if (trilho) {
+      var itens = listaVideosValidos().filter(function (item) {
+        return item.dados.tipo === "achadinho";
+      });
+      var secao = $("#videos-achadinhos-home");
+      if (!itens.length) { if (secao) secao.hidden = true; }
+      else {
+        trilho.innerHTML = itens.map(function (item) {
+          return cartaoVideoHTML(item, { emBreve: true });
+        }).join("");
+        iniciarVideosAutomatico(trilho, itens.length,
+          videosAchadinhosHomeEstado);
+      }
+    }
+    var fileira = $("[data-destaques-achadinhos-home]");
+    if (fileira) {
+      var destaques = achadinhos.filter(function (p) { return p.destaque; });
+      if (destaques.length < 3) {
+        /* Sem curadoria marcada: um achadinho por categoria. */
+        var categoriasVistas = {};
+        destaques = achadinhos.filter(function (p) {
+          if (categoriasVistas[p.categoria]) return false;
+          categoriasVistas[p.categoria] = true;
+          return true;
+        });
+      }
+      fileira.innerHTML = destaques.map(function (p, i) {
+        return cardAchadinhoHTML(p, false, i);
+      }).join("");
+      ligarPontinhosTrilho(fileira,
+        { rotulo: "Escolher destaque dos Achadinhos", shopee: true });
+    }
+  }
+  function cartaoVideoHTML(item, opcoes) {
+      var emBreve = !!(opcoes && opcoes.emBreve);
       var v = item.dados, produto = item.produto;
       var poster = v.poster || produto.imagem || "";
       var temVideo = !!v.video || (Array.isArray(v.sequencias) &&
         v.sequencias.some(function (sq) { return sq && sq.video; }));
-      return '<article class="video-card">' +
-        '<button type="button" class="video-card__placeholder" data-acao="abrir-molde-videos"' +
-          ' data-video-id="' + escaparHTML(v.id || "") + '"' +
-          ' aria-label="' + (temVideo ? "Assistir vídeo de " : "Vídeo de ") +
-            escaparHTML(produto.nome) + (temVideo ? "" : " em breve") + '">' +
+      return '<article class="video-card' + (emBreve ? " video-card--em-breve" : "") + '">' +
+        '<button type="button" class="video-card__placeholder"' +
+          (emBreve ? "" : ' data-acao="abrir-molde-videos" data-video-id="' +
+            escaparHTML(v.id || "") + '"') +
+          ' aria-label="' + (emBreve ? "Vídeo de " + escaparHTML(produto.nome) + " em breve"
+            : (temVideo ? "Assistir vídeo de " : "Vídeo de ") +
+              escaparHTML(produto.nome) + (temVideo ? "" : " em breve")) + '">' +
           '<img src="' + escaparHTML(poster) + '" alt="" loading="lazy" decoding="async">' +
+          (emBreve ? '<span class="video-card__em-breve">em breve</span>' : "") +
           '<span class="video-card__play" aria-hidden="true">▶</span>' +
           '<span class="video-card__faixa">' +
             '<img class="video-card__mini" src="' +
@@ -7331,6 +7374,7 @@
     renderizarFiltros();
     renderizarGrades();
     renderizarVideos();
+    renderizarAchadinhosHome();
     var campoCep = $("[data-frete-cep-campo]");
     if (campoCep) {
       campoCep.addEventListener("keydown", function (ev) {

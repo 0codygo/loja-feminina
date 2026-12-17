@@ -4469,3 +4469,56 @@ body .duo-card--achadinhos .duo-card__button:hover{
 body .duo-card--achadinhos .duo-card__button:active{transform:scale(.96)}
 body .duo-card--achadinhos .duo-card__button:focus-visible{
   outline:3px solid #fdba74;outline-offset:2px}
+
+/* ===== Home: Achadinhos replica do comeco da loja (Edvaldo) =====
+   Videos dos Achadinhos (em breve) + Destaques dos Achadinhos,
+   mesmo layout/logica da loja propria, laranja elegante Shopee
+   so nessa parte. Botao "Ver achadinhos" com bolsinha S no canto
+   superior, em destaque, levando a pagina Achadinhos c/ filtros. */
+body .videos--achadinhos-home{padding:26px 0 2px}
+body .videos-achadinhos-home__cabecalho{display:flex;align-items:flex-end;
+  justify-content:space-between;gap:14px;min-width:0}
+body .videos-achadinhos-home__titulos{min-width:0}
+body .videos-achadinhos-home__rotulo{color:#c2410c!important}
+body .videos-achadinhos-home__titulo{color:#7c2d12;overflow-wrap:break-word}
+body .videos-achadinhos-home__ver{display:inline-flex;align-items:center;gap:8px;
+  flex:none;white-space:nowrap;text-decoration:none;font-weight:800;
+  font-size:14.5px;color:#fff;border-radius:999px;padding:12px 18px;
+  background:linear-gradient(180deg,#ea580c,#c2410c);
+  box-shadow:0 10px 24px rgba(194,65,12,.38),inset 0 1px 0 rgba(255,255,255,.35);
+  transition:transform .15s ease,box-shadow .15s ease}
+body .videos-achadinhos-home__ver:hover{transform:translateY(-1px);
+  box-shadow:0 14px 28px rgba(194,65,12,.42)}
+body .videos-achadinhos-home__ver:active{transform:scale(.96)}
+body .videos-achadinhos-home__ver:focus-visible{outline:3px solid #fdba74;outline-offset:2px}
+body .videos-achadinhos-home__icone{width:22px;height:22px;flex:none;color:#fff}
+body .videos-achadinhos-home__ver .icon--arrow{width:15px;height:15px;flex:none}
+body .video-card__em-breve{position:absolute;top:12px;left:12px;z-index:2;
+  background:linear-gradient(180deg,#ea580c,#c2410c);color:#fff;
+  font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
+  padding:6px 11px;border-radius:999px;box-shadow:0 6px 16px rgba(154,52,18,.40);
+  white-space:nowrap}
+body .achadinhos-home-destaques{padding-top:10px}
+body .achadinhos-home-destaques__rotulo{color:#c2410c!important}
+body .achadinhos-home-destaques__titulo{color:#7c2d12}
+body .achadinhos-home-destaques__trilho{padding-bottom:6px}
+body .duo-cards--so-ajuda .duo-cards__grid{grid-template-columns:minmax(0,1fr)}
+@media(max-width:560px){
+  body .videos-achadinhos-home__cabecalho{align-items:center;gap:10px}
+  body .videos-achadinhos-home__titulo{font-size:clamp(20px,5.8vw,26px)}
+  body .videos-achadinhos-home__ver{padding:10px 13px;font-size:13px;gap:6px}
+  body .videos-achadinhos-home__icone{width:19px;height:19px}
+}
+@media(max-width:360px){
+  body .videos-achadinhos-home__ver{padding:9px 10px;font-size:12px}
+  body .videos-achadinhos-home__icone{width:17px;height:17px}
+  body .videos-achadinhos-home__ver .icon--arrow{display:none}
+  body .video-card__em-breve{font-size:11px;padding:5px 9px;top:10px;left:10px}
+}
+@media(prefers-reduced-motion:reduce){
+  body .videos-achadinhos-home__ver{transition:none}
+}
+@media(max-width:360px){
+  body .videos-achadinhos-home__titulo{font-size:19px}
+  body .videos-achadinhos-home__rotulo{font-size:10.5px;letter-spacing:.1em}
+}

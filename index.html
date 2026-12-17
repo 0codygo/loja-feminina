@@ -6,7 +6,7 @@
 <title>SUA MARCA | Moda Feminina e Achadinhos da Shopee</title>
 <meta name="description" content="Lingerie, pijamas, bodies e moda feminina na Loja Própria, mais achadinhos selecionados da Shopee. Site de teste com produtos fictícios.">
 <meta name="robots" content="noindex, nofollow">
-<meta name="loja-versao" content="20261217-030053">
+<meta name="loja-versao" content="20261217-030632">
 <meta name="theme-color" content="#ffffff">
 <meta property="og:type" content="website"><meta property="og:locale" content="pt_BR">
 <meta property="og:site_name" content="SUA MARCA">
@@ -392,26 +392,39 @@ body.carregando-ativo{overflow:hidden}
 
 
 
-  <!-- ═══ 6. ACHADINHOS + AJUDA (cards de entrada) ═══ -->
-  <section class="duo-cards" aria-label="Achadinhos da Shopee e ajuda">
+  <!-- ═══ 6. ACHADINHOS NA HOME: replica do comeco da loja em
+       laranja elegante Shopee (videos em breve + destaques) ═══ -->
+  <section class="videos videos--achadinhos videos--achadinhos-home" id="videos-achadinhos-home" aria-labelledby="videos-achadinhos-home-title">
+    <div class="container">
+      <header class="videos__cabecalho videos-achadinhos-home__cabecalho">
+        <div class="videos-achadinhos-home__titulos">
+          <p class="rotulo-secao videos-achadinhos-home__rotulo">Veja a peça de pertinho</p>
+          <h2 class="secao-titulo videos__title videos-achadinhos-home__titulo" id="videos-achadinhos-home-title">Vídeos dos Achadinhos</h2>
+        </div>
+        <a class="videos-achadinhos-home__ver" href="#achadinhos" aria-label="Ver achadinhos da Shopee, com mais produtos e filtros">
+          <svg class="icon videos-achadinhos-home__icone" aria-hidden="true"><use href="#icon-shopee"/></svg>
+          <span>Ver achadinhos</span>
+          <svg class="icon icon--arrow" aria-hidden="true"><use href="#icon-seta"/></svg></a>
+      </header>
+      <div class="videos__palco">
+        <div class="videos__trilho" data-videos-achadinhos-home-trilho aria-label="Vídeos dos Achadinhos da Shopee, em breve"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="products-section achadinhos-home-destaques" aria-labelledby="destaques-achadinhos-home-title">
+    <div class="container">
+      <header class="best-sellers__cabecalho achadinhos-home-destaques__cabecalho">
+        <p class="rotulo-secao achadinhos-home-destaques__rotulo">Indicados pela loja · comprados na Shopee</p>
+        <h2 class="best-sellers__title achadinhos-home-destaques__titulo" id="destaques-achadinhos-home-title">Destaques dos Achadinhos</h2>
+      </header>
+      <div class="fileira-achadinhos__trilho achadinhos-home-destaques__trilho" data-destaques-achadinhos-home aria-label="Destaques dos Achadinhos da Shopee"></div>
+    </div>
+  </section>
+
+  <!-- ═══ AJUDA (card que ficava ao lado dos Achadinhos) ═══ -->
+  <section class="duo-cards duo-cards--so-ajuda" aria-label="Ajuda">
     <div class="container duo-cards__grid">
-      <article class="duo-card duo-card--achadinhos" data-card-destino="#achadinhos">
-        <div class="duo-card__media" aria-hidden="true">
-          <svg class="shopee-bag duo-card__bag" viewBox="0 0 120 130" focusable="false">
-            <path d="M18 34h84l6 88a8 8 0 0 1-8 8H20a8 8 0 0 1-8-8z" fill="#ee4d2d"/>
-            <path d="M40 34v-6a20 20 0 0 1 40 0v6" fill="none" stroke="#ee4d2d" stroke-width="9"/>
-            <rect x="38" y="56" width="44" height="44" rx="7" fill="#fff"/>
-            <text x="60" y="91" text-anchor="middle" font-size="36" font-weight="700" fill="#ee4d2d">S</text>
-            <text x="60" y="120" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">Shopee</text>
-          </svg>
-        </div>
-        <div class="duo-card__content">
-          <h2 class="duo-card__title">Achadinhos da Shopee</h2>
-          <p class="duo-card__text">Indicados pela loja, comprados na Shopee.</p>
-          <a class="button button--light duo-card__button" href="#achadinhos">Ver achadinhos
-            <svg class="icon icon--arrow" aria-hidden="true"><use href="#icon-seta"/></svg></a>
-        </div>
-      </article>
       <article class="duo-card duo-card--ajuda">
         <div class="duo-card__content">
           <h2 class="duo-card__title">Ajuda e trocas</h2>
