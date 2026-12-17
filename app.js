@@ -1109,7 +1109,7 @@
           : '<a class="btn-ver-oferta btn btn-achadinho" href="' + escaparHTML(href) + '"' +
             ' target="_blank" rel="sponsored noopener noreferrer"' +
             ' data-acao="ver-oferta" data-id="' + escaparHTML(produto.id) + '">' +
-            '<svg class="icon btn-shopee-icone" aria-hidden="true"><use href="#icon-shopee"/></svg>Ver na Shopee ↗</a>') + "</div>" +
+            '<svg class="icon btn-shopee-icone" aria-hidden="true"><use href="#icon-shopee-branca"/></svg><span class="btn-shopee-texto">Ver na Shopee</span><span class="btn-shopee-seta" aria-hidden="true">↗</span></a>') + "</div>" +
       "</div></article>";
   }
 
@@ -1129,7 +1129,7 @@
         ? '<a class="lista-lateral__botao lista-lateral__botao--shopee" href="' +
           escaparHTML(href) + '" target="_blank" ' +
           'rel="sponsored noopener noreferrer" data-acao="ver-oferta" data-id="' +
-          escaparHTML(produto.id) + '"><svg class="icon btn-shopee-icone" aria-hidden="true"><use href="#icon-shopee"/></svg>Ver na Shopee ↗</a>'
+          escaparHTML(produto.id) + '"><svg class="icon btn-shopee-icone" aria-hidden="true"><use href="#icon-shopee-branca"/></svg><span class="btn-shopee-texto">Ver na Shopee</span><span class="btn-shopee-seta" aria-hidden="true">↗</span></a>'
         : '<button type="button" class="lista-lateral__botao" ' +
           'data-acao="abrir-quickview" data-tipo="proprio" data-id="' +
           escaparHTML(produto.id) + '" aria-label="Adicionar ao carrinho: ' +
@@ -2607,7 +2607,7 @@
               escaparHTML(produto.url && /^https?:\/\//i.test(produto.url)
                 ? produto.url : "https://shopee.com.br") +
               '" target="_blank" rel="sponsored noopener noreferrer" data-acao="ver-oferta" data-id="' +
-              escaparHTML(produto.id) + '"><svg class="icon btn-shopee-icone" aria-hidden="true"><use href="#icon-shopee"/></svg>Ver na Shopee ↗</a>'
+              escaparHTML(produto.id) + '"><svg class="icon btn-shopee-icone" aria-hidden="true"><use href="#icon-shopee-branca"/></svg><span class="btn-shopee-texto">Ver na Shopee</span><span class="btn-shopee-seta" aria-hidden="true">↗</span></a>'
             : '<button type="button" class="button button--primary quickview__botao-principal" data-acao="quick-adicionar">' +
               '<svg class="icon" aria-hidden="true"><use href="#icon-carrinho"/></svg>' +
               "Adicionar ao carrinho</button>") +
@@ -4236,7 +4236,7 @@
             formatarPreco(item.preco) + " (referência Shopee)</span>" +
             '<a class="btn-ver-oferta btn btn-achadinho" href="' +
             escaparHTML(href) + '" target="_blank" ' +
-            'rel="sponsored noopener noreferrer"><svg class="icon btn-shopee-icone" aria-hidden="true"><use href="#icon-shopee"/></svg>Ver na Shopee ↗</a></div>' +
+            'rel="sponsored noopener noreferrer"><svg class="icon btn-shopee-icone" aria-hidden="true"><use href="#icon-shopee-branca"/></svg><span class="btn-shopee-texto">Ver na Shopee</span><span class="btn-shopee-seta" aria-hidden="true">↗</span></a></div>' +
             '<div class="item-lateral">' +
             '<button type="button" class="btn-remover-item item-remover" data-acao="item-remover" ' +
             'data-chave="' + escaparHTML(item.chave) + '">Remover</button>' +

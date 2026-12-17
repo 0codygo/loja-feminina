@@ -5071,3 +5071,130 @@ body .footer__social .icon--social-real{width:40px;height:40px;display:block;
   body .footer__social a{transition:none}
   body .footer__social a:active{transform:none}
 }
+
+/* ===== Botao VER NA SHOPEE redesenhado (print do Edvaldo, 2026-12-17) =====
+   Desenho do print, organizado e proporcional em todo lugar:
+   bolsinha branca com S laranja a esquerda, texto branco maiusculo
+   espacado no centro, setinha ↗ a direita, tudo alinhado no meio
+   por grade de 3 colunas (auto | 1fr | auto) - nada encosta nas
+   bordas nem fica apertado. Laranja em degrade com brilho em cima
+   e sombra suave embaixo, cantos bem arredondados.
+   Vale: card achadinho, lista lateral, Quick View, tela do
+   produto, template do card e achadinho salvo na sacola.
+   Link/funcao intactos. Em largura estreita o texto quebra
+   equilibrado em duas linhas ("VER NA" / "SHOPEE"), sem cortar. */
+body .btn-ver-oferta.btn-achadinho:not(.is-disabled),
+body .lista-lateral__botao--shopee,
+body .button--shopee{
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;
+  align-items:center;column-gap:8px;
+  background:linear-gradient(180deg,#f65a35 0%,#ee4d2d 48%,#e0441f 100%);
+  color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:18px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.38),
+    inset 0 -2px 0 rgba(160,40,10,.20),
+    0 8px 20px rgba(238,77,45,.34),0 2px 6px rgba(238,77,45,.24);
+  text-decoration:none;text-align:center;cursor:pointer;
+  -webkit-tap-highlight-color:transparent}
+body .btn-shopee-texto{
+  font-weight:800;text-transform:uppercase;letter-spacing:.06em;
+  line-height:1.2;text-wrap:balance;overflow-wrap:normal}
+body .btn-shopee-seta{
+  font-weight:800;line-height:1;opacity:.96;transform:translateY(-1px)}
+body .btn-ver-oferta.btn-achadinho:not(.is-disabled) .btn-shopee-icone,
+body .lista-lateral__botao--shopee .btn-shopee-icone,
+body .button--shopee .btn-shopee-icone{
+  margin:0;vertical-align:middle;color:#fff;flex:none;
+  filter:drop-shadow(0 1px 2px rgba(160,40,10,.35))}
+body .btn-ver-oferta.btn-achadinho:not(.is-disabled):hover,
+body .lista-lateral__botao--shopee:hover,
+body .button--shopee:hover{
+  background:linear-gradient(180deg,#f96a45 0%,#f15532 48%,#e64c26 100%)}
+body .btn-ver-oferta.btn-achadinho:not(.is-disabled):active,
+body .lista-lateral__botao--shopee:active,
+body .button--shopee:active{transform:scale(.97)}
+body .btn-ver-oferta.btn-achadinho:not(.is-disabled):focus-visible,
+body .lista-lateral__botao--shopee:focus-visible,
+body .button--shopee:focus-visible{
+  outline:3px solid #9a3412;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){
+  body .btn-ver-oferta.btn-achadinho:not(.is-disabled):active,
+  body .lista-lateral__botao--shopee:active,
+  body .button--shopee:active{transform:none}}
+/* Card achadinho (grade, fileiras e salvo na sacola) */
+body .btn-ver-oferta.btn-achadinho:not(.is-disabled){
+  width:100%;min-height:50px;padding:10px;border-radius:16px;
+  font-size:clamp(10.5px,3vw,13px);column-gap:6px}
+body .btn-ver-oferta.btn-achadinho:not(.is-disabled) .btn-shopee-texto{
+  letter-spacing:.03em}
+body .btn-ver-oferta.btn-achadinho:not(.is-disabled) .btn-shopee-icone{
+  width:20px;height:20px}
+body .btn-ver-oferta.btn-achadinho:not(.is-disabled) .btn-shopee-seta{
+  font-size:12px}
+@media(min-width:821px){
+  body .btn-ver-oferta.btn-achadinho:not(.is-disabled){
+    min-height:52px;padding:11px 12px;font-size:13px}
+  body .btn-ver-oferta.btn-achadinho:not(.is-disabled) .btn-shopee-icone{
+    width:21px;height:21px}}
+@media(max-width:380px){
+  body .btn-ver-oferta.btn-achadinho:not(.is-disabled){
+    min-height:48px;padding:9px 10px;column-gap:6px}
+  body .btn-ver-oferta.btn-achadinho:not(.is-disabled) .btn-shopee-icone{
+    width:18px;height:18px}
+  body .btn-ver-oferta.btn-achadinho:not(.is-disabled) .btn-shopee-seta{
+    font-size:11px}}
+/* Lista lateral: mesma cara, versao compacta proporcional */
+body .lista-lateral__botao--shopee{
+  min-height:52px;padding:10px 11px;border-radius:16px;column-gap:6px;
+  font-size:11.5px;max-width:118px}
+body .lista-lateral__botao--shopee .btn-shopee-texto{letter-spacing:.04em}
+body .lista-lateral__botao--shopee .btn-shopee-icone{width:19px;height:19px}
+body .lista-lateral__botao--shopee .btn-shopee-seta{font-size:11px}
+@media(max-width:820px){
+  body .lista-lateral__botao--shopee{max-width:106px;padding:9px 10px}}
+@media(max-width:380px){
+  body .lista-lateral__botao--shopee{
+    max-width:100px;padding:9px 9px;font-size:11px;column-gap:5px}
+  body .lista-lateral__botao--shopee .btn-shopee-icone{
+    display:block;width:17px;height:17px}}
+@media(max-width:340px){
+  body .lista-lateral__botao--shopee{max-width:96px;font-size:10.5px}}
+/* Quick View: botao grande igual ao print */
+body .button--shopee.quickview__botao-principal{
+  width:100%;min-height:64px;padding:15px 22px;border-radius:20px;
+  font-size:18px;column-gap:10px}
+body .button--shopee.quickview__botao-principal .btn-shopee-texto{
+  letter-spacing:.08em;white-space:nowrap}
+body .button--shopee.quickview__botao-principal .btn-shopee-icone{
+  width:26px;height:26px}
+body .button--shopee.quickview__botao-principal .btn-shopee-seta{
+  font-size:16px}
+@media(max-width:380px){
+  body .button--shopee.quickview__botao-principal{
+    min-height:60px;padding:14px 16px;font-size:16.5px;column-gap:8px}
+  body .button--shopee.quickview__botao-principal .btn-shopee-icone{
+    width:24px;height:24px}}
+@media(max-width:340px){
+  body .button--shopee.quickview__botao-principal{font-size:15.5px}}
+/* Tela do produto: mesmo desenho, grande */
+body .button--shopee.product-modal__shopee{
+  width:100%;min-height:60px;padding:14px 22px;border-radius:19px;
+  font-size:17px;column-gap:10px}
+body .button--shopee.product-modal__shopee .btn-shopee-texto{
+  letter-spacing:.08em;white-space:nowrap}
+body .button--shopee.product-modal__shopee .btn-shopee-icone{
+  width:25px;height:25px}
+body .button--shopee.product-modal__shopee .btn-shopee-seta{font-size:15px}
+@media(max-width:430px){
+  body .button--shopee.product-modal__shopee{
+    min-height:58px;padding:13px 16px;font-size:16px;column-gap:8px}
+  body .button--shopee.product-modal__shopee .btn-shopee-icone{
+    width:23px;height:23px}}
+@media(max-width:340px){
+  body .button--shopee.product-modal__shopee{font-size:15px}}
+/* Template do card (button--shopee generico) */
+body .button--shopee:not(.quickview__botao-principal):not(.product-modal__shopee){
+  min-height:52px;padding:12px 18px;font-size:15px}
+body .button--shopee:not(.quickview__botao-principal):not(.product-modal__shopee) .btn-shopee-icone{
+  width:22px;height:22px}
+body .button--shopee:not(.quickview__botao-principal):not(.product-modal__shopee) .btn-shopee-seta{
+  font-size:13px}
