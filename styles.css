@@ -4848,9 +4848,7 @@ body .quickview__puxador{display:none}
 @media(min-width:821px){
   body .pontinhos-trilho{display:none!important}
 }
-/* Setinhas do molde de videos removidas (botoes tirados do HTML);
-   regra final garante que nao voltem. Arrastar continua valendo. */
-body .molde-videos__seta{display:none!important}
+/* Setinhas do molde de videos: VISIVEIS (Edvaldo 03:34 pediu de volta). */
 
 /* ===== Carrinho reorganizado no celular (Edvaldo, 2026-12-17) =====
    Prints 1000169068/1000169067: conteudo estourava para a direita.
@@ -5732,3 +5730,14 @@ body .molde-videos__play[hidden]{display:none!important}
 body .molde-videos__play:focus-visible{outline:3px solid #fff;outline-offset:3px}
 body .molde-videos--shopee .molde-videos__play::after{
   border-left-color:rgba(190,60,20,.85)}
+
+/* Play + setinhas do molde (Edvaldo 2026-12-17 03:34): play visivel
+   sobre o video parado ate a pessoa clicar; setinhas laterais de
+   volta em todos os videos. Chapado, sem degrade, sem faixa. */
+body .molde-videos__play{display:block;opacity:1;visibility:visible;z-index:6}
+body .molde-videos__play[hidden]{display:none!important}
+body .molde-videos__seta{display:grid!important;place-items:center;z-index:6;
+  background:rgba(43,13,22,.55);color:#fff;border:1.5px solid rgba(255,255,255,.45);
+  box-shadow:none;-webkit-tap-highlight-color:transparent}
+body .molde-videos--shopee .molde-videos__seta{background:rgba(154,52,18,.62)}
+body .molde-videos__seta:focus-visible{outline:3px solid #fff;outline-offset:2px}

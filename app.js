@@ -3969,7 +3969,7 @@
      compartilhar (Shopee: link de afiliado do painel, produto.url). */
   var moldeVideosEstado = { dados: null, produto: null, sequencias: [],
     atual: 0, som: false, timer: null, raf: null, reproduzindo: false,
-    autorizado: false };
+    autorizado: false, abertoEm: 0, rolagemProgramaticaAte: 0 };
   function pararMoldeVideosTimers() {
     if (moldeVideosEstado.timer) {
       window.clearTimeout(moldeVideosEstado.timer);
@@ -4001,7 +4001,7 @@
       var vd = $("video", item);
       var play = $("[data-molde-videos-play]", item);
       if (!play) return;
-      var mostrar = !!(vd && vd.paused);
+      var mostrar = !!(vd && (vd.paused || vd.ended));
       play.hidden = !mostrar;
       play.setAttribute("aria-hidden", mostrar ? "false" : "true");
       play.tabIndex = mostrar ? 0 : -1;
@@ -4090,7 +4090,6 @@
       });
     }
     moldeVideosEstado.reproduzindo = true;
-    atualizarPlayMoldeVideos();
     moldeVideosEstado.autorizado = true;
     pararMoldeVideosTimers();
     var acompanhar = function () {
@@ -4123,8 +4122,12 @@
   function irSequenciaVideos(indice) {
     var total = moldeVideosEstado.sequencias.length;
     if (!total) return;
-    molde.style.setProperty("--fundo-video-peca",
-      fundoVideoPeca(produto));
+    var molde = $("#molde-videos");
+    if (molde && moldeVideosEstado.produto) {
+      molde.style.setProperty("--fundo-video-peca",
+        fundoVideoPeca(moldeVideosEstado.produto));
+    }
+    moldeVideosEstado.rolagemProgramaticaAte = Date.now() + 650;
     moldeVideosEstado.atual = Math.max(0, Math.min(total - 1, indice));
     var trilho = $("[data-molde-videos-trilho]");
     if (trilho) {
@@ -4196,6 +4199,7 @@
            poster: dados.poster || "" }];
     moldeVideosEstado.autorizado = false;
     moldeVideosEstado.reproduzindo = false;
+    moldeVideosEstado.abertoEm = Date.now();
     moldeVideosEstado.dados = dados;
     moldeVideosEstado.produto = produto;
     moldeVideosEstado.sequencias = sequencias;
@@ -4243,20 +4247,27 @@
     }).join("");
     $$("video", trilho).forEach(function (vd) {
       vd.addEventListener("ended", function () {
+        atualizarPlayMoldeVideos();
         if (moldeVideosEstado.reproduzindo) avancarSequenciaVideos(1);
       });
       vd.addEventListener("error", function () {
         window.setTimeout(function () { avancarSequenciaVideos(1); }, 2500);
       }, true);
       vd.addEventListener("click", function () {
+        /* Clique que abriu o molde nao pode atravessar e iniciar
+           o video: nos primeiros instantes, o play fica visivel
+           esperando o clique da pessoa dentro do molde. */
+        if (Date.now() - moldeVideosEstado.abertoEm < 500) return;
         alternarReproducaoMoldeVideos(vd);
       });
+      vd.addEventListener("playing", atualizarPlayMoldeVideos);
       vd.addEventListener("play", atualizarPlayMoldeVideos);
       vd.addEventListener("pause", atualizarPlayMoldeVideos);
     });
     $$("[data-molde-videos-play]", trilho).forEach(function (botao) {
       botao.addEventListener("click", function (ev) {
         ev.stopPropagation();
+        if (Date.now() - moldeVideosEstado.abertoEm < 500) return;
         var item = botao.closest ? botao.closest(".molde-videos__item") : null;
         var vd = item ? $("video", item) : null;
         if (vd) alternarReproducaoMoldeVideos(vd);
@@ -4302,6 +4313,7 @@
     trilho.scrollLeft = moldeVideosEstado.atual * (trilho.clientWidth || 0);
     var rolando = false;
     trilho.onscroll = function () {
+      if (Date.now() < moldeVideosEstado.rolagemProgramaticaAte) return;
       if (rolando) return;
       rolando = true;
       window.requestAnimationFrame(function () {
@@ -4339,6 +4351,12 @@
     molde.classList.add("molde-entrando");
     atualizarBotaoSomVideos();
     tocarSequenciaVideos();
+    window.requestAnimationFrame(function () {
+      if (!moldeVideosEstado.autorizado) {
+        $$("video", trilho).forEach(function (vd) { vd.pause(); });
+      }
+      atualizarPlayMoldeVideos();
+    });
     var fechar = $(".molde-videos__fechar", molde);
     if (fechar) fechar.focus({ preventScroll: true });
   }
