@@ -3796,3 +3796,55 @@ body .product-modal--shopee .descobrir-tamanho-mini{color:#c93a17}
 body .product-modal--shopee .selo-origem--shopee{border:1px solid #ffd3bd}
 /* Explicacao do tamanho salvo: leitura facil, sem apertar no celular */
 body .meu-tamanho-salvo{line-height:1.55;font-size:15px}
+
+/* ===== Fale conosco em vinho + X em vermelho fechado (Edvaldo) =====
+   Fale conosco: vinho bonito da identidade. X de fechar: vermelho
+   fechado (nao estourado/claro), alvo grande e contraste forte para
+   quem tem dificuldade de visao. Vale no menu, modais, gavetas,
+   quick view, tela do produto, busca, sacola e moldes. O laranja
+   dos Achadinhos nao muda: o X continua vermelho fechado ali tambem,
+   para a pessoa sempre reconhecer onde fecha. */
+body .mobile-menu__fale,body .mobile-menu__contact{
+  background:linear-gradient(90deg,#4a071d,#7a1233);
+  color:#fff;border:1px solid #5c0a24;
+  box-shadow:0 10px 22px rgba(92,10,36,.32)}
+body .mobile-menu__fale .icon,body .mobile-menu__contact .icon{color:#fff}
+@media(max-width:360px){
+  body .mobile-menu__fale{padding:0 14px;gap:8px;font-size:15.5px}
+  body .mobile-menu__fale .icon{width:20px;height:20px}
+}
+body .filtros-gaveta__fechar,
+body .molde-tamanho__fechar,
+body .molde-videos__fechar,
+body .quickview__fechar,
+body .zoom-foto__fechar,
+body .mobile-menu__close,
+body .contact-modal__close,
+body .product-modal__close,
+body .cart-drawer__header .icon-button[data-action="close-cart"],
+body .search-modal__header .icon-button[data-action="close-search"]{
+  width:48px;height:48px;min-width:48px;min-height:48px;flex:none;
+  border-radius:50%;border:2px solid #fff;
+  background:linear-gradient(180deg,#a31621,#7f1019);color:#fff;
+  display:grid;place-items:center;cursor:pointer;
+  box-shadow:0 6px 16px rgba(127,16,25,.36)}
+body .mobile-menu__topo .mobile-menu__close{width:54px;height:54px;min-width:54px;min-height:54px}
+body .filtros-gaveta__fechar:hover,body .molde-tamanho__fechar:hover,
+body .molde-videos__fechar:hover,body .quickview__fechar:hover,
+body .zoom-foto__fechar:hover,body .mobile-menu__close:hover,
+body .contact-modal__close:hover,body .product-modal__close:hover,
+body .cart-drawer__header .icon-button[data-action="close-cart"]:hover,
+body .search-modal__header .icon-button[data-action="close-search"]:hover{
+  background:linear-gradient(180deg,#8f1220,#6d0d16);color:#fff}
+body .filtros-gaveta__fechar .icon,body .molde-tamanho__fechar .icon,
+body .molde-videos__fechar .icon,body .quickview__fechar .icon,
+body .zoom-foto__fechar .icon,body .mobile-menu__close .icon,
+body .contact-modal__close .icon,body .product-modal__close .icon,
+body .cart-drawer__header .icon-button[data-action="close-cart"] .icon,
+body .search-modal__header .icon-button[data-action="close-search"] .icon{
+  width:24px;height:24px;color:#fff;stroke-width:2.8}
+body .molde-videos__fechar,body .zoom-foto__fechar{
+  font-size:20px;font-weight:800;line-height:1}
+body .cart-drawer__header .icon-button[data-action="close-cart"]:focus-visible,
+body .search-modal__header .icon-button[data-action="close-search"]:focus-visible{
+  outline:3px solid #5c0a24;outline-offset:2px}
