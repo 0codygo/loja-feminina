@@ -2132,6 +2132,17 @@
     };
     var timerScroll = null;
     trilho.onscroll = function () {
+      /* Bolinhas e contador acompanham o arrastar na hora. */
+      if (trilho.clientWidth && fotos.length > 1) {
+        var posAgora = Math.round(trilho.scrollLeft / trilho.clientWidth);
+        var indiceAgora = posAgora === 0 ? fotos.length - 1
+          : posAgora === fotos.length + 1 ? 0
+          : Math.max(0, Math.min(fotos.length - 1, posAgora - 1));
+        if (indiceAgora !== zoomFotoEstado.indice) {
+          zoomFotoEstado.indice = indiceAgora;
+          pintar();
+        }
+      }
       window.clearTimeout(timerScroll);
       timerScroll = window.setTimeout(function () {
         if (!trilho.clientWidth) return;
@@ -2152,6 +2163,43 @@
         zoom._irFoto(Number(ponto.getAttribute("data-zoom-foto")));
       });
     });
+    /* Arrastar com o dedo: rolagem horizontal nativa do trilho
+       (touch-action pan-x no CSS), em loop pelos clones das pontas,
+       sem botao/seta aparecendo ao tocar na tela. Com o mouse, que
+       nao rola arrastando sozinho, o arrastar e manual aqui. */
+    trilho.addEventListener("dragstart", function (ev) {
+      ev.preventDefault();
+    });
+    if (fotos.length > 1) {
+      var arrastandoMouse = false, mouseId = null;
+      var mouseInicioX = 0, mouseInicioScroll = 0;
+      trilho.addEventListener("pointerdown", function (ev) {
+        if (ev.pointerType !== "mouse" || ev.button !== 0) return;
+        arrastandoMouse = true; mouseId = ev.pointerId;
+        mouseInicioX = ev.clientX;
+        mouseInicioScroll = trilho.scrollLeft;
+        trilho.classList.add("is-arrastando");
+        if (trilho.setPointerCapture) {
+          try { trilho.setPointerCapture(mouseId); } catch (e) {}
+        }
+      });
+      trilho.addEventListener("pointermove", function (ev) {
+        if (!arrastandoMouse || ev.pointerId !== mouseId) return;
+        trilho.scrollLeft = mouseInicioScroll - (ev.clientX - mouseInicioX);
+      });
+      function soltarMouse(ev) {
+        if (!arrastandoMouse || (ev && ev.pointerId !== mouseId)) return;
+        arrastandoMouse = false;
+        trilho.classList.remove("is-arrastando");
+        if (!trilho.clientWidth) return;
+        var pos = Math.round(trilho.scrollLeft / trilho.clientWidth);
+        pos = Math.max(0, Math.min(fotos.length + 1, pos));
+        trilho.scrollTo({ left: pos * trilho.clientWidth,
+          behavior: semAnimacao() ? "auto" : "smooth" });
+      }
+      trilho.addEventListener("pointerup", soltarMouse);
+      trilho.addEventListener("pointercancel", soltarMouse);
+    }
     zoom.hidden = false;
     abrirPainelVisual(zoom, $(".zoom-foto__fechar", zoom));
     window.requestAnimationFrame(function () {
