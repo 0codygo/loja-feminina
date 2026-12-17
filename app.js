@@ -196,34 +196,197 @@
     if (img.complete && img.naturalWidth) pintar();
     else img.addEventListener("load", pintar, { once: true });
   }
+  /* Fundo UNICO de cada item (Edvaldo 02:34): cada um dos 66
+     produtos tem o seu proprio fundo de imagem, nenhum repete o
+     do outro. Tecnica leve, sem arquivo novo: padrao desenhado
+     por codigo (SVG gerado na hora, semente = posicao do item no
+     catalogo + id), tons suaves da identidade (rosa/vinho
+     clarinho na loja, laranja clarinho na Shopee), aplicado em
+     multiply bem leve sobre o fundo clarinho da foto -- aparece
+     no fundo da imagem inteira, sem degrade, sem cortar a peca
+     e quase sem tocar em peca escura. O fundo acompanha o item
+     em cards, Quick View, galeria/miniaturas, zoom, videos/
+     posters, carrinho, favoritos, busca e complete o conjunto
+     (data-fundo-item nos templates). No video tocando o padrao
+     fica atras (letterbox), nunca por cima do video. */
+  var FUNDO_ITEM_INDICE = {};
+  propriosBrutos.forEach(function (p, i) {
+    if (p && p.id) FUNDO_ITEM_INDICE[p.id] = { indice: i, shopee: false };
+  });
+  achadinhosBrutos.forEach(function (p, i) {
+    if (p && p.id) {
+      FUNDO_ITEM_INDICE[p.id] = {
+        indice: propriosBrutos.length + i, shopee: true
+      };
+    }
+  });
+  var fundoUnicoCache = {};
+  function fundoUnicoItem(id) {
+    if (!id || !FUNDO_ITEM_INDICE[id]) return null;
+    if (fundoUnicoCache[id]) return fundoUnicoCache[id];
+    var info = FUNDO_ITEM_INDICE[id];
+    var semente = (info.indice + 1) * 2654435761;
+    for (var k = 0; k < id.length; k++) {
+      semente = (semente ^ id.charCodeAt(k)) * 16777619;
+    }
+    var estadoRng = semente >>> 0;
+    function rng() {
+      estadoRng = (estadoRng + 0x6D2B79F5) >>> 0;
+      var t = estadoRng;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    }
+    var matiz = info.shopee
+      ? 14 + ((info.indice * 11) % 31)
+      : 322 + ((info.indice * 7) % 37);
+    var saturacao = info.shopee ? 62 + (info.indice % 4) * 6
+      : 42 + (info.indice % 4) * 7;
+    var base = "hsl(" + matiz + "," + saturacao + "%,94%)";
+    var forma = "hsl(" + matiz + "," + (saturacao + 8) + "%,80%)";
+    var forma2 = "hsl(" + ((matiz + 18) % 360) + "," +
+      saturacao + "%,86%)";
+    var tipo = info.indice % 8;
+    var tamanho = 96 + (info.indice % 5) * 12;
+    var pecas = ['<rect width="120" height="120" fill="' + base + '"/>'];
+    var total = 7 + Math.floor(rng() * 6);
+    for (var n = 0; n < total; n++) {
+      var x = Math.round(10 + rng() * 100);
+      var y = Math.round(10 + rng() * 100);
+      var r = 3 + rng() * 5;
+      var cor = n % 3 === 2 ? forma2 : forma;
+      var op = (0.32 + rng() * 0.3).toFixed(2);
+      var giro = Math.round(rng() * 360);
+      if (tipo === 0) { /* bolinhas */
+        pecas.push('<circle cx="' + x + '" cy="' + y + '" r="' +
+          r.toFixed(1) + '" fill="' + cor + '" opacity="' + op + '"/>');
+      } else if (tipo === 1) { /* petalas */
+        pecas.push('<ellipse cx="' + x + '" cy="' + y + '" rx="' +
+          (r * 0.55).toFixed(1) + '" ry="' + (r * 1.5).toFixed(1) +
+          '" fill="' + cor + '" opacity="' + op +
+          '" transform="rotate(' + giro + " " + x + " " + y + ')"/>');
+      } else if (tipo === 2) { /* ondinhas */
+        pecas.push('<path d="M' + (x - 14) + " " + y + " q7 -7 14 0 t14 0" +
+          '" fill="none" stroke="' + cor + '" stroke-width="2.4" ' +
+          'stroke-linecap="round" opacity="' + op + '"/>');
+      } else if (tipo === 3) { /* brilhos */
+        pecas.push('<path d="M' + x + " " + (y - r * 1.8) + " L" +
+          (x + r * 0.45) + " " + (y - r * 0.45) + " L" + (x + r * 1.8) +
+          " " + y + " L" + (x + r * 0.45) + " " + (y + r * 0.45) +
+          " L" + x + " " + (y + r * 1.8) + " L" + (x - r * 0.45) +
+          " " + (y + r * 0.45) + " L" + (x - r * 1.8) + " " + y +
+          " L" + (x - r * 0.45) + " " + (y - r * 0.45) + ' Z" fill="' +
+          cor + '" opacity="' + op + '"/>');
+      } else if (tipo === 4) { /* coracoes */
+        var e = (r / 5).toFixed(2);
+        pecas.push('<path d="M0 3 C0 1 -2 -1 -4 -1 C-7 -1 -8 1 -8 3 ' +
+          'C-8 6 -4 8 0 11 C4 8 8 6 8 3 C8 1 7 -1 4 -1 C2 -1 0 1 0 3 Z" ' +
+          'fill="' + cor + '" opacity="' + op + '" transform="translate(' +
+          x + " " + y + ") scale(" + e + ") rotate(" + (giro % 40 - 20) +
+          ')"/>');
+      } else if (tipo === 5) { /* risquinhos */
+        pecas.push('<path d="M' + x + " " + y + " l" +
+          Math.round(r * 2.4) + " " + Math.round(-r * 2.4) +
+          '" stroke="' + cor + '" stroke-width="2.6" ' +
+          'stroke-linecap="round" opacity="' + op + '"/>');
+      } else if (tipo === 6) { /* arcos */
+        pecas.push('<path d="M' + (x - r * 1.6) + " " + y + " a" +
+          (r * 1.6).toFixed(1) + " " + (r * 1.6).toFixed(1) +
+          " 0 0 1 " + (r * 3.2).toFixed(1) + ' 0" fill="none" stroke="' +
+          cor + '" stroke-width="2.4" stroke-linecap="round" opacity="' +
+          op + '"/>');
+      } else { /* florzinhas */
+        var flor = "";
+        for (var p = 0; p < 5; p++) {
+          var ang = (p / 5) * Math.PI * 2 + giro * Math.PI / 180;
+          flor += '<circle cx="' + (x + Math.cos(ang) * r).toFixed(1) +
+            '" cy="' + (y + Math.sin(ang) * r).toFixed(1) + '" r="' +
+            (r * 0.62).toFixed(1) + '" fill="' + cor + '" opacity="' +
+            op + '"/>';
+        }
+        pecas.push(flor);
+      }
+    }
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="120" ' +
+      'height="120" viewBox="0 0 120 120">' + pecas.join("") + "</svg>";
+    var fundo = {
+      imagem: 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")',
+      tamanho: tamanho + "px",
+      base: base
+    };
+    fundoUnicoCache[id] = fundo;
+    return fundo;
+  }
+  function idFundoDoCampo(el) {
+    if (!el || !el.closest) return null;
+    var dono = el.closest("[data-fundo-item]");
+    if (dono) return dono.getAttribute("data-fundo-item");
+    var cartao = el.closest("[data-product-card][data-id]," +
+      ".lista-lateral__foto[data-id],.complete-conjunto__foto[data-id]," +
+      ".resultado-busca[data-id]");
+    if (cartao) return cartao.getAttribute("data-id");
+    var itemCarrinho = el.closest("[data-cart-item][data-chave]");
+    if (itemCarrinho) {
+      var partes = String(itemCarrinho.getAttribute("data-chave"))
+        .split("|");
+      for (var i = 0; i < partes.length; i++) {
+        if (FUNDO_ITEM_INDICE[partes[i]]) return partes[i];
+      }
+    }
+    return null;
+  }
+  function pintarFundoUnico(campo, id, atrasDoVideo) {
+    var fundo = fundoUnicoItem(id);
+    if (!fundo) return false;
+    campo.style.setProperty("--fundo-unico", fundo.imagem);
+    campo.style.setProperty("--fundo-tamanho", fundo.tamanho);
+    campo.classList.add(atrasDoVideo ? "fundo-unico-video" : "fundo-unico");
+    campo.dataset.fundoUnicoItem = id;
+    return true;
+  }
   function aplicarFundoProprio(raiz) {
     if (!raiz || !raiz.querySelectorAll) return;
     raiz.querySelectorAll(CAMPOS_FOTO).forEach(function (campo) {
       var img = campo.querySelector(":scope > img");
       if (!img || !img.getAttribute("src")) return;
-      if (campo.dataset.fundoFoto === img.getAttribute("src")) return;
-      campo.dataset.fundoFoto = img.getAttribute("src");
+      var id = idFundoDoCampo(campo);
+      var chave = (id || "") + "|" + img.getAttribute("src");
+      if (campo.dataset.fundoFoto === chave) return;
+      campo.dataset.fundoFoto = chave;
       campo.classList.add("foto-campo");
       amostrarFundoFoto(img, campo);
+      if (id) pintarFundoUnico(campo, id, false);
     });
     raiz.querySelectorAll(FOTOS_ELEMENTO).forEach(function (img) {
       if (!img.getAttribute("src")) return;
-      if (img.dataset.fundoFoto === img.getAttribute("src")) return;
-      img.dataset.fundoFoto = img.getAttribute("src");
+      var id = idFundoDoCampo(img);
+      var chave = (id || "") + "|" + img.getAttribute("src");
+      if (img.dataset.fundoFoto === chave) return;
+      img.dataset.fundoFoto = chave;
       img.classList.add("foto-propria");
       amostrarFundoFoto(img, img);
+      if (id && img.parentNode &&
+          !img.parentNode.classList.contains("fundo-unico-mini")) {
+        var capa = document.createElement("span");
+        capa.className = "fundo-unico-mini";
+        img.parentNode.insertBefore(capa, img);
+        capa.appendChild(img);
+        pintarFundoUnico(capa, id, false);
+      }
     });
     raiz.querySelectorAll("video.molde-videos__midia[poster]")
       .forEach(function (vd) {
         var item = vd.closest(".molde-videos__item");
-        if (!item || item.dataset.fundoFoto === vd.getAttribute("poster")) {
-          return;
-        }
-        item.dataset.fundoFoto = vd.getAttribute("poster");
+        if (!item) return;
+        var id = idFundoDoCampo(item) || idFundoDoCampo(vd);
+        var chave = (id || "") + "|" + vd.getAttribute("poster");
+        if (item.dataset.fundoFoto === chave) return;
+        item.dataset.fundoFoto = chave;
         item.classList.add("foto-campo");
         var posterImg = new Image();
         posterImg.src = vd.getAttribute("poster");
         amostrarFundoFoto(posterImg, item);
+        if (id) pintarFundoUnico(item, id, true);
       });
   }
   if (document.body && window.MutationObserver) {
@@ -1025,7 +1188,8 @@
           "<span>Foto em breve</span></span>"
         : '<span class="produto-emoji" aria-hidden="true" style="display:flex;align-items:center;justify-content:center;height:100%;font-size:72px">' +
           escaparHTML(produto.emoji) + "</span>";
-    return '<div class="produto-visual produto-imagem ' + (classeExtra || "") + '"' + estilo + ">" +
+    return '<div class="produto-visual produto-imagem ' + (classeExtra || "") +
+      '" data-fundo-item="' + escaparHTML(produto.id) + '"' + estilo + ">" +
       conteudo + "</div>";
   }
 
@@ -1637,7 +1801,8 @@
     return '<section class="produto-extra complete-conjunto">' +
       "<h3>Complete o conjunto</h3>" +
       '<div class="complete-conjunto__item">' +
-      '<button type="button" class="complete-conjunto__foto" data-acao="abrir-modal" ' +
+      '<button type="button" class="complete-conjunto__foto" data-fundo-item="' +
+        escaparHTML(par.id) + '" data-acao="abrir-modal" ' +
       'data-tipo="proprio" data-id="' + escaparHTML(par.id) + '" ' +
       'aria-label="Ver detalhes de ' + escaparHTML(par.nome) + '">' + foto + "</button>" +
       '<div class="complete-conjunto__info"><strong>' + escaparHTML(par.nome) +
@@ -2038,7 +2203,8 @@
         if (foto.zoom && foto.zoom !== 1) {
           estilo += "transform:scale(" + foto.zoom + ");";
         }
-        return '<div class="product-gallery__slide">' +
+        return '<div class="product-gallery__slide" data-fundo-item="' +
+          escaparHTML(produto.id) + '">' +
           '<img src="' + escaparHTML(foto.src) + '" alt="' +
           escaparHTML(foto.alt || produto.nome) + '"' +
           ' width="800" height="800" decoding="async"' +
@@ -2203,7 +2369,8 @@
       '<button type="button" class="zoom-foto__fechar" data-acao="fechar-zoom" aria-label="Voltar">✕</button>' +
       '<div class="zoom-foto__trilho" data-zoom-trilho>' +
       trilhoFotos.map(function (foto) {
-        return '<div class="zoom-foto__slide"><img class="zoom-foto__img" src="' +
+        return '<div class="zoom-foto__slide" data-fundo-item="' +
+          escaparHTML(produto.id) + '"><img class="zoom-foto__img" src="' +
           escaparHTML(foto.src) + '" alt="' +
           escaparHTML(foto.alt || produto.nome) +
           '" draggable="false" decoding="async"></div>';
@@ -2729,7 +2896,8 @@
               (fotos.length > 1 ? [fotos[fotos.length - 1]] : [])
                 .concat(fotos, fotos.length > 1 ? [fotos[0]] : [])
                 .map(function (f) {
-                  return '<div class="quickview__slide">' +
+                  return '<div class="quickview__slide" data-fundo-item="' +
+                    escaparHTML(produto.id) + '">' +
                     '<img draggable="false" src="' + escaparHTML(f.src) +
                     '" alt="' + escaparHTML(f.alt || produto.nome) +
                     '" width="800" height="1000" decoding="async"></div>';
@@ -2758,6 +2926,7 @@
             fotos.map(function (f, i) {
               return '<button type="button" class="quickview__miniatura' +
                 (i === estado.quickFoto ? " is-ativa" : "") +
+                '" data-fundo-item="' + escaparHTML(produto.id) +
                 '" data-acao="quick-foto" data-valor="' + i +
                 '" aria-label="Ver foto ' + (i + 1) + " de " + fotos.length +
                 '" aria-current="' + (i === estado.quickFoto) + '">' +
@@ -3486,7 +3655,8 @@
       var temVideo = !!v.video || (Array.isArray(v.sequencias) &&
         v.sequencias.some(function (sq) { return sq && sq.video; }));
       return '<article class="video-card' + (emBreve ? " video-card--em-breve" : "") + '">' +
-        '<button type="button" class="video-card__placeholder"' +
+        '<button type="button" class="video-card__placeholder" data-fundo-item="' +
+          escaparHTML(produto.id) + '"' +
           (emBreve ? "" : ' data-acao="abrir-molde-videos" data-video-id="' +
             escaparHTML(v.id || "") + '"') +
           ' aria-label="' + (emBreve ? "Vídeo de " + escaparHTML(produto.nome) + " em breve"
@@ -3496,7 +3666,8 @@
           '<span class="video-card__play" aria-hidden="true"></span>' +
           (emBreve ? '<span class="video-card__em-breve">em breve</span>' : "") +
           '<span class="video-card__faixa">' +
-            '<img class="video-card__mini" src="' +
+            '<img class="video-card__mini" data-fundo-item="' +
+              escaparHTML(produto.id) + '" src="' +
               escaparHTML(produto.imagem || poster) + '" alt="" loading="lazy" decoding="async">' +
             '<span class="video-card__faixa-texto">' +
               '<span class="video-card__nome">' + escaparHTML(produto.nome) + "</span>" +
@@ -4018,7 +4189,9 @@
             '" alt="" loading="lazy" decoding="async">' : "") +
           '<span class="video-card__em-breve">em breve</span>' +
           '</span>';
-      return '<div class="molde-videos__item">' + midia +
+      return '<div class="molde-videos__item" data-fundo-item="' +
+        escaparHTML(produto ? produto.id : (dados.produtoId || "")) +
+        '">' + midia +
         '<p class="molde-videos__legenda">' +
         escaparHTML(seq.titulo || ("Sequência " + (i + 1))) +
         " · " + (i + 1) + "/" + sequencias.length + "</p></div>";
@@ -4039,7 +4212,8 @@
     var caixaAcoes = $("[data-molde-videos-acoes]");
     if (produto && caixaProduto) {
       caixaProduto.innerHTML =
-        '<img class="molde-videos__produto-mini" src="' +
+        '<img class="molde-videos__produto-mini" data-fundo-item="' +
+          escaparHTML(produto.id) + '" src="' +
           escaparHTML(produto.imagem || dados.poster || "") +
           '" alt="" loading="lazy" decoding="async">' +
         '<span class="molde-videos__produto-texto">' +
@@ -4456,7 +4630,8 @@
       return '<div class="item-carrinho cart-item' + (animarItem ? " item-entrando" : "") + '"' +
         (animarItem ? estiloEntrada(indiceItem) : "") +
         ' data-cart-item data-chave="' + escaparHTML(item.chave) + '">' +
-        '<div class="item-visual"' + estilo + ">" + visual + "</div>" +
+        '<div class="item-visual" data-fundo-item="' +
+          escaparHTML(item.id) + '"' + estilo + ">" + visual + "</div>" +
         '<div class="item-info">' +
           '<strong class="item-nome item-carrinho-nome">' + escaparHTML(item.nome) + "</strong>" +
           (detalhes.length
@@ -4496,7 +4671,8 @@
             : '<span aria-hidden="true">' + escaparHTML(item.emoji || "🛍️") + "</span>";
           return '<div class="item-carrinho cart-item item-achadinho-salvo" data-cart-item data-chave="' +
             escaparHTML(item.chave) + '">' +
-            '<div class="item-visual">' + visual + "</div>" +
+            '<div class="item-visual" data-fundo-item="' +
+              escaparHTML(item.id) + '">' + visual + "</div>" +
             '<div class="item-info"><strong class="item-nome">' +
             escaparHTML(item.nome) + "</strong>" +
             '<span class="item-preco-unitario">' +
@@ -4834,7 +5010,8 @@
       estiloEntrada(indice) +
       ' data-acao="abrir-quickview" data-tipo="' + produto.tipo + '" data-id="' +
       escaparHTML(produto.id) + '">' +
-      '<span class="resultado-busca__foto">' + foto + "</span>" +
+      '<span class="resultado-busca__foto" data-fundo-item="' +
+        escaparHTML(produto.id) + '">' + foto + "</span>" +
       '<span class="resultado-busca__texto">' +
         '<span class="resultado-busca__nome">' + escaparHTML(produto.nome) + "</span>" +
         '<span class="resultado-busca__meta">' +

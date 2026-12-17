@@ -5607,3 +5607,27 @@ body .em-achadinhos .video-card__play::after,body .video-card--em-breve .video-c
 body .destaques-ver-todos{display:flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box;margin:10px 0 16px;padding:15px 24px;border-radius:999px;background:var(--vinho-acao,#d90429);color:#fff;font-size:16px;font-weight:700;text-align:center;text-decoration:none;min-height:52px}
 body .destaques-ver-todos:hover{background:var(--vinho,#5c0a24)}
 @media(max-width:360px){body .destaques-ver-todos{font-size:15px;padding:14px 16px}}
+
+/* Fundo UNICO de cada item (Edvaldo 02:34): padrao leve gerado
+   por codigo para cada um dos 66 produtos (app.js, variaveis
+   --fundo-unico/--fundo-tamanho), em multiply suave sobre o
+   fundo clarinho da foto. Preenche todo o campo atras da peca,
+   peca inteira sem corte, SEM degrade. Controles, selos, faixa
+   do video e play ficam acima (z-index ja existentes). */
+body .foto-campo.fundo-unico::after,
+body .fundo-unico-mini.fundo-unico::after{content:"";position:absolute;
+  inset:0;z-index:1;pointer-events:none;border-radius:inherit;
+  background-image:var(--fundo-unico);
+  background-size:var(--fundo-tamanho,120px);
+  mix-blend-mode:multiply}
+body .foto-campo.fundo-unico-video{
+  background-image:var(--fundo-unico);
+  background-size:var(--fundo-tamanho,120px)}
+body .fundo-unico-mini{position:relative;display:block;overflow:hidden;
+  flex:0 0 auto}
+body .fundo-unico-mini>img{display:block;width:100%;height:100%}
+body .video-card__faixa .fundo-unico-mini{width:46px;height:46px;
+  border-radius:11px}
+body .molde-videos__produto .fundo-unico-mini,
+body [data-molde-videos-produto] .fundo-unico-mini{width:52px;height:52px;
+  border-radius:12px}
