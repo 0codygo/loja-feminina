@@ -5356,6 +5356,10 @@
        nao numa categoria comum filtrada por origem achadinho. */
     document.body.classList.toggle("pagina-achadinhos-shopee",
       nome === "achadinhos da shopee");
+    /* Banner de fundo do topo: so na pagina Destaques da loja,
+       nunca na home (a secao de destaques da home nao muda). */
+    document.body.classList.toggle("pagina-destaques-loja",
+      nome === "destaques da loja");
     var troca = $("[data-loja-switch]");
     if (troca) {
       var mostrar = ["ofertas", "achadinhos da shopee", "loja propria"]
@@ -5756,7 +5760,7 @@
         secao.id === "pagina-guia";
     });
     document.body.classList.remove("em-categoria", "em-favoritos", "em-achadinhos",
-      "pagina-achadinhos-shopee");
+      "pagina-achadinhos-shopee", "pagina-destaques-loja");
     renderizarVistos();
     iniciarHero();
     atualizarContadores();
@@ -5802,7 +5806,7 @@
       secao.hidden = secao.id !== "pagina-ajuda";
     });
     document.body.classList.remove("em-categoria", "em-favoritos", "em-achadinhos",
-      "pagina-achadinhos-shopee");
+      "pagina-achadinhos-shopee", "pagina-destaques-loja");
     $$("[data-ajuda-topico]").forEach(function (b) {
       b.setAttribute("aria-expanded", "false");
       b.classList.remove("is-ativo");
@@ -5828,7 +5832,7 @@
       secao.hidden = secao.id !== "pagina-guia";
     });
     document.body.classList.remove("em-categoria", "em-favoritos", "em-achadinhos",
-      "pagina-achadinhos-shopee");
+      "pagina-achadinhos-shopee", "pagina-destaques-loja");
     var salvo = meuTamanhoSalvo();
     $$("[data-guia-linha]").forEach(function (linha) {
       linha.classList.toggle("is-meu-tamanho",
@@ -6035,7 +6039,7 @@
     $$("main > section").forEach(function (secao) {
       secao.hidden = secao.id !== "pagina-favoritos";
     });
-    document.body.classList.remove("em-categoria");
+    document.body.classList.remove("em-categoria", "pagina-destaques-loja");
     document.body.classList.add("em-favoritos");
     pararHero();
     renderizarPaginaFavoritos();
